@@ -7,6 +7,7 @@
 //  - o id da edição é o nome da pasta; o `nome` do domínio é o do manifesto da edição padrão;
 //  - a edição padrão é a MAIS RECENTE pela data (`manifesto.data_execucao`) entre as edições
 //    que não são `teste_apenas` (se o domínio só tem teste, entre todas);
+//  - `dominio_inicial` põe essa cidade em primeiro;
 //  - `fora_do_catalogo` tira a edição do catálogo; `teste_apenas` marca edição ou domínio.
 
 function achar(lista, conjunto, edicao) {
@@ -33,8 +34,12 @@ export function montarCatalogo(pacotes, excecoes = {}) {
     porDominio.get(p.conjunto_id).push(p);
   }
 
+  // A cidade de `dominio_inicial` vem primeiro: é a que abre sem endereço de cidade.
+  // Assim, publicar uma cidade nova não troca a página padrão.
+  const inicial = excecoes.dominio_inicial;
+  const ordem = [...porDominio.keys()].sort((a, b) => Number(b === inicial) - Number(a === inicial) || (a < b ? -1 : 1));
   const dominios = [];
-  for (const conjunto of [...porDominio.keys()].sort()) {
+  for (const conjunto of ordem) {
     const dominioTeste = Boolean(achar(excecoes.teste_apenas, conjunto, undefined));
     const edicoes = porDominio.get(conjunto).map((p) => ({
       p,

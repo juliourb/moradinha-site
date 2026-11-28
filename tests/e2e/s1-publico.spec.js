@@ -4,9 +4,9 @@ import { test, expect } from "@playwright/test";
 test.use({ baseURL: "http://localhost:4174" });
 
 test.describe("build público sem pacotes de teste", () => {
-  test("catalogo.json público só tem o domínio real, sem edição de teste", async ({ request }) => {
+  test("catalogo.json público só tem cidades reais, sem edição de teste", async ({ request }) => {
     const catalogo = await (await request.get("/catalogo.json")).json();
-    expect(catalogo.dominios.map((d) => d.conjunto_id)).toEqual(["al_rm_maceio"]);
+    expect(catalogo.dominios[0].conjunto_id).toBe("al_rm_maceio");
     expect(catalogo.dominios[0].edicoes.map((e) => e.edicao)).toEqual(["bd10cbd"]);
     expect(JSON.stringify(catalogo)).not.toContain("teste");
   });
@@ -30,10 +30,11 @@ test.describe("build público sem pacotes de teste", () => {
     expect((await request.get("/d/al_rm_maceio/bd10cbd/visao-geral.html")).status()).toBe(200);
   });
 
-  test("a página inicial com ?teste=1 mostra só o domínio real (não responde ao parâmetro)", async ({ page }) => {
+  test("a página inicial com ?teste=1 mostra só as cidades reais (não responde ao parâmetro)", async ({ page, request }) => {
+    const { dominios } = await (await request.get("/catalogo.json")).json();
     await page.goto("/index.html?teste=1");
     await expect(page.locator("#inicio-cartoes[data-pronto='1']")).toBeAttached({ timeout: 30000 });
-    await expect(page.locator(".cartao-dominio")).toHaveCount(1);
+    await expect(page.locator(".cartao-dominio")).toHaveCount(dominios.length);
     await expect(page.locator(".cartao-dominio .chip.ficticio")).toHaveCount(0);
   });
 

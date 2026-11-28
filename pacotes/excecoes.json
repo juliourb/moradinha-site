@@ -1,5 +1,6 @@
 {
   "_ajuda": "Exceções do catálogo, mantidas à mão (ferramentas/montar_catalogo.mjs gera o catalogo.json a partir de pacotes/<conjunto>/<edicao>/manifesto.json). 'fora_do_catalogo': edição que fica no repositório mas não entra no catálogo. 'teste_apenas': edição (ou o domínio inteiro, se 'edicao' for omitida) fictícia, que só existe para os testes e nunca aparece no seletor público.",
+  "dominio_inicial": "al_rm_maceio",
   "fora_do_catalogo": [
     {
       "conjunto_id": "al_rm_maceio",

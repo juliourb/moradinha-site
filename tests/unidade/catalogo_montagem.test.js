@@ -76,9 +76,13 @@ describe("catálogo gerado com os pacotes atuais x catalogo.json de antes do S1"
     }
   });
 
-  it("os domínios novos são só os de teste (o catalogo.json não é versionado: é gerado no build)", () => {
-    const novos = gerado.dominios.filter((d) => !antes.dominios.some((a) => a.conjunto_id === d.conjunto_id));
-    expect(novos.every((d) => d.teste_apenas)).toBe(true);
+  it("cidade nova não toma o lugar da cidade inicial", () => {
+    expect(gerado.dominios[0].conjunto_id).toBe("al_rm_maceio");
+    const comNova = montarCatalogo(
+      [...pacotes, pac("aa_cidade_nova", "abc", "2027-01-01T00:00:00Z")],
+      excecoes,
+    );
+    expect(comNova.dominios.slice(0, 2).map((d) => d.conjunto_id)).toEqual(["al_rm_maceio", "aa_cidade_nova"]);
   });
 });
 

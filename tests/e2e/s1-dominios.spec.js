@@ -11,12 +11,17 @@ function observarErros(page) {
 }
 
 test.describe("S1-2: página inicial", () => {
-  test("sem ?teste=1 só o domínio real; cada cartão tem nome, edição, data e mini-mapa", async ({ page }) => {
+  test("sem ?teste=1 só as cidades reais; cada cartão tem nome, edição, data e mini-mapa", async ({ page, request }) => {
+    const catalogo = await (await request.get("/catalogo.json")).json();
+    const reais = catalogo.dominios.filter((x) => !x.teste_apenas);
     const erros = observarErros(page);
     await page.goto("/index.html");
     await expect(page.locator("#inicio-cartoes[data-pronto='1']")).toBeAttached({ timeout: 20000 });
     const cartoes = page.locator(".cartao-dominio");
-    await expect(cartoes).toHaveCount(1);
+    await expect(cartoes).toHaveCount(reais.length);
+    for (const x of reais) {
+      await expect(page.locator(`.cartao-dominio[data-dominio="${x.conjunto_id}"] svg.mini-svg path`).first()).toBeAttached();
+    }
     const c = cartoes.first();
     await expect(c.locator("h2")).toHaveText("RM de Maceió com a capital");
     await expect(c).toContainText("Edição bd10cbd");
@@ -26,11 +31,12 @@ test.describe("S1-2: página inicial", () => {
     expect(erros).toEqual([]);
   });
 
-  test("?teste=1 mostra os 3 domínios (os fictícios marcados) e cada um abre o seu endereço", async ({ page }) => {
+  test("?teste=1 mostra todos os domínios (os fictícios marcados) e cada um abre o seu endereço", async ({ page, request }) => {
+    const { dominios } = await (await request.get("/catalogo.json")).json();
     const erros = observarErros(page);
     await page.goto("/index.html?teste=1");
     await expect(page.locator("#inicio-cartoes[data-pronto='1']")).toBeAttached({ timeout: 40000 });
-    await expect(page.locator(".cartao-dominio")).toHaveCount(3);
+    await expect(page.locator(".cartao-dominio")).toHaveCount(dominios.length);
     await expect(page.locator(".cartao-dominio .chip.ficticio")).toHaveCount(2);
     for (const id of ["al_rm_maceio", "teste_pequeno", "teste_sp"]) {
       await expect(page.locator(`.cartao-dominio[data-dominio="${id}"] svg.mini-svg path`).first()).toBeAttached();

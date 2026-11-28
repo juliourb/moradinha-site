@@ -84,7 +84,7 @@ function renderizarMensagem(el, manifesto, totais) {
   const maior = componenteMaior(totais, ano.id);
   const marca = marcaMaisImportante(totais, ano.id);
 
-  const linha1 = `O déficit habitacional total na ${manifesto.nome} é de <b data-num="${total.absolutoAno}">${formatar(total.absolutoAno, 0)}</b> domicílios (<span data-num="${total.relativoAno}">${formatarPercentual(total.relativoAno, 2)}</span>) em ${ano.rotulo}${
+  const linha1 = `${manifesto.nome}: o déficit habitacional total é de <b data-num="${total.absolutoAno}">${formatar(total.absolutoAno, 0)}</b> domicílios (<span data-num="${total.relativoAno}">${formatarPercentual(total.relativoAno, 2)}</span>) em ${ano.rotulo}${
     media ? `, e de ${formatar(total.absolutoMedia, 0)} (${formatarPercentual(total.relativoMedia, 2)}) na ${media.rotulo.toLowerCase()}` : ""
   }.`;
   const linha2 = maior ? `O maior componente é ${NOME_COMPONENTE[maior]}.` : "";
