@@ -138,7 +138,7 @@ export const BLOCOS_MODELO = [
     chave: "confianca",
     titulo: "Quanto confiar nesses números?",
     significado:
-      "Com poucas áreas (53 no piloto), cada métrica oscila; os intervalos mostram quanto. O Moran dos resíduos diz se os erros se agrupam no mapa " +
+      "Com poucas áreas, cada métrica oscila; os intervalos mostram quanto. O Moran dos resíduos diz se os erros se agrupam no mapa " +
       "(se sim, falta ao modelo alguma informação espacial). A cobertura diz em quantas áreas o modelo cai dentro do intervalo de 95% da amostra — " +
       "um teste exigente, porque pede ao modelo a precisão da própria amostra.",
   },

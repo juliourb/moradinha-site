@@ -9,8 +9,9 @@ import {
   fraseRessalvaRelativo, fraseRuidoAnual, NOME_COMPONENTE, CLAB,
 } from "./dados/visaoGeral.js";
 import { rotuloMarca, classeMarca } from "./util/marcas.js";
-import { formatar, formatarPercentual } from "./util/formato.js";
+import { formatar, formatarPercentual, margemEsquerda } from "./util/formato.js";
 import { prepararNavegacaoResultados } from "./estado/pergunta.js";
+import { irParaPagina } from "./util/endereco.js";
 import { criarMiniMapa } from "./mapa/index.js";
 import { renderizarPainelDetalhe, renderizarCurvaConcentracao } from "./graficos/deficit.js";
 import { ligarDica, marcarGrafico, htmlDica, instalarAjudas, criarAjuda } from "./ui/ajuda.js";
@@ -48,6 +49,7 @@ function sparkline(c) {
   // Acréscimo A: eixo da faixa de 95% (ou do valor), 10% de folga, pontas redondas.
   const eixo = eixoSerie(serie.map((v, i) => ({ v, lo: c.faixas?.[i]?.[0] ?? null, hi: c.faixas?.[i]?.[1] ?? null })), 2);
   const [lo, hi] = eixo.dominio;
+  m.l = margemEsquerda([formatar(hi, 0), formatar(lo, 0)], m.l, 7.5);
   const x = d3.scalePoint().domain(serie.map((_v, i) => i)).range([m.l, W - m.r]);
   const y = d3.scaleLinear().domain(eixo.dominio).range([H - m.b, m.t]);
   const linha = d3.line().defined((v) => v != null).x((_v, i) => x(i)).y((v) => y(v));
@@ -82,7 +84,7 @@ function renderizarMensagem(el, manifesto, totais) {
   const maior = componenteMaior(totais, ano.id);
   const marca = marcaMaisImportante(totais, ano.id);
 
-  const linha1 = `O déficit habitacional total na ${manifesto.nome} é de <b data-num="${total.absolutoAno}">${formatar(total.absolutoAno, 0)}</b> domicílios (<span data-num="${total.relativoAno}">${formatarPercentual(total.relativoAno, 2)}</span>) em ${ano.rotulo}${
+  const linha1 = `${manifesto.nome}: o déficit habitacional total é de <b data-num="${total.absolutoAno}">${formatar(total.absolutoAno, 0)}</b> domicílios (<span data-num="${total.relativoAno}">${formatarPercentual(total.relativoAno, 2)}</span>) em ${ano.rotulo}${
     media ? `, e de ${formatar(total.absolutoMedia, 0)} (${formatarPercentual(total.relativoMedia, 2)}) na ${media.rotulo.toLowerCase()}` : ""
   }.`;
   const linha2 = maior ? `O maior componente é ${NOME_COMPONENTE[maior]}.` : "";
@@ -114,7 +116,7 @@ function renderizarCartoes(el, manifesto, totais) {
       if (e.target.closest(".ajuda")) return;
       const ano = periodoRecenteAno(manifesto);
       prepararNavegacaoResultados({ tema: "deficit", medida: "absoluto", componente: c.componente, periodo: ano.id });
-      window.location.href = "resultados.html";
+      irParaPagina("resultados.html");
     };
     el.appendChild(card);
   }
@@ -191,7 +193,7 @@ export async function iniciarVisaoGeral() {
     tooltip: $("f2-minimapa-tooltip"),
     aoClicarHexagono: (h3) => {
       prepararNavegacaoResultados({ tema: "deficit", medida: "relativo", componente: "total", periodo: periodoRecente, selecionado: h3 });
-      window.location.href = "resultados.html";
+      irParaPagina("resultados.html");
     },
   });
   const periodo = manifesto.periodos.find((p) => p.id === periodoRecente);

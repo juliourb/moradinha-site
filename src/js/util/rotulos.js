@@ -15,6 +15,12 @@ export const ROTULOS = Object.freeze({
   fracao_urbanizada: "fração urbanizada",
   luz_allangle: "luz noturna",
   estoque: "estoque de domicílios",
+  d0200: "espécie do domicílio",
+  d0150: "número de moradores",
+  d0260: "abastecimento de água",
+  d0270: "banheiros",
+  d0250: "esgotamento sanitário",
+  d0310: "destino do lixo",
 });
 
 /**

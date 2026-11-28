@@ -12816,6 +12816,56 @@ async function er(s4) {
   return new Y.default(t4);
 }
 
+// src/js/dados/catalogo.js
+function dominiosPublicos(catalogo) {
+  return catalogo.dominios.filter((d3) => !d3.teste_apenas);
+}
+function edicoesPublicas(dominio) {
+  return dominio.edicoes.filter((e67) => !e67.teste_apenas);
+}
+function opcoesDominio(catalogo, dominioAtual) {
+  const base = dominiosPublicos(catalogo);
+  return base.some((d3) => d3.conjunto_id === dominioAtual.conjunto_id) ? base : [...base, dominioAtual];
+}
+function opcoesEdicao(dominio, edicaoAtual) {
+  const base = edicoesPublicas(dominio);
+  return base.some((e67) => e67.edicao === edicaoAtual.edicao) ? base : [...base, edicaoAtual];
+}
+
+// src/js/util/endereco.js
+function meta(nome) {
+  return document.querySelector(`meta[name="${nome}"]`)?.getAttribute("content") ?? null;
+}
+function lerEndereco() {
+  const dominio = meta("moradinha-dominio");
+  const edicao = meta("moradinha-edicao");
+  const pagina = meta("moradinha-pagina") ?? (window.location.pathname.split("/").pop() || "index.html");
+  return { aninhada: Boolean(dominio), dominio, edicao: edicao || null, pagina };
+}
+function caminhoDaPagina(dominio, edicao, pagina) {
+  return `d/${dominio}/${edicao ? `${edicao}/` : ""}${pagina}`;
+}
+function urlDaPaginaIrma(pagina) {
+  const e67 = lerEndereco();
+  if (e67.aninhada) return new URL(caminhoDaPagina(e67.dominio, e67.edicao, pagina), document.baseURI).href;
+  return new URL(pagina, window.location.href).href.split("?")[0] + window.location.search;
+}
+function irParaPagina(pagina) {
+  window.location.href = urlDaPaginaIrma(pagina);
+}
+function irParaDominioEdicao(dominioId, edicaoId) {
+  const e67 = lerEndereco();
+  if (e67.aninhada) {
+    window.location.href = new URL(caminhoDaPagina(dominioId, edicaoId, e67.pagina), document.baseURI).href;
+    return;
+  }
+  const params = new URLSearchParams(window.location.search);
+  params.set("dominio", dominioId);
+  if (edicaoId) params.set("edicao", edicaoId);
+  else params.delete("edicao");
+  window.location.search = params.toString();
+}
+
 // src/js/dados/pacote.js
 function urlAbsoluta(caminho) {
   return new URL(caminho, document.baseURI).href;
@@ -12848,9 +12898,10 @@ function conexao() {
 }
 function escolherDominioEEdicao(catalogo) {
   const params = new URLSearchParams(window.location.search);
-  const pedidoDominio = params.get("dominio");
-  const pedidoEdicao = params.get("edicao");
-  const dominio = catalogo.dominios.find((d3) => d3.conjunto_id === pedidoDominio) ?? catalogo.dominios[0];
+  const endereco = lerEndereco();
+  const pedidoDominio = params.get("dominio") ?? endereco.dominio;
+  const pedidoEdicao = params.get("edicao") ?? endereco.edicao;
+  const dominio = catalogo.dominios.find((d3) => d3.conjunto_id === pedidoDominio) ?? dominiosPublicos(catalogo)[0] ?? catalogo.dominios[0];
   const edicao = dominio.edicoes.find((e67) => e67.edicao === pedidoEdicao) ?? dominio.edicoes.find((e67) => e67.padrao) ?? dominio.edicoes[0];
   return { dominio, edicao };
 }
@@ -12982,22 +13033,6 @@ async function carregarPacoteCompleto(origem) {
   return { manifesto, totais, qualidade, linhas, ap: ap2, contornosAp, contornosMunicipios, contornosFcu, contornosRecortes };
 }
 
-// src/js/dados/catalogo.js
-function dominiosPublicos(catalogo) {
-  return catalogo.dominios.filter((d3) => !d3.teste_apenas);
-}
-function edicoesPublicas(dominio) {
-  return dominio.edicoes.filter((e67) => !e67.teste_apenas);
-}
-function opcoesDominio(catalogo, dominioAtual) {
-  const base = dominiosPublicos(catalogo);
-  return base.some((d3) => d3.conjunto_id === dominioAtual.conjunto_id) ? base : [...base, dominioAtual];
-}
-function opcoesEdicao(dominio, edicaoAtual) {
-  const base = edicoesPublicas(dominio);
-  return base.some((e67) => e67.edicao === edicaoAtual.edicao) ? base : [...base, edicaoAtual];
-}
-
 // src/js/estado/loja.js
 function criarLoja(estadoInicial2) {
   let estado = { ...estadoInicial2 };
@@ -13063,7 +13098,10 @@ function estadoInicial(manifesto) {
     // Acréscimo B: o mapa de base abre sempre claro (não persiste).
     mapa_base: "claro",
     quadrante: null,
-    comparar: null
+    comparar: null,
+    // S1-4: a escolha guardada vem de outro domínio, talvez; só vale o que existe neste manifesto.
+    periodo: periodos.some((p4) => p4.id === salvo.periodo) ? salvo.periodo : periodoPadrao,
+    camadas: Object.fromEntries(Object.keys(camadas).map((k5) => [k5, salvo.camadas?.[k5] ?? camadas[k5]]))
   };
 }
 function lerLocalStorage() {
@@ -13526,6 +13564,10 @@ function formatarPercentual(valor, decimais = 1) {
 function yRotuloPeriodo(indice, passo, yBase) {
   if (passo >= 44) return yBase;
   return indice % 2 ? yBase + 5 : yBase - 6;
+}
+function margemEsquerda(rotulos, base, fonte = 10) {
+  const n3 = Math.max(0, ...rotulos.map((r3) => String(r3).length));
+  return Math.max(base, Math.ceil(n3 * fonte * 0.62) + 14);
 }
 
 // src/js/dados/visaoGeral.js
@@ -97839,23 +97881,23 @@ JS_ERROR_MESSAGES[E_UNKNOWN_UNIT] = "Unknown unit";
 JS_ERROR_MESSAGES[E_ARRAY_LENGTH] = "Array length out of bounds";
 JS_ERROR_MESSAGES[E_NULL_INDEX] = "Got unexpected null value for H3 index";
 var UNKNOWN_ERROR_MSG = "Unknown error";
-function createError(messages, errCode, meta) {
-  var hasValue = meta && "value" in meta;
-  var err = new Error((messages[errCode] || UNKNOWN_ERROR_MSG) + " (code: " + errCode + (hasValue ? ", value: " + meta.value : "") + ")");
+function createError(messages, errCode, meta2) {
+  var hasValue = meta2 && "value" in meta2;
+  var err = new Error((messages[errCode] || UNKNOWN_ERROR_MSG) + " (code: " + errCode + (hasValue ? ", value: " + meta2.value : "") + ")");
   err.code = errCode;
   return err;
 }
 function H3LibraryError(errCode, value2) {
-  var meta = arguments.length === 2 ? {
+  var meta2 = arguments.length === 2 ? {
     value: value2
   } : {};
-  return createError(H3_ERROR_MSGS, errCode, meta);
+  return createError(H3_ERROR_MSGS, errCode, meta2);
 }
 function JSBindingError(errCode, value2) {
-  var meta = arguments.length === 2 ? {
+  var meta2 = arguments.length === 2 ? {
     value: value2
   } : {};
-  return createError(JS_ERROR_MESSAGES, errCode, meta);
+  return createError(JS_ERROR_MESSAGES, errCode, meta2);
 }
 function throwIfError(errCode) {
   if (errCode !== 0) {
@@ -104154,7 +104196,7 @@ function criarMapa({ elementos, manifesto, linhas, ap: ap2, totais, contornosAp,
     extras.push(
       `<label><input type="checkbox" data-camada="fcu" ${estado.camadas.fcu ? "checked" : ""}> <span class="sw" style="border-color:var(--fcu)"></span> Favelas e comunidades (FCU)</label>`
     );
-    if (contornosMunicipios) {
+    if (contornosMunicipios && new Set(linhasArr.map((l3) => l3.municipioCod)).size > 1) {
       extras.push(
         `<label><input type="checkbox" data-camada="municipios" ${estado.camadas.municipios ? "checked" : ""}> <span class="sw" style="border-color:var(--ink)"></span> Munic\xEDpios</label>`
       );
@@ -104276,6 +104318,17 @@ function criarMiniMapa({ container, manifesto, linhas, ap: ap2, totais, tooltip,
   });
   const overlay = new MapboxOverlay({ interleaved: false, layers: [] });
   mapa.addControl(overlay);
+  if (linhasArr.length) {
+    let o3 = Infinity, s4 = Infinity, l3 = -Infinity, n3 = -Infinity;
+    for (const x5 of linhasArr) {
+      const [lat, lng] = cellToLatLng(x5.h3);
+      o3 = Math.min(o3, lng);
+      l3 = Math.max(l3, lng);
+      s4 = Math.min(s4, lat);
+      n3 = Math.max(n3, lat);
+    }
+    mapa.fitBounds([[o3, s4], [l3, n3]], { padding: 14, animate: false, maxZoom: 13 });
+  }
   function obterValor(l3) {
     let soma = 0;
     for (const c3 of ["coabitacao", "onus", "precariedade"]) {
@@ -104942,12 +104995,15 @@ function renderizarHistograma(box, estado, linhasArr, aoClicarBarra) {
   const bins = bin().domain(x5.domain()).thresholds(x5.ticks(28))(vs9.map((v4) => Math.min(v4, x5.domain()[1] - 1e-9)));
   const ultimoBin = bins.at(-1);
   const y5 = linear2().domain([0, max4(bins, (b10) => b10.length) || 1]).nice().range([H4 - m4.b, m4.t]);
+  m4.l = margemEsquerda(y5.ticks(4).map((t4) => formatar(t4, 0)), 34);
+  x5.range([m4.l, W4 - m4.r]);
+  const nMarcasX = Math.max(2, Math.min(6, Math.floor((W4 - m4.l - m4.r) / (formatar(x5.domain()[1], isRel ? 1 : 0).length * 6 + 16))));
   const faixaAtual = estado.faixa_hist?.[0] ?? null;
   const faixaSelecionada = (b10) => !faixaAtual || b10.x0 < (faixaAtual[1] ?? Infinity) && b10.x1 > faixaAtual[0];
   const svg = create5("svg").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", "100%").attr("role", "img").attr("aria-label", "Histograma dos hex\xE1gonos");
   marcarGrafico(svg.node(), "histograma");
-  svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H4 - m4.b})`).call(axisBottom(x5).ticks(6).tickFormat((v4) => formatar(v4, isRel ? 1 : 0)));
-  svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).ticks(4));
+  svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H4 - m4.b})`).call(axisBottom(x5).ticks(nMarcasX).tickFormat((v4) => formatar(v4, isRel ? 1 : 0)));
+  svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).ticks(4).tickFormat((v4) => formatar(v4, 0)));
   const g5 = svg.append("g");
   g5.selectAll("rect.coluna").data(bins).join("rect").attr("class", "coluna").attr("x", (b10) => x5(b10.x0) + 0.5).attr("width", (b10) => Math.max(0, x5(b10.x1) - x5(b10.x0) - 1)).attr("y", m4.t).attr("height", H4 - m4.b - m4.t).attr("fill", "transparent").style("cursor", "pointer").on("click", (e67, b10) => {
     e67.stopPropagation();
@@ -105044,10 +105100,11 @@ function renderizarRanking(box, estado, linhasArr, apMap, aoIrPara) {
   const isRel = estado.medida === "relativo";
   const rs2 = linhasArr.map((l3) => ({ l: l3, v: valorHex(l3, estado.componente, estado.periodo, estado.medida) })).filter((d3) => d3.v != null).sort((a5, b10) => b10.v - a5.v).slice(0, 5);
   const mx2 = rs2[0]?.v || 1;
+  const variosMunicipios = new Set(linhasArr.map((l3) => l3.municipioCod)).size > 1;
   box.innerHTML = `<tbody>${rs2.map(
     (d3, i3) => (
       // N3: município + AP + código curto do hexágono (6 últimos caracteres), para não repetir linha.
-      `<tr data-h3="${d3.l.h3}" tabindex="0"><td>${i3 + 1}</td><td>${d3.l.municipioNome} \xB7 ${apMap.get(d3.l.apCod)?.ap_nome ?? d3.l.apCod} \xB7 <span class="num" style="font-size:10px;color:var(--muted)">${codigoCurtoH3(d3.l.h3)}</span>${d3.l.fcuFracao > 0 ? " \xB7 FCU" : ""}</td><td style="width:45%"><div class="b" style="width:${100 * d3.v / mx2}%"></div></td><td style="text-align:right">${formatar(
+      `<tr data-h3="${d3.l.h3}" tabindex="0"><td>${i3 + 1}</td><td>${variosMunicipios ? `${d3.l.municipioNome} \xB7 ` : ""}${apMap.get(d3.l.apCod)?.ap_nome ?? d3.l.apCod} \xB7 <span class="num" style="font-size:10px;color:var(--muted)">${codigoCurtoH3(d3.l.h3)}</span>${d3.l.fcuFracao > 0 ? " \xB7 FCU" : ""}</td><td style="width:45%"><div class="b" style="width:${100 * d3.v / mx2}%"></div></td><td style="text-align:right">${formatar(
         d3.v,
         isRel ? 2 : 0
       )}${isRel ? " %" : ""}</td></tr>`
@@ -105094,6 +105151,7 @@ function renderizarSerie(box, estado, manifesto, totais, aoClicarPeriodo) {
   const W4 = Math.max(260, box.clientWidth || 300);
   const H4 = 122;
   const m4 = { l: 46, r: 8, t: 8, b: 22 };
+  m4.l = margemEsquerda([formatar(Math.max(0, ...pts.map((p4) => p4.hi ?? p4.v ?? 0)) * 1.2, isRel ? 1 : 0)], m4.l);
   const nAnos = anos.length;
   const xpos = (i3) => i3 < nAnos ? i3 : i3 - (nAnos - 1) + 0.28;
   const x5 = linear2().domain([-0.4, nAnos - 1 + 0.6]).range([m4.l, W4 - m4.r]);
@@ -105138,6 +105196,7 @@ function renderizarPainelDetalhe(box, manifesto, totais, componente, rotulo2) {
   const W4 = Math.max(220, box.clientWidth || 260);
   const H4 = 128;
   const m4 = { l: 44, r: 20, t: 8, b: 20 };
+  m4.l = margemEsquerda([formatar(Math.max(0, ...[...anosPts, ...mediaPts].map((p4) => p4.hi ?? p4.v ?? 0)) * 1.2, 0)], m4.l);
   const x5 = point().domain(anos.map((p4) => p4.id)).range([m4.l, W4 - m4.r]);
   const eixo = eixoSerie([...anosPts, ...mediaPts], 4) ?? { dominio: [0, 1], marcas: [0, 1], naoComecaEmZero: false };
   const y5 = linear2().domain(eixo.dominio).range([H4 - m4.b, m4.t]);
@@ -105206,6 +105265,8 @@ function renderizarCaixas(box, estado, manifesto, linhasArr, aoClicarPeriodo) {
   todosValores.sort(ascending);
   const p99 = todosValores.length ? quantileSorted(todosValores, 0.99) : 1;
   const y5 = linear2().domain([0, Math.max(p99 * 1.1, max4(st3, (s4) => s4.q90 ?? 0) ?? 0, 1)]).nice().range([H4 - m4.b, m4.t]);
+  m4.l = margemEsquerda(y5.ticks(5).map((t4) => formatar(t4, 1)), m4.l);
+  x5.range([m4.l, W4 - m4.r]);
   const svg = create5("svg").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", "100%").attr("role", "img").attr("aria-label", "Distribui\xE7\xE3o dos hex\xE1gonos por per\xEDodo, eixo cortado no p99");
   svg.append("text").attr("x", W4 - m4.r).attr("y", 9).attr("text-anchor", "end").attr("font-size", 9).attr("fill", css3("--muted")).text("eixo cortado no p99");
   svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).ticks(5).tickFormat((v4) => formatar(v4, isRel ? 1 : 1)));
@@ -105809,6 +105870,7 @@ function sparkline2(c3) {
   const m4 = { l: 40, r: 4, t: 4, b: 10 };
   const eixo = eixoSerie(serie.map((v4, i3) => ({ v: v4, lo: c3.faixas?.[i3]?.[0] ?? null, hi: c3.faixas?.[i3]?.[1] ?? null })), 2);
   const [lo2, hi2] = eixo.dominio;
+  m4.l = margemEsquerda([formatar(hi2, 0), formatar(lo2, 0)], m4.l, 7.5);
   const x5 = point().domain(serie.map((_v3, i3) => i3)).range([m4.l, W4 - m4.r]);
   const y5 = linear2().domain(eixo.dominio).range([H4 - m4.b, m4.t]);
   const linha = line().defined((v4) => v4 != null).x((_v3, i3) => x5(i3)).y((v4) => y5(v4));
@@ -105869,7 +105931,7 @@ function renderizarCartoes(el2, manifesto, totais) {
       if (e67.target.closest(".ajuda")) return;
       const ano = periodoRecenteAno(manifesto);
       prepararNavegacaoResultados({ tema: "deficit", medida: "absoluto", componente: c3.componente, periodo: ano.id });
-      window.location.href = "resultados.html";
+      irParaPagina("resultados.html");
     };
     el2.appendChild(card);
   }
@@ -105934,7 +105996,7 @@ async function iniciarVisaoGeral() {
     tooltip: $5("f2-minimapa-tooltip"),
     aoClicarHexagono: (h32) => {
       prepararNavegacaoResultados({ tema: "deficit", medida: "relativo", componente: "total", periodo: periodoRecente, selecionado: h32 });
-      window.location.href = "resultados.html";
+      irParaPagina("resultados.html");
     }
   });
   const periodo = manifesto.periodos.find((p4) => p4.id === periodoRecente);
@@ -107036,17 +107098,115 @@ async function iniciarMetodologia() {
   const config2 = analisarYamlSimples(configTexto);
   renderizarPipeline(painel, pipeline, manifesto, config2);
   renderizarParametros($7("met-parametros"), manifesto);
-  await renderizarRastreio($7("met-rastreio"), manifesto, edicao.origem, "d31f34dc7572abcd535e2b7038c9f8c6873dfecd");
+  await renderizarRastreio($7("met-rastreio"), manifesto, edicao.origem, "be8222cff78444c613b9c9a8f8e7d70964fcb69d");
   renderizarInterna($7("met-interna"), modelo);
 }
 
+// src/js/inicio.js
+var LARGURA = 320;
+var ALTURA = 200;
+var MARGEM = 6;
+function escapar(texto) {
+  return String(texto).replace(/[&<>"]/g, (c3) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c3]);
+}
+function dataBR(iso) {
+  const [a5, m4, d3] = String(iso).slice(0, 10).split("-");
+  return a5 && m4 && d3 ? `${d3}/${m4}/${a5}` : String(iso);
+}
+async function hexagonosDoCartao(origem, periodoId) {
+  const p4 = periodoId.replace(/'/g, "''");
+  const linhas = await consultar(`
+    SELECT h.h3 AS h3, SUM(h.absoluto) AS soma, COUNT(h.absoluto) AS n, ANY_VALUE(b.domicilios) AS dom
+    FROM read_parquet('${urlParquet(origem, "hex.parquet")}') h
+    JOIN read_parquet('${urlParquet(origem, "hex_base.parquet")}') b ON b.h3 = h.h3 AND b.periodo = h.periodo
+    WHERE h.periodo = '${p4}'
+    GROUP BY h.h3`);
+  return linhas.map((l3) => ({
+    h3: l3.h3,
+    relativo: Number(l3.n) >= 3 && l3.dom != null && l3.dom > 0.5 ? 100 * l3.soma / l3.dom : null
+  }));
+}
+function svgMiniMapa(hexagonos, nome) {
+  const celulas = hexagonos.map((h4) => ({ ...h4, pts: cellToBoundary(h4.h3).map(([lat, lng]) => [lat, lng]) }));
+  let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
+  for (const c3 of celulas) for (const [lat, lng] of c3.pts) {
+    minLat = Math.min(minLat, lat);
+    maxLat = Math.max(maxLat, lat);
+    minLng = Math.min(minLng, lng);
+    maxLng = Math.max(maxLng, lng);
+  }
+  const fatorLng = Math.cos((minLat + maxLat) / 2 * Math.PI / 180);
+  const larguraGeo = Math.max((maxLng - minLng) * fatorLng, 1e-9);
+  const alturaGeo = Math.max(maxLat - minLat, 1e-9);
+  const escala = Math.min((LARGURA - 2 * MARGEM) / larguraGeo, (ALTURA - 2 * MARGEM) / alturaGeo);
+  const x0 = (LARGURA - larguraGeo * escala) / 2;
+  const y0 = (ALTURA - alturaGeo * escala) / 2;
+  const proj = ([lat, lng]) => `${(x0 + (lng - minLng) * fatorLng * escala).toFixed(1)},${(y0 + (maxLat - lat) * escala).toFixed(1)}`;
+  const positivos = celulas.map((c3) => c3.relativo).filter((v4) => v4 != null && v4 > 0).sort(ascending);
+  const quebras = positivos.length ? [1, 2, 3, 4, 5, 6].map((i3) => quantileSorted(positivos, i3 / 7)) : [];
+  const classeDe = (v4) => {
+    if (v4 == null || v4 <= 0) return -1;
+    let k5 = 0;
+    while (k5 < quebras.length && v4 > quebras[k5]) k5++;
+    return k5;
+  };
+  const caminhos = /* @__PURE__ */ new Map();
+  for (const c3 of celulas) {
+    const k5 = classeDe(c3.relativo);
+    caminhos.set(k5, (caminhos.get(k5) ?? "") + `M${c3.pts.map(proj).join("L")}Z`);
+  }
+  const paths = [...caminhos.entries()].sort((a5, b10) => a5[0] - b10[0]).map(([k5, d3]) => `<path d="${d3}" fill="${k5 < 0 ? "var(--line)" : RAMPA_DEFICIT[k5]}"/>`).join("");
+  return `<svg class="mini-svg" viewBox="0 0 ${LARGURA} ${ALTURA}" role="img" aria-label="${escapar(`Mapa do d\xE9ficit relativo de ${nome}`)}">${paths}</svg>`;
+}
+function htmlCartao(dominio, edicao, manifesto, periodoRotulo, outras) {
+  const alvo = caminhoDaPagina(dominio.conjunto_id, null, "visao-geral.html");
+  const links = outras.map((e67) => `<a href="${caminhoDaPagina(dominio.conjunto_id, e67.edicao, "visao-geral.html")}">${escapar(e67.edicao)}</a>`).join(", ");
+  return `
+    <a class="mini" href="${alvo}" tabindex="-1" aria-hidden="true"><div class="mini-slot" data-mini></div></a>
+    <h2>${escapar(manifesto.nome ?? dominio.nome)}</h2>
+    <p class="sub">Edi\xE7\xE3o ${escapar(edicao.edicao)} \xB7 gerada em ${dataBR(manifesto.data_execucao)}${periodoRotulo ? ` \xB7 cores: d\xE9ficit relativo total, ${escapar(periodoRotulo)}` : ""}</p>
+    ${manifesto.ficticio ? '<span class="chip ficticio">dados fict\xEDcios</span>' : ""}
+    <p><a class="iconbtn" href="${alvo}">Abrir os resultados \u2192</a></p>
+    ${outras.length ? `<p class="sub">Outras edi\xE7\xF5es: ${links}</p>` : ""}`;
+}
+async function iniciarInicio() {
+  const raiz = document.getElementById("inicio-cartoes");
+  if (!raiz) return;
+  const catalogo = await carregarJSON(".", "catalogo.json");
+  const comTeste = new URLSearchParams(window.location.search).get("teste") === "1";
+  const dominios = comTeste ? catalogo.dominios : dominiosPublicos(catalogo);
+  const cartoes = dominios.map((dominio) => {
+    const artigo = document.createElement("article");
+    artigo.className = "cartao-dominio";
+    artigo.dataset.dominio = dominio.conjunto_id;
+    raiz.appendChild(artigo);
+    return { dominio, artigo };
+  });
+  for (const { dominio, artigo } of cartoes) {
+    const edicao = dominio.edicoes.find((e67) => e67.padrao) ?? dominio.edicoes[0];
+    const manifesto = await carregarJSON(edicao.origem, "manifesto.json");
+    const periodo = periodoRecenteAno(manifesto);
+    const outras = (comTeste ? dominio.edicoes : edicoesPublicas(dominio)).filter((e67) => e67.edicao !== edicao.edicao);
+    artigo.innerHTML = htmlCartao(dominio, edicao, manifesto, periodo?.rotulo, outras);
+    try {
+      const hexagonos = await hexagonosDoCartao(edicao.origem, periodo.id);
+      artigo.querySelector("[data-mini]").innerHTML = svgMiniMapa(hexagonos, manifesto.nome ?? dominio.nome);
+    } catch (erro) {
+      console.error(`Mini-mapa de ${dominio.conjunto_id}:`, erro);
+    }
+  }
+  raiz.dataset.pronto = "1";
+}
+
 // src/js/main.js
-function navegarPara(dominioId, edicaoId) {
-  const params = new URLSearchParams(window.location.search);
-  params.set("dominio", dominioId);
-  if (edicaoId) params.set("edicao", edicaoId);
-  else params.delete("edicao");
-  window.location.search = params.toString();
+var navegarPara = irParaDominioEdicao;
+function propagarEscolhaNosLinks() {
+  const consulta = window.location.search;
+  if (!/[?&](dominio|edicao)=/.test(consulta) || lerEndereco().aninhada) return;
+  for (const a5 of document.querySelectorAll('a[href$=".html"]')) {
+    const href = a5.getAttribute("href");
+    if (href && !/^[a-z]+:/i.test(href)) a5.setAttribute("href", href + consulta);
+  }
 }
 async function preencherCabecalho() {
   const selDominio = document.getElementById("sel-dominio");
@@ -107070,7 +107230,11 @@ async function preencherCabecalho() {
   }
 }
 preencherCabecalho();
+propagarEscolhaNosLinks();
 instalarAjudas();
+iniciarInicio().catch((erro) => {
+  console.error("Falha ao iniciar a p\xE1gina inicial:", erro);
+});
 iniciarExplorador().catch((erro) => {
   console.error("Falha ao iniciar o explorador:", erro);
 });
