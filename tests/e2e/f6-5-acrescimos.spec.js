@@ -97,10 +97,25 @@ async function abrirDispersao(page, componente = "onus", periodo = "m2025") {
   await page.locator('#f1-seg-tema button[data-v="qualidade"]').click();
   await page.locator(`#f1-seg-comp button[data-v="${componente}"]`).click();
   await page.locator("#f1-sel-per").selectOption(periodo);
-  await page.waitForTimeout(500);
   const svg = page.locator('#f1-disp svg');
-  await svg.scrollIntoViewIfNeeded();
+  // o gráfico é redesenhado depois da troca de período: espera parar (e falha
+  // se nunca parar) antes de rolar até ele
+  await expect(async () => {
+    await esperarParar(page, "#f1-disp", 800);
+    await svg.scrollIntoViewIfNeeded({ timeout: 2000 });
+  }).toPass({ timeout: 20000 });
   return svg;
+}
+
+function esperarParar(page, seletor, quieto) {
+  return page.evaluate(([sel, q]) => new Promise((ok, falha) => {
+    let n = 0, t, limite;
+    const obs = new MutationObserver(() => { n++; clearTimeout(t); t = setTimeout(fim, q); });
+    const fim = () => { obs.disconnect(); clearTimeout(limite); ok(n); };
+    obs.observe(document.querySelector(sel), { childList: true, subtree: true });
+    t = setTimeout(fim, q);
+    limite = setTimeout(() => { obs.disconnect(); clearTimeout(t); falha(new Error(`${sel} não parou de redesenhar (${n} mudanças)`)); }, 8000);
+  }), [seletor, quieto]);
 }
 
 test.describe("C: Déficit × incerteza com quadrantes", () => {
@@ -241,6 +256,15 @@ test.describe("E: rastreio da execução recolhido com resumo de uma linha", () 
 });
 
 test.describe("F1: cortina comparando componentes no mesmo período", () => {
+  test("tema escuro: a lista aberta do menu usa o fundo do tema, não o branco", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await abrirResultados(page, 1920, 1080);
+    const fundo = (sel) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).backgroundColor);
+    const doMenu = await fundo("#f1-sel-cmp");
+    expect(await fundo("#f1-sel-cmp optgroup")).toBe(doMenu);
+    expect(await fundo("#f1-sel-cmp option")).toBe(doMenu);
+  });
+
   test("Coabitação × Ônus em 2025: dois lados rotulados, pergunta e resposta falam da comparação", async ({ page }) => {
     await abrirResultados(page, 1920, 1080);
     await page.locator('#f1-seg-comp button[data-v="coabitacao"]').click();
