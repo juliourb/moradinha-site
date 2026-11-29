@@ -58,6 +58,14 @@ incerteza declarada. Quanto déficit há só se diz para o domínio; o mapa diz 
 
 {{< include textos/metodologia/qualidade.qmd >}}
 
+::: {#met-analises}
+
+{{< include textos/metodologia/agrupamentos.qmd >}}
+
+{{< include textos/metodologia/cadunico.qmd >}}
+
+:::
+
 ### Parâmetros do domínio
 
 <div id="met-parametros"></div>

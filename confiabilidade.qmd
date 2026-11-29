@@ -18,6 +18,7 @@ title: ""
     <a href="#f3-secao-modelo">2. Lugar certo</a>
     <a href="#f3-secao-consistencia">3. Série comparável</a>
     <a href="#f3-secao-achados">4. O que ainda não sabemos</a>
+    <a href="#f3-secao-cadunico" hidden>5. Cadastro Único</a>
   </nav>
 
   <div class="conteudo-nav-lateral">
@@ -85,6 +86,12 @@ title: ""
       <h3>O que falta</h3>
       <div class="grafico-dica">Cada linha é uma variável que os modelos deste domínio leem (mais o estoque de domicílios) e cada coluna, um período; a célula diz de que ano veio o valor: do próprio ano, congelada num ano anterior ou fixa do Censo.</div>
       <div id="f3-oquefalta"></div>
+    </section>
+
+    <section class="panel" id="f3-secao-cadunico" tabindex="-1" hidden>
+      <h2>5. Cadastro Único</h2>
+      <div class="como-ler">O mapa e o Cadastro Único (cadastro do governo federal para famílias de baixa renda) concordam sobre onde há mais problema de moradia? É uma comparação com uma fonte de fora, só para o ano em que ela existe; não é uma medida de acerto.</div>
+      <div id="f3-cadunico"><p class="empty">Carregando a comparação…</p></div>
     </section>
   </div>
   </div>

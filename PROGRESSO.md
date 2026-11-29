@@ -18,6 +18,7 @@ antes da F5).
 | F6.4 | concluída, exceto textos da Metodologia (4c: `specs/TEXTOS_METODOLOGIA_F6.md` ausente); suíte completa verde; relatório em `relatorios/F6.md` §F6.4 | 2026-11-23 | ver `git log f5-publicacao` (não mesclada) |
 | S1 | implementado na branch `s1-dominios` (sai da `f5-publicacao`, que tem a F6.5 não mesclada; depende dela): catálogo montado no build, endereços `/d/…` e página inicial, pacote fictício `teste_sp`, site com 1 município e 332 APs, inventário para o contrato 1.2; relatório em `relatorios/S1.md`; PARADA (decisões de Julio no relatório) | 2026-11-25 | ver `git log s1-dominios` (não mesclada) |
 | S2 | correções pós-publicação (cartões, zoom nos Detalhes, ampliar gráficos, tabela de variáveis, rótulos do pipeline, quadro das medidas de qualidade); relatório em `relatorios/S2.md` | 2026-11-29 | branch `s2-correcoes` |
+| V1 | Agrupamentos (LISA) e Cadastro Único, pacote 1.2; relatório em `relatorios/V1.md`; aguarda os pacotes 1.2 publicados por Julio | 2026-11-29 | branch `feat/v1-agrupamentos` |
 
 ## Notas
 

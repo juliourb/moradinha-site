@@ -13,9 +13,10 @@ import { isValidCell, getResolution } from "h3-js";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const RAIZ_CONTRATOS = join(__dirname, "..", "contrato");
 
-/** Pasta do contrato pelo campo manifesto.contrato ("1.0" → v1; "1.1" → v1.1). */
+/** Pasta do contrato pelo campo manifesto.contrato ("1.0" → v1; "1.1" → v1.1; "1.2" → v1.2). */
 function pastaContrato(versaoContrato) {
-  return join(RAIZ_CONTRATOS, versaoContrato === "1.1" ? "v1.1" : "v1");
+  const pasta = { "1.1": "v1.1", "1.2": "v1.2" }[versaoContrato] ?? "v1";
+  return join(RAIZ_CONTRATOS, pasta);
 }
 
 const MARCAS_VALIDAS = new Set([
@@ -45,6 +46,16 @@ const JSON_SCHEMAS = {
   "achados.json": "achados.schema.json",
   "pipeline.json": "pipeline.schema.json",
 };
+
+// Contrato 1.2: agrupamentos (LISA) e Cadastro Único; os Parquet novos entram
+// pelo parquet.schema.json de contrato/v1.2.
+const JSON_SCHEMAS_1_2 = {
+  "lisa.json": "lisa.schema.json",
+  "cadunico.json": "cadunico.schema.json",
+};
+
+const CLASSES_LISA = ["alto_alto", "baixo_baixo", "alto_baixo", "baixo_alto", "sem_marca", "fora"];
+const CLASSES_DE_GRUPO = ["alto_alto", "baixo_baixo"];
 
 const ARQUIVOS_OBRIGATORIOS = [
   "manifesto.json", "totais.json", "modelo.json", "consistencia.json",
@@ -108,7 +119,8 @@ async function validarEsquemasJSON(pasta, rel) {
   }
   const dirContrato = pastaContrato(versaoContrato);
 
-  for (const [arquivo, esquema] of Object.entries(JSON_SCHEMAS)) {
+  const esquemas = versaoContrato === "1.2" ? { ...JSON_SCHEMAS, ...JSON_SCHEMAS_1_2 } : JSON_SCHEMAS;
+  for (const [arquivo, esquema] of Object.entries(esquemas)) {
     const caminho = join(pasta, arquivo);
     if (!existsSync(caminho)) {
       rel.falha("V1", arquivo, "arquivo obrigatório não existe");
@@ -391,6 +403,7 @@ async function colunasDeTodosParquet(conn, pasta, rel) {
   const arquivos = [
     "hex.parquet", "hex_base.parquet", "hex_qualidade.parquet",
     "hex_atributos.parquet", "contexto.parquet", "ap.parquet",
+    "lisa_hex.parquet", "lisa_grupos.parquet", "cadunico_hex.parquet", "cadunico_grupos.parquet",
   ];
   for (const nome of arquivos) {
     const caminho = join(pasta, nome);
@@ -467,6 +480,112 @@ async function validarV10(pasta, manifesto, modelo, rel) {
   }
 }
 
+function caminhoSql(pasta, nome) {
+  return join(pasta, nome).replace(/\\/g, "/").replace(/'/g, "''");
+}
+
+async function validarV13(conn, pasta, manifesto, rel) {
+  const nomes = ["lisa_hex.parquet", "lisa_grupos.parquet", "hex.parquet", "hex_base.parquet", "hex_atributos.parquet"];
+  if (!nomes.every((n) => existsSync(join(pasta, n)))) return;
+  const [lh, lg, hx, base, atr] = nomes.map((n) => `read_parquet('${caminhoSql(pasta, n)}')`);
+
+  const [contas] = await consultar(
+    conn,
+    `SELECT (SELECT COUNT(*) FROM ${lh})::BIGINT AS linhas,
+            (SELECT COUNT(*) FROM (SELECT DISTINCT h3, periodo, componente, medida FROM ${lh}))::BIGINT AS unicas,
+            (SELECT COUNT(*) FROM ${atr})::BIGINT AS n_hex,
+            (SELECT COUNT(*) FROM (SELECT DISTINCT h3 FROM ${lh} WHERE h3 NOT IN (SELECT h3 FROM ${atr})))::BIGINT AS estranhos`
+  );
+  const esperado = Number(contas.n_hex) * manifesto.periodos.length * 4 * 2;
+  if (Number(contas.linhas) !== esperado || Number(contas.unicas) !== esperado || Number(contas.estranhos) !== 0) {
+    rel.falha("V13", "lisa_hex.parquet", `esperadas ${esperado} linhas únicas dos hexágonos do pacote, há ${contas.linhas}`);
+  }
+
+  const lista = (itens) => itens.map((c) => `'${c}'`).join(", ");
+  const classes = await consultar(
+    conn,
+    `SELECT h3, classe, grupo FROM ${lh}
+     WHERE classe NOT IN (${lista(CLASSES_LISA)}) OR (grupo > 0) != (classe IN (${lista(CLASSES_DE_GRUPO)})) LIMIT 5`
+  );
+  if (classes.length) rel.falha("V13", "lisa_hex.parquet", "classe fora do vocabulário ou grupo incoerente", classes.map((c) => `${c.h3} ${c.classe}`));
+
+  // valor do mapa por hexágono × período × componente (total = soma dos três, nulo se algum é nulo)
+  const mapa = `
+    WITH m AS (
+      SELECT h3, periodo, componente, absoluto FROM ${hx}
+      UNION ALL
+      SELECT h3, periodo, 'total', CASE WHEN COUNT(absoluto) = 3 THEN SUM(absoluto) END FROM ${hx} GROUP BY h3, periodo
+    ),
+    j AS (
+      SELECT l.*, m.absoluto AS abs_mapa, b.domicilios FROM ${lh} l
+      LEFT JOIN m ON m.h3 = l.h3 AND m.periodo = l.periodo AND m.componente = l.componente
+      LEFT JOIN ${base} b ON b.h3 = l.h3 AND b.periodo = l.periodo
+      WHERE l.classe != 'fora'
+    )`;
+  const valores = await consultar(
+    conn,
+    `${mapa}, c AS (SELECT *, CASE WHEN medida = 'absoluto' THEN abs_mapa ELSE 100 * abs_mapa / domicilios END AS certo FROM j)
+     SELECT h3, periodo, componente FROM c
+     WHERE valor IS NULL OR certo IS NULL OR abs(valor - certo) / greatest(abs(certo), 1) > 1e-6 LIMIT 5`
+  );
+  if (valores.length) rel.falha("V13", "lisa_hex.parquet", "valor diferente do hex.parquet", valores.map((v) => `${v.h3} ${v.periodo} ${v.componente}`));
+
+  const grupos = await consultar(
+    conn,
+    `${mapa},
+     h AS (SELECT componente, medida, periodo, classe, grupo, COUNT(*) AS n, SUM(abs_mapa) AS a, SUM(domicilios) AS d
+           FROM j WHERE grupo > 0 GROUP BY ALL),
+     g AS (SELECT * FROM ${lg} WHERE periodo_serie = periodo AND componente_serie = componente)
+     SELECT * FROM h FULL OUTER JOIN g USING (componente, medida, periodo, classe, grupo)
+     WHERE h.n IS NULL OR g.n_hex IS NULL OR h.n != g.n_hex
+        OR abs(g.absoluto - h.a) / greatest(abs(h.a), 1) > 1e-6
+        OR abs(g.domicilios - h.d) / greatest(abs(h.d), 1) > 1e-6
+     LIMIT 5`
+  );
+  if (grupos.length) rel.falha("V13", "lisa_grupos.parquet", "grupos ou somas diferentes dos do lisa_hex", grupos.map((g) => `${g.componente} ${g.periodo} ${g.grupo}`));
+  const [rep] = await consultar(
+    conn,
+    `SELECT COUNT(*)::BIGINT - COUNT(DISTINCT (componente, medida, periodo, classe, grupo, periodo_serie, componente_serie))::BIGINT AS n FROM ${lg}`
+  );
+  if (Number(rep.n) !== 0) rel.falha("V13", "lisa_grupos.parquet", "linha de grupo repetida");
+}
+
+async function validarV14(conn, pasta, cad, rel) {
+  const nomes = ["cadunico_hex.parquet", "cadunico_grupos.parquet", "hex_atributos.parquet"];
+  if (!cad || !nomes.every((n) => existsSync(join(pasta, n)))) return;
+  const [ch, cg, atr] = nomes.map((n) => `read_parquet('${caminhoSql(pasta, n)}')`);
+  const ids = new Set(["consideradas", ...(cad.indicadores ?? []).map((i) => i.id)]);
+  const [c] = await consultar(
+    conn,
+    `SELECT (SELECT COUNT(*) FROM ${ch})::BIGINT AS linhas,
+            (SELECT COUNT(*) FROM (SELECT DISTINCT h3, indicador FROM ${ch}))::BIGINT AS unicas,
+            (SELECT COUNT(*) FROM ${atr})::BIGINT AS n_hex,
+            (SELECT COUNT(*) FROM (SELECT DISTINCT h3 FROM ${ch} WHERE h3 NOT IN (SELECT h3 FROM ${atr})))::BIGINT AS estranhos,
+            (SELECT SUM(familias_base) FROM ${ch} WHERE indicador = 'consideradas') AS soma`
+  );
+  const indicadores = (await consultar(conn, `SELECT DISTINCT indicador FROM ${ch}`)).map((r) => r.indicador);
+  const esperado = Number(c.n_hex) * ids.size;
+  if (Number(c.linhas) !== esperado || Number(c.unicas) !== esperado || Number(c.estranhos) !== 0 || indicadores.some((i) => !ids.has(i))) {
+    rel.falha("V14", "cadunico_hex.parquet", "grade hexágono × indicador incompleta");
+  }
+  const minimo = Number(cad.min_familias ?? 0);
+  for (const [nome, tabela] of [["cadunico_hex.parquet", ch], ["cadunico_grupos.parquet", cg]]) {
+    const [r] = await consultar(
+      conn,
+      `SELECT COUNT(*) FILTER (WHERE familias_base < ${minimo} - 1e-9 AND (familias IS NOT NULL OR fracao IS NOT NULL))::BIGINT AS poucas,
+              COUNT(*) FILTER (WHERE fracao IS NOT NULL AND (fracao < 0 OR fracao > 1
+                OR coalesce(abs(fracao - least(greatest(familias / familias_base, 0), 1)) > 1e-9, TRUE)))::BIGINT AS erradas
+       FROM ${tabela} WHERE indicador != 'consideradas'`
+    );
+    if (Number(r.poucas)) rel.falha("V14", nome, `valor publicado com menos de ${minimo} famílias`);
+    if (Number(r.erradas)) rel.falha("V14", nome, "fração incoerente com as contagens");
+  }
+  const alvo = Number(cad.cobertura?.familias_nos_hexagonos ?? 0);
+  if (Math.abs(Number(c.soma) - alvo) / Math.max(1, Math.abs(alvo)) > 1e-6) {
+    rel.falha("V14", "cadunico_hex.parquet", "soma das famílias difere do cadunico.json");
+  }
+}
+
 async function validarV12(pasta, rel) {
   const pHex = join(pasta, "hex.parquet");
   if (existsSync(pHex)) {
@@ -529,6 +648,10 @@ export async function validarPacote(pasta) {
     await passo("V10", () => validarV10(pasta, manifesto, dados["modelo.json"], rel));
     await passo("V11", () => colunasDeTodosParquet(conn, pasta, rel));
     await passo("V12", () => validarV12(pasta, rel));
+    if (manifesto.contrato === "1.2") {
+      await passo("V13", () => validarV13(conn, pasta, manifesto, rel));
+      await passo("V14", () => validarV14(conn, pasta, dados["cadunico.json"], rel));
+    }
   } finally {
     conn.closeSync?.();
   }

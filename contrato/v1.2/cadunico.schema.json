@@ -1,0 +1,289 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "cadunico.json",
+  "type": "object",
+  "required": [
+    "retrato",
+    "periodo_comparacao",
+    "min_familias",
+    "indicadores",
+    "dominio",
+    "cobertura",
+    "regra",
+    "comparacao",
+    "pontos_ap"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "retrato": {
+      "type": "string",
+      "format": "date"
+    },
+    "periodo_comparacao": {
+      "type": "string"
+    },
+    "min_familias": {
+      "type": "number"
+    },
+    "indicadores": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "campo",
+          "rotulo",
+          "componente"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "campo": {
+            "type": "string"
+          },
+          "rotulo": {
+            "type": "string"
+          },
+          "componente": {
+            "enum": [
+              "total",
+              "coabitacao",
+              "onus",
+              "precariedade"
+            ]
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "dominio": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "indicador",
+          "familias_base",
+          "familias",
+          "fracao"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "indicador": {
+            "type": "string"
+          },
+          "familias_base": {
+            "type": "number"
+          },
+          "familias": {
+            "type": "number"
+          },
+          "fracao": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "cobertura": {
+      "type": "object",
+      "required": [
+        "setores",
+        "setores_por_endereco",
+        "setores_por_area",
+        "setores_sem_hexagono",
+        "familias_setores",
+        "familias_nos_hexagonos",
+        "fracao_alocada",
+        "domicilios"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "setores": {
+          "type": "integer"
+        },
+        "setores_por_endereco": {
+          "type": "integer"
+        },
+        "setores_por_area": {
+          "type": "integer"
+        },
+        "setores_sem_hexagono": {
+          "type": "integer"
+        },
+        "familias_setores": {
+          "type": "number"
+        },
+        "familias_nos_hexagonos": {
+          "type": "number"
+        },
+        "fracao_alocada": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "domicilios": {
+          "type": "number"
+        }
+      }
+    },
+    "regra": {
+      "type": "object",
+      "required": [
+        "limiar_forte",
+        "limiar_parcial",
+        "min_unidades",
+        "principal"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "limiar_forte": {
+          "type": "number"
+        },
+        "limiar_parcial": {
+          "type": "number"
+        },
+        "min_unidades": {
+          "type": "integer"
+        },
+        "principal": {
+          "type": "object",
+          "required": [
+            "componente",
+            "indicador",
+            "nivel"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "componente": {
+              "enum": [
+                "total",
+                "coabitacao",
+                "onus",
+                "precariedade"
+              ]
+            },
+            "indicador": {
+              "type": "string"
+            },
+            "nivel": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "comparacao": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "componente",
+          "indicador",
+          "nivel",
+          "faixa_cobertura",
+          "n",
+          "spearman",
+          "leitura",
+          "cobertura_min",
+          "cobertura_max"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "componente": {
+            "enum": [
+              "total",
+              "coabitacao",
+              "onus",
+              "precariedade"
+            ]
+          },
+          "indicador": {
+            "type": "string"
+          },
+          "nivel": {
+            "enum": [
+              "ap",
+              "hexagono"
+            ]
+          },
+          "faixa_cobertura": {
+            "enum": [
+              "todas",
+              "baixa",
+              "media",
+              "alta"
+            ]
+          },
+          "n": {
+            "type": "integer"
+          },
+          "spearman": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "leitura": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cobertura_min": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "cobertura_max": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "pontos_ap": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "ap_cod",
+          "indicador",
+          "modelo",
+          "cadastro",
+          "cobertura",
+          "familias_base"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "ap_cod": {
+            "type": "string"
+          },
+          "indicador": {
+            "type": "string"
+          },
+          "modelo": {
+            "type": "number"
+          },
+          "cadastro": {
+            "type": "number"
+          },
+          "cobertura": {
+            "type": "number"
+          },
+          "familias_base": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  }
+}

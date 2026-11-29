@@ -4,6 +4,7 @@
 // (SPEC_00 §2); este módulo só busca e monta os dados.
 import * as duckdb from "@duckdb/duckdb-wasm";
 import { dominiosPublicos } from "./catalogo.js";
+import { montarAnalises } from "./analises.js";
 import { lerEndereco } from "../util/endereco.js";
 
 // Bundles auto-hospedados (SPEC_00 §3: nada de CDN em produção).
@@ -221,4 +222,29 @@ export async function carregarPacoteCompleto(origem) {
   ]);
 
   return { manifesto, totais, qualidade, linhas, ap, contornosAp, contornosMunicipios, contornosFcu, contornosRecortes };
+}
+
+/** O pacote traz agrupamentos e Cadastro Único (contrato 1.2)? */
+export function temAnalises(manifesto) {
+  const arquivos = manifesto?.arquivos ?? {};
+  return "lisa.json" in arquivos && "cadunico.json" in arquivos;
+}
+
+/**
+ * Agrupamentos e Cadastro Único do pacote, ou null se ele não os traz. É lido
+ * depois do mapa principal, para não atrasar a primeira tela.
+ * @param {string} origem @param {object} manifesto
+ */
+export async function carregarAnalises(origem, manifesto) {
+  if (!temAnalises(manifesto)) return null;
+  const ler = (arquivo) => consultar(`SELECT * FROM read_parquet('${urlParquet(origem, arquivo)}')`);
+  const [lisa, cadunico, lisaHexRows, grupoRows, cadHexRows, cadGrupoRows] = await Promise.all([
+    carregarJSON(origem, "lisa.json"),
+    carregarJSON(origem, "cadunico.json"),
+    ler("lisa_hex.parquet"),
+    ler("lisa_grupos.parquet"),
+    ler("cadunico_hex.parquet"),
+    ler("cadunico_grupos.parquet"),
+  ]);
+  return montarAnalises({ lisa, lisaHexRows, grupoRows, cadunico, cadHexRows, cadGrupoRows });
 }

@@ -1,5 +1,5 @@
 // Composição da aba Metodologia (SPEC_F4, grafo em grupos pela SPEC_F6 B4/N18).
-import { carregarJSON, carregarBinario, carregarTexto, escolherDominioEEdicao } from "./dados/pacote.js";
+import { carregarJSON, carregarBinario, carregarTexto, escolherDominioEEdicao, temAnalises } from "./dados/pacote.js";
 import {
   layoutCamadasEmColunas, parametrosDominio, linhasRastreio, agruparPipeline, arestasEntreGrupos, pipelineDoGrupo,
   ID_NO_EXPORTACAO, CLAB, COMPONENTES_MODELO,
@@ -332,6 +332,33 @@ function renderizarInterna(el, modelo) {
   el.innerHTML = montarInternaHtml(modelo);
 }
 
+/**
+ * Textos de Agrupamentos e Cadastro Único: só para pacotes que os trazem; os
+ * números das regras vêm do pacote (SPEC_00 §8).
+ */
+async function renderizarTextosAnalises(manifesto, origem) {
+  const caixa = $("met-analises");
+  if (!caixa) return;
+  if (!temAnalises(manifesto)) {
+    caixa.remove();
+    return;
+  }
+  const [lisa, cad] = await Promise.all([carregarJSON(origem, "lisa.json"), carregarJSON(origem, "cadunico.json")]);
+  const preencher = (seletor, texto) => caixa.querySelectorAll(seletor).forEach((e) => (e.textContent = texto));
+  preencher('[data-lisa="permutacoes"]', formatar(lisa.parametros.permutacoes, 0));
+  preencher('[data-lisa="q"]', `${formatar(100 * lisa.parametros.q, 0)}%`);
+  preencher('[data-lisa="min_domicilios"]', formatar(lisa.parametros.min_domicilios, 0));
+  preencher('[data-cad="min_familias"]', formatar(cad.min_familias, 0));
+  preencher('[data-cad="ano"]', manifesto.periodos.find((p) => p.id === cad.periodo_comparacao)?.rotulo ?? cad.periodo_comparacao);
+  preencher('[data-cad="limiar_forte"]', formatar(cad.regra.limiar_forte, 1));
+  preencher('[data-cad="limiar_parcial"]', formatar(cad.regra.limiar_parcial, 1));
+  const NOME = { coabitacao: "Coabitação", onus: "Ônus", precariedade: "Precariedade" };
+  caixa.querySelector("#met-quadro-cadunico tbody").innerHTML = cad.indicadores
+    .map((i) => `<tr><th scope="row">${NOME[i.componente] ?? escapar(i.componente)}</th><td>${escapar(i.rotulo)}</td></tr>`)
+    .join("");
+  caixa.dataset.pronto = "true";
+}
+
 export async function iniciarMetodologia() {
   const painel = $("met-pipeline");
   if (!painel) return;
@@ -348,9 +375,10 @@ export async function iniciarMetodologia() {
 
   renderizarPipeline(painel, pipeline, manifesto, config);
   renderizarParametros($("met-parametros"), manifesto);
+  await renderizarTextosAnalises(manifesto, edicao.origem);
   // Chegada pelo link "Como cada medida funciona" (Resultados): o grafo, desenhado
   // acima do quadro, muda a altura da página; rola de novo até o quadro.
-  if (window.location.hash === "#medidas-de-qualidade") $("medidas-de-qualidade")?.scrollIntoView();
+  if (["#medidas-de-qualidade", "#agrupamentos", "#cadastro-unico"].includes(window.location.hash)) $(window.location.hash.slice(1))?.scrollIntoView();
   await renderizarRastreio($("met-rastreio"), manifesto, edicao.origem, __VERSAO_SITE__);
   renderizarInterna($("met-interna"), modelo);
 }

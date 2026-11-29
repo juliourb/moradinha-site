@@ -90,10 +90,13 @@ test.describe("B: mapa de base claro por padrão nos dois temas", () => {
   });
 });
 
-async function abrirDispersao(page, componente = "onus") {
+// Nos anos soltos a incerteza do ônus é igual em todos os hexágonos (sem
+// quadrantes); a média de três anos tem incerteza que varia.
+async function abrirDispersao(page, componente = "onus", periodo = "m2025") {
   await abrirResultados(page);
   await page.locator('#f1-seg-tema button[data-v="qualidade"]').click();
   await page.locator(`#f1-seg-comp button[data-v="${componente}"]`).click();
+  await page.locator("#f1-sel-per").selectOption(periodo);
   await page.waitForTimeout(500);
   const svg = page.locator('#f1-disp svg');
   await svg.scrollIntoViewIfNeeded();
@@ -118,6 +121,18 @@ test.describe("C: Déficit × incerteza com quadrantes", () => {
     // eixo do déficit declara a escala log quando ela é usada
     const rotulo = await svg.locator("text.rotulo-eixo").first().textContent();
     expect(rotulo).toMatch(/déficit do hexágono/);
+  });
+
+  test("incerteza igual em todos os hexágonos: quadrantes escondidos, com o motivo", async ({ page }) => {
+    const svg = await abrirDispersao(page, "onus", "2025");
+    await expect(page.locator("#f1-disp .nota-quadrantes")).toContainText(/Quadrantes escondidos.*igual em todos os hexágonos/);
+    await expect(svg.locator("rect.quadrante")).toHaveCount(0);
+    await expect(svg.locator("line.corte-y")).toHaveCount(0);
+    await expect(svg.locator("text.quadrante-contagem")).toHaveCount(0);
+    await expect(svg.locator("line.corte-x")).toHaveCount(1);
+    await svg.locator("circle").first().hover({ force: true });
+    await expect(page.locator(".dica-flutuante")).toContainText("incerteza");
+    await expect(page.locator(".dica-flutuante")).not.toContainText("quadrante:");
   });
 
   test("CV da AP: corte no limiar do protocolo (30%)", async ({ page }) => {

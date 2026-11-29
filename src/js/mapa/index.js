@@ -17,6 +17,8 @@ import {
   classeHex, calcularEscalasAbsolutas, calcularEscalasRelativas, taxaDominio,
   indiceClasse, indiceClasseVezesTaxa, CORTES_VEZES_TAXA, resumoLegendaClasses,
 } from "../dados/escalaCor.js";
+import { CLASSES, COR_CLASSE, NOME_CLASSE, CLASSES_DE_GRUPO, grupoEmFoco, textoChance } from "../dados/analises.js";
+import { escapar } from "../util/escapar.js";
 
 // deck.gl v9/luma.gl v9: precisa de um adaptador de GPU registrado antes de
 // criar qualquer Device (aqui, WebGL — sem isso o MapboxOverlay falha ao
@@ -101,8 +103,16 @@ export function acinzentarEstilo(mapa) {
 
 const MODOS_BASE = ["claro", "escuro", "cinza"];
 
-export function criarMapa({ elementos, manifesto, linhas, ap, totais, contornosAp, contornosMunicipios, contornosFcu, contornosRecortes }) {
+/** Contornos opcionais dos grupos nos temas Déficit e Qualidade. */
+export const CAMADAS_GRUPOS = [
+  { id: "grupos_alto", rotulo: "altos", legenda: "grupo alto", classes: ["alto_alto"], cor: COR_CLASSE.alto_alto },
+  { id: "grupos_baixo", rotulo: "baixos", legenda: "grupo baixo", classes: ["baixo_baixo"], cor: COR_CLASSE.baixo_baixo },
+  { id: "grupos_atipicos", rotulo: "atípicos", legenda: "atípico", classes: ["alto_baixo", "baixo_alto"], cor: "#e6a100" },
+];
+
+export function criarMapa({ elementos, manifesto, linhas, ap, totais, contornosAp, contornosMunicipios, contornosFcu, contornosRecortes, comunidades = null, obterAnalises = () => null }) {
   const linhasArr = [...linhas.values()];
+  const porH3 = linhas; // dentro da dica, "linhas" é o texto
   const apGrupos = [];
   for (const [, idsPorAp] of agruparPorAp(linhasArr)) apGrupos.push({ ids: idsPorAp });
 
@@ -267,6 +277,7 @@ export function criarMapa({ elementos, manifesto, linhas, ap, totais, contornosA
     return cor;
   }
   function corHexBase(l, periodo, estado, obterValor, tipoMedida, contexto) {
+    if (estado.tema === "agrupamentos") return corHexAgrupamento(l, periodo, estado);
     const v = obterValor(l, periodo);
     const qualidade = estado.tema === "qualidade";
     if (l.dom[periodo] == null && !qualidade) return [...rgb(css("--muted")), 110];
@@ -284,13 +295,41 @@ export function criarMapa({ elementos, manifesto, linhas, ap, totais, contornosA
     return [...rgb(c), alfa];
   }
 
+  function mapaDeClasses(estado, periodo) {
+    return obterAnalises()?.mapa(estado.componente, estado.medida, periodo) ?? null;
+  }
+
+  function corHexAgrupamento(l, periodo, estado) {
+    const r = mapaDeClasses(estado, periodo)?.get(l.h3);
+    const classe = r?.classe ?? "fora";
+    const { base, apagado } = alfasPara(estado);
+    let alfa = classe === "sem_marca" ? Math.round(base * 0.75) : base;
+    if (classe === "fora") alfa = Math.min(alfa, 110);
+    if (estado.filtro_classe && estado.filtro_classe !== classe) alfa = Math.min(alfa, apagado);
+    return [...rgb(COR_CLASSE[classe]), alfa];
+  }
+
   /** Conteúdo da dica ao passar o mouse sobre um hexágono (SPEC_F6 A3). */
   function montarTooltipHtml(l, periodo, estado, obterValor) {
     const municipio = l.municipioNome + (l.nMunicipios > 1 ? ` (+${l.nMunicipios - 1})` : "");
     const apNome = ap?.get(l.apCod)?.ap_nome ?? l.apCod;
     const linhas = [`<b>${municipio}</b>`, `<div class="linha">AP: ${apNome}</div>`];
 
-    if (estado.tema === "deficit") {
+    if (estado.tema === "agrupamentos") {
+      const an = obterAnalises();
+      const r = mapaDeClasses(estado, periodo)?.get(l.h3);
+      if (r) {
+        linhas.push(`<div class="linha">${NOME_CLASSE[r.classe]}</div>`);
+        const rel = estado.medida === "relativo";
+        const f = (v) => (rel ? formatarPercentual(v, 1) : formatar(v, 1));
+        if (r.classe !== "fora") linhas.push(`<div class="linha">Hexágono: ${f(r.valor)} · vizinhos: ${f(r.vizinhos)} · cidade: ${f(an.resumo(estado.componente, estado.medida, periodo)?.media)}</div>`);
+        if (r.p != null) linhas.push(`<div class="linha">Chance por sorteio: ${textoChance(r.p, formatar)}</div>`);
+        if (r.grupo) {
+          const g = an.grupos(estado.componente, estado.medida, periodo, porH3, ap).find((x) => x.classe === r.classe && x.grupo === r.grupo);
+          if (g) linhas.push(`<div class="linha">${escapar(g.nome)} (${formatar(g.hexes.length, 0)} hexágonos)</div>`);
+        }
+      }
+    } else if (estado.tema === "deficit") {
       const bruto = brutoHex(l, estado.componente, periodo);
       const dom = l.dom[periodo];
       const relativo = bruto != null && dom > 0.5 ? (100 * bruto) / dom : null;
@@ -314,7 +353,7 @@ export function criarMapa({ elementos, manifesto, linhas, ap, totais, contornosA
   }
 
   function criarAoPassarMouse(periodo, estado, obterValor) {
-    return ({ object, x, y }) => {
+    return ({ object, x, y, coordinate }) => {
       if (!elementos.tooltip) return;
       if (!object) {
         elementos.tooltip.setAttribute("hidden", "");
@@ -325,6 +364,10 @@ export function criarMapa({ elementos, manifesto, linhas, ap, totais, contornosA
       let html;
       try {
         html = montarTooltipHtml(object, periodo, estado, obterValor);
+        if (html && estado.camadas.fcu && comunidades) {
+          const nomes = comunidades.noPonto(coordinate);
+          if (nomes.length) html += `<div class="linha fcu-nome">Favela ou comunidade: <b>${nomes.map(escapar).join(", ")}</b></div>`;
+        }
       } catch {
         html = "";
       }
@@ -337,6 +380,19 @@ export function criarMapa({ elementos, manifesto, linhas, ap, totais, contornosA
       elementos.tooltip.style.top = `${y}px`;
       elementos.tooltip.innerHTML = html;
     };
+  }
+
+  function contornoDeHexagonos(id, data, cor, largura) {
+    return new H3ClusterLayer({
+      id,
+      data,
+      getHexagons: (d) => d.ids,
+      filled: false,
+      stroked: true,
+      getLineColor: cor,
+      lineWidthMinPixels: largura,
+      pickable: false,
+    });
   }
 
   function camadasPara(periodo, estado, obterValor, lado, tipoMedida, estadoEscala = estado) {
@@ -355,6 +411,7 @@ export function criarMapa({ elementos, manifesto, linhas, ap, totais, contornosA
           getFillColor: [
             periodo, estado.tema, estado.medida, estado.componente, estado.medida_qualidade,
             JSON.stringify(estado.faixa_hist), tipoMedida, estado.relativo_modo, estado.opacidade, faixaEscala.join(","), filtroH3 ? filtroH3.size + ":" + JSON.stringify(estado.quadrante) : "",
+            estado.filtro_classe, obterAnalises() ? 1 : 0,
           ],
         },
         extruded: false,
@@ -456,6 +513,24 @@ export function criarMapa({ elementos, manifesto, linhas, ap, totais, contornosA
             lineWidthMinPixels: 2.2,
           })
         );
+      }
+    }
+    const analises = obterAnalises();
+    if (analises) {
+      const grupos = analises.grupos(estado.componente, estado.medida, periodo, linhas, ap);
+      if (estado.tema === "agrupamentos") {
+        // contorno escuro no grupo de que o painel e os gráficos falam
+        const { grupo } = grupoEmFoco(grupos, estado.selecionado);
+        if (grupo) L.push(contornoDeHexagonos("grupo-foco-" + lado, [{ ids: grupo.hexes }], rgb(css("--ink")), 3));
+      } else {
+        const mapaClasses = analises.mapa(estado.componente, estado.medida, periodo);
+        for (const camada of CAMADAS_GRUPOS) {
+          if (!estado.camadas[camada.id]) continue;
+          const dados = camada.classes.some((c) => CLASSES_DE_GRUPO.includes(c))
+            ? grupos.filter((g) => camada.classes.includes(g.classe)).map((g) => ({ ids: g.hexes }))
+            : [...mapaClasses].filter(([, r]) => camada.classes.includes(r.classe)).map(([h3]) => ({ ids: [h3] }));
+          if (dados.length) L.push(contornoDeHexagonos(camada.id + "-" + lado, dados, rgb(camada.cor), 2.8));
+        }
       }
     }
     for (const recorte of manifesto.recortes ?? []) {
@@ -621,7 +696,26 @@ export function criarMapa({ elementos, manifesto, linhas, ap, totais, contornosA
     }
   }
 
+  function renderizarLegendaAgrupamentos(estado, rotuloMedida) {
+    const resumo = obterAnalises()?.resumo(estado.componente, estado.medida, estado.periodo);
+    if (!resumo) {
+      elementos.legend.innerHTML = `<b>${rotuloMedida}</b><div class="note">carregando os agrupamentos…</div>`;
+      return;
+    }
+    const linhasHtml = CLASSES.map((c) => `<button type="button" class="legend-row legend-classe" data-classe="${c}" aria-pressed="${estado.filtro_classe === c}" ${resumo.contagem[c] ? "" : "disabled"}>
+      <span class="sw" style="background:${COR_CLASSE[c]}"></span><span class="faixa">${NOME_CLASSE[c]}</span><span class="n">${formatar(resumo.contagem[c], 0)} hex.</span><span></span></button>`).join("");
+    elementos.legend.innerHTML = `<b>${rotuloMedida}</b><div class="legend-classes">${linhasHtml}</div>
+      <div class="note">Clique numa linha para destacar só aquele tipo. Contorno escuro = grupo mostrado ao lado.</div>`;
+    elementos.legend.querySelectorAll("button[data-classe]").forEach((b) => {
+      b.onclick = () => elementos.aoFiltrarClasse?.(estado.filtro_classe === b.dataset.classe ? null : b.dataset.classe);
+    });
+  }
+
   function renderizarLegenda(estado, obterValor, rotuloMedida, tipoMedida, contexto) {
+    if (estado.tema === "agrupamentos") {
+      renderizarLegendaAgrupamentos(estado, rotuloMedida);
+      return;
+    }
     if (tipoMedida === "categorica") {
       const categorias = [...new Set(linhasArr.map((l) => obterValor(l, estado.periodo)).filter((v) => v != null))];
       elementos.legend.innerHTML = `<b>${rotuloMedida}</b><div class="ramp">${categorias
@@ -657,6 +751,12 @@ export function criarMapa({ elementos, manifesto, linhas, ap, totais, contornosA
     extras.push(
       `<label><input type="checkbox" data-camada="fcu" ${estado.camadas.fcu ? "checked" : ""}> <span class="sw" style="border-color:var(--fcu)"></span> Favelas e comunidades (FCU)</label>`
     );
+    if (obterAnalises() && estado.tema !== "agrupamentos") {
+      const opcoes = CAMADAS_GRUPOS.map(
+        (c) => `<label><input type="checkbox" data-camada="${c.id}" ${estado.camadas[c.id] ? "checked" : ""}> <span class="sw" style="border-color:${c.cor}"></span> ${c.rotulo}</label>`
+      ).join("");
+      extras.push(`<fieldset class="mapa-base contornos-grupos"><legend>Contorno dos grupos</legend>${opcoes}</fieldset>`);
+    }
     // S1-4: com um município só, a camada "Municípios" não diz nada (e a lista de camadas fica menor).
     if (contornosMunicipios && new Set(linhasArr.map((l) => l.municipioCod)).size > 1) {
       extras.push(
@@ -718,6 +818,14 @@ export function criarMapa({ elementos, manifesto, linhas, ap, totais, contornosA
     }
     const contextoLegenda = estado.tema === "deficit" ? contextoCorDeficit(estado, estado.periodo) : null;
     renderizarLegenda(estado, obterValor, rotuloMedida, tipoMedida, contextoLegenda);
+    if (estado.tema !== "agrupamentos" && obterAnalises()) {
+      const ativas = CAMADAS_GRUPOS.filter((c) => estado.camadas[c.id]);
+      if (ativas.length) {
+        elementos.legend.insertAdjacentHTML("beforeend", `<div class="legend-contornos">${ativas
+          .map((c) => `<span><span class="sw" style="border-color:${c.cor}"></span> ${c.legenda}</span>`)
+          .join("")}</div>`);
+      }
+    }
 
     if (!pronto) {
       pronto = true;

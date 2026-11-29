@@ -55,6 +55,8 @@ const NOME_MEDIDA_QUALIDADE = {
   hex_novo: "Novo",
 };
 
+const CONJUNTO_DO_TEMA = { deficit: 0, qualidade: 1, agrupamentos: 2 };
+
 /** @param {(id:string)=>boolean} medidaConstante devolve true quando a medida é constante no período corrente */
 export function ligarPergunta(elementos, manifesto, loja, medidaConstante) {
   elementos.selPeriodo.innerHTML = manifesto.periodos.map((p) => `<option value="${p.id}">${p.rotulo}</option>`).join("");
@@ -68,7 +70,8 @@ export function ligarPergunta(elementos, manifesto, loja, medidaConstante) {
   const seletorMedida = montarSeletorMedida(elementos.selMedidaQualidade, (id) => loja.definir({ medida_qualidade: id }));
 
   elementos.segTema.querySelectorAll("button").forEach((b) => {
-    b.onclick = () => loja.definir({ tema: b.dataset.v, conjunto_graficos: b.dataset.v === "qualidade" ? 1 : 0, faixa_hist: [] });
+    b.onclick = () =>
+      loja.definir({ tema: b.dataset.v, conjunto_graficos: CONJUNTO_DO_TEMA[b.dataset.v] ?? 0, faixa_hist: [], filtro_classe: null });
   });
   elementos.segMedida.querySelectorAll("button").forEach((b) => {
     b.onclick = () => loja.definir({ medida: b.dataset.v, faixa_hist: [] });
