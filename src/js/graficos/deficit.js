@@ -8,6 +8,7 @@ import { curvaConcentracao } from "../dados/visaoGeral.js";
 import { ligarDica, marcarGrafico, htmlDica, mostrarDica, esconderDica } from "../ui/ajuda.js";
 import { eixoSerie, svgQuebraEixo, NOTA_EIXO_SEM_ZERO } from "../util/eixoSerie.js";
 import { correlacaoComponentes, PARES_COMPONENTES } from "../dados/correlacao.js";
+import { aproximar, mover, enquadrar, temZoom } from "../util/zoomEixo.js";
 
 /**
  * Hexágonos "normal" no período (SPEC_F6.3 item 3): 1+ domicílio e déficit
@@ -26,6 +27,18 @@ function css(nome) {
  * Acréscimo A: quando o eixo da série não começa em zero, quebra no eixo e
  * nota discreta no canto superior direito.
  */
+/**
+ * Largura e altura do SVG. No cartão ampliado ("Ampliar"), o desenho é feito num
+ * tamanho menor que o da janela e esticado: letras, pontos e traços crescem juntos.
+ */
+export function medidasGrafico(box, larguraMinima, larguraPadrao, altura) {
+  if (!box.closest?.(".dcard.ampliado")) return { W: Math.max(larguraMinima, box.clientWidth || larguraPadrao), H: altura };
+  const ESCALA = 1.6;
+  const W = Math.max(larguraMinima, (box.clientWidth || larguraPadrao) / ESCALA);
+  const alturaJanela = (window.innerHeight * 0.66) / ESCALA;
+  return { W, H: Math.max(altura, Math.min(alturaJanela, W * 0.6)) };
+}
+
 export function marcarEixoSemZero(svg, eixo, xEixo, yBase, xDireita) {
   if (!eixo?.naoComecaEmZero) return;
   svg.node().insertAdjacentHTML("beforeend", svgQuebraEixo(xEixo, yBase, css("--muted")));
@@ -40,8 +53,7 @@ export function renderizarHistograma(box, estado, linhasArr, aoClicarBarra) {
   const vs = linhasNormais(linhasArr, estado.componente, estado.periodo)
     .map((l) => valorHex(l, estado.componente, estado.periodo, estado.medida))
     .filter((v) => v != null);
-  const W = Math.max(260, box.clientWidth || 300);
-  const H = 104;
+  const { W, H } = medidasGrafico(box, 260, 300, 104);
   const m = { l: 34, r: 8, t: 6, b: 22 };
   if (!vs.length) {
     box.innerHTML = `<p class="empty">Nenhum hexágono acima de zero nesta combinação.</p>`;
@@ -264,8 +276,7 @@ export function renderizarSerie(box, estado, manifesto, totais, aoClicarPeriodo)
       critico: p.marcas?.includes("fonte_estoque_diferente"),
     };
   });
-  const W = Math.max(260, box.clientWidth || 300);
-  const H = 122;
+  const { W, H } = medidasGrafico(box, 260, 300, 122);
   const m = { l: 46, r: 8, t: 8, b: 22 };
   m.l = margemEsquerda([formatar(Math.max(0, ...pts.map((p) => p.hi ?? p.v ?? 0)) * 1.2, isRel ? 1 : 0)], m.l);
   const nAnos = anos.length;
@@ -339,59 +350,152 @@ export function renderizarPainelDetalhe(box, manifesto, totais, componente, rotu
   };
   const anosPts = anos.map(pontoDe);
   const mediaPts = medias.map(pontoDe);
-  const W = Math.max(220, box.clientWidth || 260);
-  const H = 128;
-  // r maior que o padrão: o rótulo do último ano (centrado no ponto) não pode ser
-  // cortado pela borda direita do viewBox (item 8, SPEC_F6.3).
-  const m = { l: 44, r: 20, t: 8, b: 20 };
-  m.l = margemEsquerda([formatar(Math.max(0, ...[...anosPts, ...mediaPts].map((p) => p.hi ?? p.v ?? 0)) * 1.2, 0)], m.l);
-  const x = d3.scalePoint().domain(anos.map((p) => p.id)).range([m.l, W - m.r]);
-  const eixo = eixoSerie([...anosPts, ...mediaPts], 4) ?? { dominio: [0, 1], marcas: [0, 1], naoComecaEmZero: false };
-  const y = d3.scaleLinear().domain(eixo.dominio).range([H - m.b, m.t]);
-  const svg = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("width", "100%").attr("role", "img")
-    .attr("aria-label", `Série de ${rotulo}${eixo.naoComecaEmZero ? ` (${NOTA_EIXO_SEM_ZERO})` : ""}`);
-  svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues(eixo.marcas).tickFormat((v) => formatar(v, 0)));
-  marcarEixoSemZero(svg, eixo, m.l, H - m.b, W - m.r);
-  svg.append("g").selectAll("text").data(anos).join("text").attr("x", (p) => x(p.id)).attr("y", H - 4).attr("text-anchor", "middle").text((p) => rotuloCurto(p.rotulo));
-  svg.append("path").attr("d", d3.line().defined((d) => d.v != null).x((d) => x(d.id)).y((d) => y(d.v ?? 0))(anosPts)).attr("fill", "none").attr("stroke", css("--muted")).attr("stroke-width", 1.2);
-  // Médias de período: linha tracejada horizontal (referência de comparação).
-  svg
-    .append("g")
-    .selectAll("line")
-    .data(mediaPts.filter((d) => d.v != null))
-    .join("line")
-    .attr("x1", m.l)
-    .attr("x2", W - m.r)
-    .attr("y1", (d) => y(d.v))
-    .attr("y2", (d) => y(d.v))
-    .attr("stroke", css("--accent"))
-    .attr("stroke-width", 1.4)
-    .attr("stroke-dasharray", "4,3")
-    ;
-  ligarDica(svg.selectAll("line[stroke-dasharray]"), (d) => htmlDica({ titulo: `${d.lab} (média)`, valor: formatar(d.v, 0) }));
-  marcarGrafico(svg.node(), "serie-detalhe");
-  const g = svg.append("g").selectAll("g").data(anosPts).join("g");
-  g.filter((d) => d.lo != null)
-    .append("line")
-    .attr("x1", (d) => x(d.id))
-    .attr("x2", (d) => x(d.id))
-    .attr("y1", (d) => y(d.lo))
-    .attr("y2", (d) => y(d.hi))
-    .attr("stroke", css("--ink"))
-    .attr("stroke-width", 2)
-    .attr("opacity", 0.8);
-  g.filter((d) => d.v != null)
-    .append("circle")
-    .attr("cx", (d) => x(d.id))
-    .attr("cy", (d) => y(d.v))
-    .attr("r", 4)
-    .attr("fill", (d) => (d.critico ? css("--crit") : css("--ink")));
-  ligarDica(g, (d) => {
-    if (d.v == null) return htmlDica({ titulo: d.lab, valor: "sem dado" });
-    const nota = d.critico ? "estoque por fonte diferente — não comparar por hexágono" : d.semFaixaProvisoria ? "provisória, sem faixa" : d.lo == null ? "sem faixa de 95%" : null;
-    return htmlDica({ titulo: d.lab, valor: formatar(d.v, 0), faixa: d.lo != null && !d.semFaixaProvisoria ? `${formatar(d.lo, 0)} a ${formatar(d.hi, 0)}` : null, base: nota });
-  });
-  box.replaceChildren(svg.node());
+  const inteiro = eixoSerie([...anosPts, ...mediaPts], 5) ?? { dominio: [0, 1], marcas: [0, 1], naoComecaEmZero: false };
+  const limites = inteiro.dominio;
+  let vista = limites;
+  // Ano escolhido: o zoom "+" aproxima em torno dele. Começa no mais recente com valor.
+  let escolhido = [...anosPts].reverse().find((p) => p.v != null) ?? null;
+
+  const barra = document.createElement("div");
+  barra.className = "zoom-barra";
+  const botao = (texto, nome, aoClicar) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "iconbtn";
+    b.textContent = texto;
+    // O nome lido pelo leitor de tela começa pelo texto visível do botão.
+    b.setAttribute("aria-label", texto.length > 1 ? `${texto} (${rotulo})` : `${nome} (${rotulo})`);
+    b.title = nome;
+    b.onclick = aoClicar;
+    barra.appendChild(b);
+    return b;
+  };
+  const mais = botao("+", "Aproximar o eixo vertical", () => definir(aproximar(vista, 0.5, escolhido?.v, limites)));
+  const menos = botao("−", "Afastar o eixo vertical", () => definir(aproximar(vista, 2, escolhido?.v, limites)));
+  const faixa = botao("Ver a faixa do ano escolhido", "Enquadrar a faixa de 95% do ano escolhido", () => escolhido && definir(enquadrar(escolhido, limites)));
+  const tudo = botao("Ver tudo", "Voltar ao eixo inteiro", () => definir(limites));
+  const estado = document.createElement("span");
+  estado.className = "zoom-estado";
+  barra.appendChild(estado);
+  const leitura = document.createElement("div");
+  leitura.className = "zoom-leitura sub";
+  leitura.setAttribute("aria-live", "polite");
+  const area = document.createElement("div");
+  area.className = "zoom-area";
+  box.replaceChildren(barra, area, leitura);
+
+  function definir(nova) {
+    vista = nova;
+    desenhar();
+  }
+
+  function desenhar() {
+    const zoom = temZoom(vista, limites);
+    const W = Math.max(220, area.clientWidth || box.clientWidth || 260);
+    const H = 230;
+    // r maior que o padrão: o rótulo do último ano (centrado no ponto) não pode ser
+    // cortado pela borda direita do viewBox (item 8, SPEC_F6.3).
+    const m = { l: 52, r: 22, t: 12, b: 20 };
+    const marcas = zoom ? d3.ticks(vista[0], vista[1], 6) : inteiro.marcas;
+    const passo = marcas.length > 1 ? marcas[1] - marcas[0] : 1;
+    const casas = Math.max(0, Math.ceil(-Math.log10(passo) - 1e-9));
+    const eixo = { dominio: vista, marcas, naoComecaEmZero: vista[0] > 0 || vista[1] < 0 };
+    m.l = margemEsquerda(marcas.map((v) => formatar(v, casas)), m.l);
+    const x = d3.scalePoint().domain(anos.map((p) => p.id)).range([m.l + 10, W - m.r]);
+    const y = d3.scaleLinear().domain(vista).range([H - m.b, m.t]);
+    const svg = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("width", "100%").attr("role", "img")
+      .attr("aria-label", `Série de ${rotulo}${eixo.naoComecaEmZero ? ` (${NOTA_EIXO_SEM_ZERO})` : ""}`);
+    const recorte = `recorte-${box.id || componente}`;
+    svg.append("clipPath").attr("id", recorte).append("rect").attr("x", m.l).attr("y", m.t - 6).attr("width", W - m.l).attr("height", H - m.t - m.b + 12);
+    svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues(marcas).tickFormat((v) => formatar(v, casas)));
+    marcarEixoSemZero(svg, eixo, m.l, H - m.b, W - m.r);
+    svg.append("g").selectAll("text").data(anos).join("text").attr("x", (p) => x(p.id)).attr("y", H - 4).attr("text-anchor", "middle").text((p) => rotuloCurto(p.rotulo));
+    const desenho = svg.append("g").attr("clip-path", `url(#${recorte})`);
+    desenho.append("path").attr("d", d3.line().defined((d) => d.v != null).x((d) => x(d.id)).y((d) => y(d.v ?? 0))(anosPts)).attr("fill", "none").attr("stroke", css("--muted")).attr("stroke-width", 1.2);
+    // Médias de período: linha tracejada horizontal (referência de comparação).
+    const linhasMedia = desenho
+      .append("g")
+      .selectAll("line")
+      .data(mediaPts.filter((d) => d.v != null))
+      .join("line")
+      .attr("x1", m.l)
+      .attr("x2", W - m.r)
+      .attr("y1", (d) => y(d.v))
+      .attr("y2", (d) => y(d.v))
+      .attr("stroke", css("--accent"))
+      .attr("stroke-width", 1.4)
+      .attr("stroke-dasharray", "4,3");
+    ligarDica(linhasMedia, (d) => htmlDica({ titulo: `${d.lab} (média)`, valor: formatar(d.v, 0) }));
+    marcarGrafico(svg.node(), "serie-detalhe");
+    const g = desenho.append("g").selectAll("g").data(anosPts).join("g").attr("class", "ano").attr("data-ano", (d) => d.id)
+      .style("cursor", "pointer")
+      .on("click", (_e, d) => {
+        if (d.v == null) return;
+        escolhido = d;
+        desenhar();
+      });
+    // Coluna invisível: clicar em qualquer altura do ano o escolhe.
+    g.append("rect").attr("x", (d) => x(d.id) - 14).attr("width", 28).attr("y", m.t).attr("height", H - m.t - m.b)
+      .attr("fill", (d) => (d.id === escolhido?.id ? css("--accent-soft") : "transparent")).attr("opacity", 0.55);
+    const comFaixa = g.filter((d) => d.lo != null);
+    const traco = (sel, x1, x2, y1, y2, largura) =>
+      sel.append("line").attr("class", "faixa").attr("x1", x1).attr("x2", x2).attr("y1", y1).attr("y2", y2).attr("stroke", css("--ink")).attr("stroke-width", largura).attr("opacity", 0.8);
+    traco(comFaixa, (d) => x(d.id), (d) => x(d.id), (d) => y(d.lo), (d) => y(d.hi), 2);
+    // Traços nas duas pontas da faixa: mostram onde ela começa e termina.
+    traco(comFaixa, (d) => x(d.id) - 6, (d) => x(d.id) + 6, (d) => y(d.lo), (d) => y(d.lo), 2);
+    traco(comFaixa, (d) => x(d.id) - 6, (d) => x(d.id) + 6, (d) => y(d.hi), (d) => y(d.hi), 2);
+    g.filter((d) => d.v != null)
+      .append("circle")
+      .attr("cx", (d) => x(d.id))
+      .attr("cy", (d) => y(d.v))
+      .attr("r", 4.5)
+      .attr("fill", (d) => (d.critico ? css("--crit") : css("--ink")));
+    ligarDica(g, (d) => {
+      if (d.v == null) return htmlDica({ titulo: d.lab, valor: "sem dado" });
+      const nota = d.critico ? "estoque por fonte diferente — não comparar por hexágono" : d.semFaixaProvisoria ? "provisória, sem faixa" : d.lo == null ? "sem faixa de 95%" : null;
+      return htmlDica({ titulo: d.lab, valor: formatar(d.v, 0), faixa: d.lo != null && !d.semFaixaProvisoria ? `${formatar(d.lo, 0)} a ${formatar(d.hi, 0)}` : null, base: nota });
+    });
+
+    // Arrastar para cima e para baixo move a vista aproximada.
+    if (zoom) {
+      svg.call(
+        d3.drag()
+          .container(() => area)
+          .clickDistance(4)
+          .on("start", (e) => (arrasto = { y: e.y, vista }))
+          .on("drag", (e) => {
+            if (!arrasto || (!arrasto.movendo && Math.abs(e.y - arrasto.y) <= 4)) return;
+            arrasto.movendo = true;
+            const porPixel = (arrasto.vista[1] - arrasto.vista[0]) / (H - m.t - m.b) * (W / (area.clientWidth || W));
+            definir(mover(arrasto.vista, (e.y - arrasto.y) * porPixel, limites));
+          })
+          .on("end", () => (arrasto = null))
+      );
+    }
+    // Ctrl (ou ⌘) + roda do mouse, ou o gesto de pinça no touchpad: zoom no ponto do cursor.
+    svg.on("wheel.zoom", (e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const [, py] = d3.pointer(e, svg.node());
+      definir(aproximar(vista, e.deltaY > 0 ? 1.25 : 0.8, y.invert(py), limites));
+    }, { passive: false });
+
+    area.classList.toggle("com-zoom", zoom);
+    area.replaceChildren(svg.node());
+    menos.disabled = !zoom;
+    tudo.disabled = !zoom;
+    faixa.disabled = !escolhido;
+    mais.disabled = false;
+    estado.textContent = zoom ? `Eixo de ${formatar(vista[0], casas)} a ${formatar(vista[1], casas)}; arraste para mover.` : "";
+    leitura.textContent = !escolhido
+      ? "Sem valor para mostrar."
+      : `${escolhido.lab}: ${formatar(escolhido.v, 0)} domicílios${
+          escolhido.lo != null && !escolhido.semFaixaProvisoria ? ` (faixa de 95%: ${formatar(escolhido.lo, 0)} a ${formatar(escolhido.hi, 0)})` : " (sem faixa de 95%)"
+        }.`;
+  }
+
+  let arrasto = null;
+  desenhar();
 }
 
 /** Curva de concentração do pop-up "Detalhes" (SPEC_F6 B6). */
@@ -442,8 +546,7 @@ export function renderizarCaixas(box, estado, manifesto, linhasArr, aoClicarPeri
     const q = (f) => d3.quantileSorted(vs, f);
     return { id: p.id, lab: p.rotulo, media: p.tipo === "media", critico: p.marcas?.includes("fonte_estoque_diferente"), n: vs.length, q10: q(0.1), q25: q(0.25), q50: q(0.5), q75: q(0.75), q90: q(0.9) };
   });
-  const W = Math.max(260, box.clientWidth || 300);
-  const H = 122;
+  const { W, H } = medidasGrafico(box, 260, 300, 122);
   const m = { l: 40, r: 6, t: 14, b: 22 };
   const x = d3.scaleBand().domain(st.map((s) => s.id)).range([m.l, W - m.r]).padding(0.35);
   // N4: eixo cortado no p99 (do conjunto de todos os períodos), para as caixas ficarem comparáveis
@@ -503,7 +606,8 @@ export function renderizarCorrelacao(box, estado, manifesto, linhasArr, aoClicar
   const medida = estado.medida === "relativo" ? "relativo" : "absoluto";
   const dados = correlacaoComponentes(linhasArr, manifesto.periodos, medida);
   // Períodos nas linhas, pares de componentes nas colunas: cabe num cartão estreito.
-  const W = Math.max(180, box.clientWidth || 200);
+  const grande = box.closest?.(".dcard.ampliado");
+  const W = grande ? Math.max(180, (box.clientWidth || 200) / 2.4) : Math.max(180, box.clientWidth || 200);
   const m = { l: 46, r: 2, t: 22, b: 2 };
   const linhaH = 16;
   const H = m.t + manifesto.periodos.length * linhaH + m.b;

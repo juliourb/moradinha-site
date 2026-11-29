@@ -115,7 +115,7 @@ describe("N14: importância em % da soma, sem arredondar para 0,00", () => {
   });
 });
 
-import { posicaoSpearman, periodoMenosParecido, fraseAnoMenosParecido, spearmanContraBase } from "../../src/js/dados/confiabilidade.js";
+import { posicaoSpearman, periodoMenosParecido, fraseAnoMenosParecido, spearmanContraBase, escalaSpearman, fraseSerie } from "../../src/js/dados/confiabilidade.js";
 
 describe("Spearman (F6.4 3b)", () => {
   const manifesto = {
@@ -153,6 +153,21 @@ describe("Spearman (F6.4 3b)", () => {
     );
     const semMarca = { periodos: manifesto.periodos.map((p) => ({ ...p, marcas: [] })) };
     expect(fraseAnoMenosParecido(spearman, semMarca)).toBe("2023 é o ano que menos se parece com os outros: a ordem dos hexágonos muda.");
+  });
+
+  it("ordem quase igual: frase própria e escala de 0,99 a 1,0", () => {
+    const quase = {
+      coabitacao: { periodos: ["2022", "2023"], matriz: [[1, 0.9972], [0.9972, 1]] },
+    };
+    expect(escalaSpearman(quase)).toEqual({ min: 0.99, max: 1 });
+    expect(posicaoSpearman(0.995, escalaSpearman(quase))).toBeCloseTo(0.5);
+    expect(escalaSpearman(spearman)).toEqual({ min: 0.8, max: 1 });
+    expect(fraseSerie(quase, manifesto)).toBe("A ordem dos hexágonos quase não muda entre os períodos: o menor valor é 0,997 (1 = mesma ordem).");
+    const soCenso = { coabitacao: { usado: true, importancia: [{ variavel: "d0150" }] } };
+    expect(fraseSerie(quase, manifesto, soCenso)).toContain("o número de domicílios");
+    const comTerritorio = { coabitacao: { usado: true, importancia: [{ variavel: "d0150" }, { variavel: "luz_allangle" }] } };
+    expect(fraseSerie(quase, manifesto, comTerritorio)).not.toContain("o número de domicílios");
+    expect(fraseSerie(spearman, manifesto)).toBe(fraseAnoMenosParecido(spearman, manifesto));
   });
 
   it("Spearman de cada ano contra o primeiro ano", () => {

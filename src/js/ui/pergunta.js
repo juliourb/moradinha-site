@@ -11,11 +11,11 @@ import { criarAjuda } from "./ajuda.js";
  */
 export const AJUDA_MEDIDA_QUALIDADE = Object.freeze({
   incerteza:
-    "O que mede: quanto a estimativa do hexágono pode variar. Como se calcula: a largura da faixa de 95% (máximo menos mínimo) dividida pelo valor estimado. Quando desconfiar: acima de 0,7 a faixa já é quase do tamanho do valor; acima de 1, é maior que ele.",
+    "O que mede: quanto a estimativa pode variar por causa da amostra. Como se calcula: a largura da faixa de 95% (máximo menos mínimo) dividida pelo valor estimado. Atenção: em um ano isolado é igual em todos os hexágonos do componente, porque é a incerteza do total da cidade, repartida. Quando desconfiar: acima de 0,7 a faixa já é quase do tamanho do valor.",
   qualidade_dado:
     "O que mede: se o hexágono tem dado completo. Como se calcula: marca do pacote que separa estimativa plena, parte em sigilo do IBGE (Instituto Brasileiro de Geografia e Estatística) e sem dado. Quando desconfiar: com sigilo ou sem dado, o número do hexágono é parcial ou não existe.",
   ressalva_ap:
-    "O que mede: se a área de ponderação (AP, a menor área com amostra própria no Censo) do hexágono tem estimativa frágil. Como se calcula: a AP ganha ressalva quando o coeficiente de variação (CV, o erro da amostra dividido pela estimativa) passa de 30% ou quando ela não tem estimativa direta. Quando desconfiar: sempre que houver ressalva, o hexágono herda essa fragilidade.",
+    "O que mede: se a área de ponderação (AP, a menor área com amostra própria no Censo) do hexágono tem estimativa frágil. Como se calcula: a AP ganha ressalva quando o coeficiente de variação (CV, o erro da amostra dividido pela estimativa) passa de 30% ou quando a amostra não encontrou nenhum caso. Quando desconfiar: sempre que houver ressalva, o hexágono herda essa fragilidade.",
   cv_ap:
     "O que mede: a precisão da amostra do Censo na área de ponderação (AP) do hexágono. Como se calcula: coeficiente de variação (CV), o erro-padrão da estimativa direta da AP dividido pela própria estimativa, em %. Quando desconfiar: acima de 30%, o limiar do protocolo.",
   imputacao:

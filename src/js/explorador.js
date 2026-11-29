@@ -8,6 +8,8 @@ import { componenteMaior } from "./dados/visaoGeral.js";
 import { valorMedidaQualidade, medidaConstante, TIPO_MEDIDA, dadosDeficitIncerteza, NOME_QUADRANTE } from "./dados/qualidade.js";
 import { criarMapa } from "./mapa/index.js";
 import { ligarPergunta } from "./ui/pergunta.js";
+import { ligarAmpliar } from "./ui/ampliar.js";
+import { urlDaPaginaIrma } from "./util/endereco.js";
 import { renderizarResposta } from "./ui/resposta.js";
 import { renderizarHexagono } from "./ui/hexagono.js";
 import { renderizarHistograma, renderizarRanking, renderizarSerie, renderizarCaixas, renderizarCorrelacao } from "./graficos/deficit.js";
@@ -260,7 +262,20 @@ export async function iniciarExplorador() {
     }
   });
 
+  // O quadro das medidas de qualidade fica na Metodologia do mesmo domínio.
+  $("f1-link-quadro-qualidade").href = `${urlDaPaginaIrma("metodologia.html")}#medidas-de-qualidade`;
+
+  // Botão "Ampliar" (depois dos botões "Minimizar", para os dois conviverem).
+  const ampliar = ligarAmpliar(dock, () => renderizarGraficos(loja.obter()));
+  let selecaoAnterior = loja.obter().selecionado;
+  let conjuntoAnterior = loja.obter().conjunto_graficos;
+
   loja.assinar((estado) => {
+    // Escolher um hexágono (para vê-lo no mapa) ou trocar de conjunto fecha a janela.
+    const fecharAmpliado = estado.selecionado !== selecaoAnterior || estado.conjunto_graficos !== conjuntoAnterior;
+    selecaoAnterior = estado.selecionado;
+    conjuntoAnterior = estado.conjunto_graficos;
+    if (fecharAmpliado) ampliar.fechar();
     atualizarCarrossel(estado);
     renderTudo(estado);
   });

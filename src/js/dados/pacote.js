@@ -142,7 +142,9 @@ export function montarEstrutura({ hexRows, baseRows, qualRows, atrRows, apRows }
       fracaoSigilo: q.fracao_sigilo ?? null,
       nSetores: q.n_setores == null ? null : Number(q.n_setores),
       fonteEstoque: q.fonte_estoque,
-      gEstoque: q.g_estoque ?? null,
+      // Razão sem número finito (base de 2022 igual a zero) é "sem razão": entraria
+      // nos gráficos e no mapa como infinito e esvaziava o histograma.
+      gEstoque: Number.isFinite(q.g_estoque) ? q.g_estoque : null,
       hexNovo: q.hex_novo,
       enderecosCnefe: q.enderecos_cnefe ?? null,
     };
