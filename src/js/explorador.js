@@ -2,7 +2,11 @@
 // cria o estado e liga mapa, resposta, painel do hexágono e gráficos.
 import { criarLoja } from "./estado/loja.js";
 import { estadoInicial, salvarLocalStorage, alvoComparacao } from "./estado/pergunta.js";
-import { carregarJSON, carregarPacoteCompleto, escolherDominioEEdicao } from "./dados/pacote.js";
+import { carregarJSON, carregarPacoteCompleto, carregarAnalises, temAnalises, escolherDominioEEdicao } from "./dados/pacote.js";
+import { indexarComunidades } from "./dados/comunidades.js";
+import { grupoEmFoco, NOME_CLASSE } from "./dados/analises.js";
+import { renderizarRespostaGrupos, renderizarPainelGrupo } from "./ui/agrupamentos.js";
+import { renderizarPorque, renderizarComposicaoGrupo, renderizarSerieGrupo, renderizarCadunicoGrupo } from "./graficos/agrupamentos.js";
 import { valorHex, incertezaHex } from "./dados/calculo.js";
 import { componenteMaior } from "./dados/visaoGeral.js";
 import { valorMedidaQualidade, medidaConstante, TIPO_MEDIDA, dadosDeficitIncerteza, NOME_QUADRANTE } from "./dados/qualidade.js";
@@ -35,6 +39,10 @@ export async function iniciarExplorador() {
   const { manifesto, totais, linhas, ap } = dados;
   const linhasArr = [...linhas.values()];
 
+  const comAnalises = temAnalises(manifesto);
+  let analises = null; // chegam depois do mapa principal
+  const comunidades = dados.contornosFcu ? indexarComunidades(dados.contornosFcu) : null;
+
   const loja = criarLoja(estadoInicial(manifesto));
   // Seam de teste (Playwright): seleciona um hexágono sem precisar simular o
   // clique no canvas do mapa. Não faz parte da API pública do explorador.
@@ -65,11 +73,12 @@ export async function iniciarExplorador() {
     basefail: $("f1-basefail"), layers: $("f1-layers"), mapboxEl: $("f1-mapbox"), tooltip: $("f1-tooltip"),
     aoSelecionar: (h3) => loja.definir({ selecionado: h3 }),
     aoMudarRelativoModo: (relativo_modo) => loja.definir({ relativo_modo }),
+    aoFiltrarClasse: (filtro_classe) => loja.definir({ filtro_classe }),
   };
   const mapa = criarMapa({
     elementos: elementosMapa, manifesto, linhas, ap, totais,
     contornosAp: dados.contornosAp, contornosMunicipios: dados.contornosMunicipios, contornosFcu: dados.contornosFcu,
-    contornosRecortes: dados.contornosRecortes,
+    contornosRecortes: dados.contornosRecortes, comunidades, obterAnalises: () => analises,
   });
   window.__moradinhaMapas = mapa.instanciasMapLibre;
 
@@ -80,19 +89,25 @@ export async function iniciarExplorador() {
     if (estado.tema === "qualidade") {
       return { fn: (l, periodo) => valorMedidaQualidade(l, periodo, estado.medida_qualidade, estado.componente, ap), tipo: TIPO_MEDIDA[estado.medida_qualidade] };
     }
+    if (estado.tema === "agrupamentos") {
+      return { fn: (l, periodo) => analises?.mapa(estado.componente, estado.medida, periodo).get(l.h3)?.classe ?? null, tipo: "agrupamentos" };
+    }
     return { fn: (l, periodo) => valorHex(l, estado.componente, periodo, estado.medida), tipo: "deficit" };
   }
 
   function rotuloLegenda(estado) {
     if (estado.tema === "qualidade") return `${NOME_MEDIDA_QUALIDADE[estado.medida_qualidade]} · ${CLAB[estado.componente]}`;
     const unidade = estado.medida === "relativo" ? "relativo (% dos domicílios)" : "absoluto (domicílios)";
+    if (estado.tema === "agrupamentos") return `Agrupamentos · ${CLAB[estado.componente]} · ${estado.medida}`;
     return `${CLAB[estado.componente]} · ${unidade}`;
   }
 
   function renderizarGraficos(estado) {
     const dock = $("f1-dock");
     if (dock.classList.contains("collapsed")) return;
-    if (estado.conjunto_graficos === 0) {
+    if (estado.conjunto_graficos === 2) {
+      renderizarGraficosGrupos(estado);
+    } else if (estado.conjunto_graficos === 0) {
       renderizarHistograma($("f1-hist"), estado, linhasArr, (faixa) => loja.definir({ faixa_hist: faixa }));
       renderizarRanking($("f1-rank"), estado, linhasArr, ap, (h3) => loja.definir({ selecionado: h3 }));
       renderizarSerie($("f1-series"), estado, manifesto, totais, (periodo) => loja.definir({ periodo, faixa_hist: [] }));
@@ -107,6 +122,20 @@ export async function iniciarExplorador() {
       renderizarComposicao($("f1-comp"), manifesto, linhasArr, ap, estado);
       renderizarEstoque($("f1-estoque"), manifesto, linhasArr);
     }
+  }
+
+  function renderizarGraficosGrupos(estado) {
+    if (!analises) {
+      for (const id of ["f1-porque", "f1-gcomp", "f1-gserie", "f1-gcad"]) $(id).innerHTML = `<p class="empty">Carregando os agrupamentos…</p>`;
+      return;
+    }
+    const grupos = analises.grupos(estado.componente, estado.medida, estado.periodo, linhas, ap);
+    const { grupo } = grupoEmFoco(grupos, estado.selecionado);
+    const mudarComponente = (componente) => loja.definir({ componente, faixa_hist: [] });
+    renderizarPorque($("f1-porque"), estado, analises, linhas, ap, grupo, (h3) => loja.definir({ selecionado: h3 }));
+    renderizarComposicaoGrupo($("f1-gcomp"), estado, analises, grupo, mudarComponente);
+    renderizarSerieGrupo($("f1-gserie"), estado, manifesto, analises, grupo, (periodo) => loja.definir({ periodo, faixa_hist: [] }));
+    renderizarCadunicoGrupo($("f1-gcad"), estado, manifesto, analises, grupo, mudarComponente);
   }
 
   /** Hexágonos do quadrante ativo do gráfico Déficit × incerteza (acréscimo C), ou null. */
@@ -125,8 +154,13 @@ export async function iniciarExplorador() {
 
   function renderizarRecorteAtivo(estado) {
     const el = $("f1-recorte-ativo");
-    const faixa = estado.faixa_hist?.[0];
+    const faixa = estado.tema === "agrupamentos" ? null : estado.faixa_hist?.[0];
     const q = estado.tema === "qualidade" ? quadranteAtivo(estado) : null;
+    if (estado.tema === "agrupamentos" && estado.filtro_classe) {
+      el.textContent = `Filtro ativo: destaque para "${NOME_CLASSE[estado.filtro_classe]}". Clique de novo na linha da legenda para tirar.`;
+      el.removeAttribute("hidden");
+      return;
+    }
     if (q) {
       el.textContent = `Filtro ativo: hexágonos com ${NOME_QUADRANTE[q]} (gráfico Déficit × incerteza). Clique de novo no quadrante ou em "Limpar" para remover.`;
       el.removeAttribute("hidden");
@@ -186,8 +220,16 @@ export async function iniciarExplorador() {
       (opacidade) => loja.definir({ opacidade }),
       (mapa_base) => loja.definir({ mapa_base })
     );
-    renderizarResposta(elementosResposta, estado, manifesto, totais, (componente) => loja.definir({ componente, faixa_hist: [] }));
-    renderizarHexagono(elDetail, estado, linhas, ap, manifesto, totais);
+    const mudarComponente = (componente) => loja.definir({ componente, faixa_hist: [] });
+    if (estado.tema === "agrupamentos") {
+      renderizarRespostaGrupos(elementosResposta, estado, analises, manifesto, mudarComponente, `${urlDaPaginaIrma("metodologia.html")}#agrupamentos`);
+      renderizarPainelGrupo(elDetail, estado, {
+        analises, manifesto, linhas, apMap: ap, comunidades, aoSelecionar: (h3) => { loja.definir({ selecionado: h3 }); mapa.moverPara(h3); },
+      });
+    } else {
+      renderizarResposta(elementosResposta, estado, manifesto, totais, mudarComponente);
+      renderizarHexagono(elDetail, estado, linhas, ap, manifesto, totais, { comunidades, analises });
+    }
     renderizarGraficos(estado);
     salvarLocalStorage(estado);
   }
@@ -202,20 +244,25 @@ export async function iniciarExplorador() {
   const corpoQualidade = $("f1-dock-body-qualidade");
   const titulo = $("f1-dock-titulo");
   const pontosEl = $("f1-carrossel-pontos");
-  pontosEl.innerHTML = [0, 1]
-    .map((i) => `<button type="button" data-i="${i}" aria-label="Conjunto ${i === 0 ? "Déficit" : "Qualidade"}"></button>`)
+  const corpoGrupos = $("f1-dock-body-agrupamentos");
+  const conjuntos = [
+    { corpo: corpoDeficit, nome: "Déficit" },
+    { corpo: corpoQualidade, nome: "Qualidade" },
+    ...(comAnalises ? [{ corpo: corpoGrupos, nome: "Agrupamentos" }] : []),
+  ];
+  pontosEl.innerHTML = conjuntos
+    .map((c, i) => `<button type="button" data-i="${i}" aria-label="Conjunto ${c.nome}"></button>`)
     .join("");
 
   function atualizarCarrossel(estado) {
-    const qualidade = estado.conjunto_graficos === 1;
-    corpoDeficit.hidden = qualidade;
-    corpoQualidade.hidden = !qualidade;
-    titulo.textContent = `Gráficos ligados ao mapa — ${qualidade ? "Qualidade" : "Déficit"}`;
+    conjuntos.forEach((c, i) => (c.corpo.hidden = i !== estado.conjunto_graficos));
+    titulo.textContent = `Gráficos ligados ao mapa — ${conjuntos[estado.conjunto_graficos]?.nome ?? "Déficit"}`;
     pontosEl.querySelectorAll("button").forEach((b) => b.setAttribute("aria-current", String(Number(b.dataset.i) === estado.conjunto_graficos)));
   }
   pontosEl.querySelectorAll("button").forEach((b) => (b.onclick = () => loja.definir({ conjunto_graficos: Number(b.dataset.i) })));
-  $("f1-carrossel-prev").onclick = () => loja.definir({ conjunto_graficos: loja.obter().conjunto_graficos === 0 ? 1 : 0 });
-  $("f1-carrossel-next").onclick = () => loja.definir({ conjunto_graficos: loja.obter().conjunto_graficos === 0 ? 1 : 0 });
+  const girar = (passo) => loja.definir({ conjunto_graficos: (loja.obter().conjunto_graficos + passo + conjuntos.length) % conjuntos.length });
+  $("f1-carrossel-prev").onclick = () => girar(-1);
+  $("f1-carrossel-next").onclick = () => girar(1);
 
   dockToggle.onclick = () => {
     const colapsado = dock.classList.toggle("collapsed");
@@ -281,4 +328,17 @@ export async function iniciarExplorador() {
   });
   atualizarCarrossel(loja.obter());
   renderTudo(loja.obter());
+
+  if (comAnalises) {
+    const botaoTema = elementosPergunta.segTema.querySelector('button[data-v="agrupamentos"]');
+    try {
+      analises = await carregarAnalises(edicao.origem, manifesto);
+      botaoTema.hidden = false;
+      painel.dataset.analises = "prontas";
+      renderTudo(loja.obter());
+    } catch (erro) {
+      console.warn("agrupamentos e Cadastro Único não carregaram", erro);
+      if (loja.obter().tema === "agrupamentos") loja.definir({ tema: "deficit", conjunto_graficos: 0 });
+    }
+  }
 }

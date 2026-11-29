@@ -1,0 +1,19 @@
+### Cadastro Único {#cadastro-unico}
+
+<div class="como-ler">O Cadastro Único é o cadastro do governo federal para famílias de baixa renda, usado nos programas sociais. O Ministério do Desenvolvimento e Assistência Social (MDS) publica, por setor censitário, quantas famílias cadastradas estão em algumas situações de moradia. O site usa esses números como <b>fonte de fora</b>, para dar contexto e para comparar. Eles <b>não entraram no modelo</b>.</div>
+
+```{=html}
+<ol>
+  <li><b>Do setor para o hexágono:</b> as famílias de cada setor são repartidas entre os hexágonos na proporção dos endereços residenciais do CNEFE (Cadastro Nacional de Endereços para Fins Estatísticos, do IBGE) que caem em cada um. Setor sem endereço é repartido pela área. É uma aproximação: o desenho do setor usado pelo ministério é o preliminar.</li>
+  <li><b>Percentual:</b> famílias na situação ÷ famílias consideradas pelo ministério naquele indicador. Com menos de <span data-cad="min_familias">poucas</span> famílias, o percentual não é publicado.</li>
+  <li><b>Cobertura:</b> famílias consideradas por 100 domicílios do mapa. Onde ela é baixa, o cadastro fala de poucas moradias.</li>
+  <li><b>Comparação (aba Confiabilidade):</b> para o ano de <span data-cad="ano">referência</span>, ordena as áreas pelo mapa e pelo cadastro e mede se as duas ordens se parecem (correlação de Spearman: 1 = mesma ordem; 0 = sem relação). A regra foi escrita antes do cálculo: <span data-cad="limiar_forte">um valor alto</span> ou mais = "concordam"; a partir de <span data-cad="limiar_parcial">um valor médio</span> = "concordam em parte"; abaixo disso = "quase não concordam". A comparação principal é ônus excessivo com aluguel contra famílias com aluguel pesado, por área de ponderação.</li>
+</ol>
+<div class="tabela-rolavel">
+<table class="ponte" id="met-quadro-cadunico">
+<thead><tr><th>Comparado no mapa com</th><th>Indicador do Cadastro Único (nome publicado pelo ministério)</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<p><b>O que a comparação não diz:</b> o cadastro só tem quem se cadastrou, não todos os domicílios; as definições não são iguais às do déficit habitacional; e concordar não prova que o mapa acerta, assim como discordar não prova que ele erra.</p>
+```

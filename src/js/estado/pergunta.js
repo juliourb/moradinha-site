@@ -23,12 +23,17 @@ export const MEDIDAS_QUALIDADE = [
 
 /** @param {object} manifesto */
 export function estadoInicial(manifesto) {
+  // Pacotes 1.0/1.1 não têm agrupamentos: o tema e o conjunto de gráficos somem.
+  const comAnalises = "lisa.json" in (manifesto?.arquivos ?? {});
   const periodos = manifesto?.periodos ?? [];
   const periodoPadrao = periodos[3]?.id ?? periodos[periodos.length - 1]?.id ?? null;
   const camadas = { ap: true, fcu: false, municipios: false };
+  if (comAnalises) Object.assign(camadas, { grupos_alto: false, grupos_baixo: false, grupos_atipicos: false });
   for (const recorte of manifesto?.recortes ?? []) camadas[recorte.id] = false;
 
   const salvo = lerLocalStorage();
+  const temaSalvo = salvo.tema === "agrupamentos" && !comAnalises ? { tema: "deficit", conjunto_graficos: 0 } : {};
+  const conjuntoInvalido = salvo.conjunto_graficos === 2 && !comAnalises ? { conjunto_graficos: 0 } : {};
   return {
     tema: "deficit",
     medida_qualidade: "incerteza",
@@ -43,6 +48,9 @@ export function estadoInicial(manifesto) {
     quadrante: null,
     camadas,
     ...salvo,
+    ...temaSalvo,
+    ...conjuntoInvalido,
+    filtro_classe: null,
     // Acréscimo B: o mapa de base abre sempre claro (não persiste).
     mapa_base: "claro",
     quadrante: null,
@@ -67,7 +75,7 @@ export function salvarLocalStorage(estado) {
   try {
     // comparar (cortina) nunca persiste: N6 pede que ela comece desligada em
     // toda carga/recarga da página.
-    const { selecionado, faixa_hist, comparar, mapa_base, mapa_base_cinza, quadrante, ...persistido } = estado;
+    const { selecionado, faixa_hist, comparar, mapa_base, mapa_base_cinza, quadrante, filtro_classe, ...persistido } = estado;
     localStorage.setItem(CHAVE_LOCALSTORAGE, JSON.stringify(persistido));
   } catch {
     // localStorage indisponível (modo privado, quota, etc.): segue sem persistir.
@@ -121,6 +129,9 @@ export function textoPergunta(estado, manifesto) {
   }
 
   const medidaTxt = estado.medida === "abs" || estado.medida === "absoluto" ? "absoluto" : "relativo";
+  if (estado.tema === "agrupamentos") {
+    return `Onde o déficit ${medidaTxt}${comp} forma grupos de hexágonos vizinhos ${per}?`;
+  }
   let texto = `Onde está o déficit ${medidaTxt}${comp} ${per}?`;
   const alvo = alvoComparacao(estado);
   if (alvo?.tipo === "periodo") texto += ` Comparado com ${rotuloPeriodo(alvo.periodo, manifesto, false)}.`;

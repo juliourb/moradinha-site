@@ -10,6 +10,7 @@
   ],
   "teste_apenas": [
     { "conjunto_id": "al_rm_maceio", "edicao": "ficticio", "motivo": "Pacote fictício de Maceió (testes)." },
+    { "conjunto_id": "al_rm_maceio", "edicao": "ficticio12", "motivo": "Pacote 1.2 de teste: agrupamentos calculados sobre Maceió e Cadastro Único INVENTADO (testes das telas)." },
     { "conjunto_id": "teste_pequeno", "motivo": "Domínio fictício de 20 hexágonos (testes)." },
     { "conjunto_id": "teste_sp", "motivo": "Domínio fictício no formato de São Paulo: 1 município, 332 APs, sem recortes (testes e preparação do S1)." }
   ]

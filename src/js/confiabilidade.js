@@ -1,6 +1,7 @@
 // Composição da aba Confiabilidade (SPEC_F3, restruturada pela SPEC_F6 §6).
 import * as d3 from "d3";
-import { carregarJSON, escolherDominioEEdicao } from "./dados/pacote.js";
+import { carregarJSON, carregarPacoteCompleto, carregarAnalises, temAnalises, escolherDominioEEdicao } from "./dados/pacote.js";
+import { renderizarComparacaoCadunico } from "./ui/cadunicoComparacao.js";
 import {
   BLOCOS_MODELO, CLAB, blocoModelo, achadosPublicos, limiteEixoP99,
   veredictoPergunta1, veredictoPergunta2, veredictoPergunta3, veredictoPergunta4, matrizOqueFalta,
@@ -103,7 +104,9 @@ function renderizarOqueFalta(el, qualidade, manifesto, modelo) {
   marcarGrafico(el, "tabela-oquefalta");
 }
 
+// A quinta seção só entra quando o pacote traz o Cadastro Único (contrato 1.2).
 const SECOES_VEREDITOS = ["f3-secao-dados", "f3-secao-modelo", "f3-secao-consistencia", "f3-secao-achados"];
+const SECAO_CADUNICO = "f3-secao-cadunico";
 // F6.5 4a/4f: a seção 1 já vem aberta (a página nunca fica sem texto). Abre uma, fecha as
 // outras. Clicar de novo na célula aberta NÃO fecha; só outra célula, o menu, as setas ou
 // o título da seção trocam ou fecham.
@@ -504,6 +507,13 @@ export async function iniciarConfiabilidade() {
   renderizarRazoes($("f3-razoes"), consistencia.razoes, manifesto);
   renderizarAchados($("f3-achados"), achados);
   renderizarOqueFalta($("f3-oquefalta"), qualidade, manifesto, modelo);
+  const comAnalises = temAnalises(manifesto);
+  if (comAnalises) {
+    SECOES_VEREDITOS.push(SECAO_CADUNICO);
+    document.querySelector(`.nav-lateral a[href$="#${SECAO_CADUNICO}"]`)?.removeAttribute("hidden");
+  } else {
+    $(SECAO_CADUNICO)?.remove();
+  }
 
   const { veredictoPergunta1Cels, veredictoPergunta2Cels, veredictoPergunta3Cels } = renderizarVereditos($("f3-grade-vereditos"), {
     qualidade, referenciaFjp, modelo, manifesto, totais, achados,
@@ -523,4 +533,16 @@ export async function iniciarConfiabilidade() {
   }
   segComp.querySelectorAll("button").forEach((b) => (b.onclick = () => atualizarModelo(b.dataset.v)));
   atualizarModelo("coabitacao");
+
+  // Cadastro Único: precisa dos arquivos por hexágono, lidos por último.
+  if (comAnalises) {
+    try {
+      const [pacote, analises] = await Promise.all([carregarPacoteCompleto(edicao.origem), carregarAnalises(edicao.origem, manifesto)]);
+      renderizarComparacaoCadunico($("f3-cadunico"), { analises, linhas: pacote.linhas, apMap: pacote.ap, manifesto });
+      painel.dataset.analises = "prontas";
+    } catch (erro) {
+      console.warn("a comparação com o Cadastro Único não carregou", erro);
+      $("f3-cadunico").innerHTML = `<p class="empty">Não foi possível carregar a comparação.</p>`;
+    }
+  }
 }

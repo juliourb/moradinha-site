@@ -208,16 +208,19 @@ export function renderizarDispersao(box, estado, linhasArr, apMap, aoSelecionar,
     .text(`déficit do hexágono (domicílios${log ? ", escala log" : ""})`);
   // O eixo vertical é nomeado pelo rótulo da linha de corte horizontal (sem título solto no canto).
 
+  // Incerteza praticamente igual: sem quadrantes e sem linha horizontal.
+  if (quaseConstante) svg.select("g.quadrantes").remove();
+
   // Linhas de corte, rotuladas.
   const linhaCor = css("--ink");
   svg.append("line").attr("class", "corte corte-x").attr("x1", cx).attr("x2", cx).attr("y1", m.t).attr("y2", H - m.b).attr("stroke", linhaCor).attr("stroke-dasharray", "3,3");
-  svg.append("line").attr("class", "corte corte-y").attr("x1", m.l).attr("x2", W - m.r).attr("y1", cy).attr("y2", cy).attr("stroke", linhaCor).attr("stroke-dasharray", "3,3");
+  if (!quaseConstante) svg.append("line").attr("class", "corte corte-y").attr("x1", m.l).attr("x2", W - m.r).attr("y1", cy).attr("y2", cy).attr("stroke", linhaCor).attr("stroke-dasharray", "3,3");
   svg.append("text").attr("class", "rotulo-corte corte-x").attr("x", cx).attr("y", m.t - 3).attr("text-anchor", cx > W / 2 ? "end" : "start").attr("font-size", 8.5).attr("fill", css("--muted")).call(halo)
     .text(`mediana do déficit: ${formatar(corteX, 1)}`);
-  svg.append("text").attr("class", "rotulo-corte corte-y").attr("x", m.l + 3).attr("y", cy - 3).attr("text-anchor", "start").attr("font-size", 8.5).attr("fill", css("--muted")).call(halo)
+  if (!quaseConstante) svg.append("text").attr("class", "rotulo-corte corte-y").attr("x", m.l + 3).attr("y", cy - 3).attr("text-anchor", "start").attr("font-size", 8.5).attr("fill", css("--muted")).call(halo)
     .text(ehCv ? `limiar do protocolo: CV de ${CORTE_CV_PROTOCOLO}%` : `mediana da incerteza: ${formatar(corteY, 2)}`);
 
-  const gp = svg.append("g").selectAll("circle").data(pontos).join("circle")
+  const gp = svg.append("g").attr("class", "pontos").selectAll("circle").data(pontos).join("circle")
     .attr("cx", (d) => x(d.x)).attr("cy", (d) => y(d.y)).attr("r", 2.4)
     .attr("fill", css("--accent"))
     .attr("opacity", (d) => (qAtivo && d.quadrante !== qAtivo ? 0.15 : 0.6))
@@ -229,14 +232,14 @@ export function renderizarDispersao(box, estado, linhasArr, apMap, aoSelecionar,
   ligarDica(gp, (d) => htmlDica({
     titulo: `Hexágono ${d.l.h3.slice(-8)}${d.l.municipioNome ? ` · ${d.l.municipioNome}` : ""}`,
     valor: `déficit ${formatar(d.x, 1)} · ${nomeY} ${formatar(d.y, decY)}`,
-    base: `quadrante: ${NOME_QUADRANTE[d.quadrante]}`,
+    base: quaseConstante ? undefined : `quadrante: ${NOME_QUADRANTE[d.quadrante]}`,
   }));
 
   // Nº de hexágonos e parte do déficit em cada quadrante.
   // Cada contagem fica dentro do seu quadrante, em duas linhas, a partir do canto
   // junto ao eixo (esquerda) ou junto à linha de corte (direita): nunca cruza o corte.
   const cantos = { ba: [m.l + 3, m.t + 10], aa: [cx + 4, m.t + 10], bb: [m.l + 3, H - m.b - 14], ab: [cx + 4, H - m.b - 14] };
-  for (const [id, [tx, ty]] of Object.entries(cantos)) {
+  for (const [id, [tx, ty]] of Object.entries(quaseConstante ? {} : cantos)) {
     const q = quadrantes[id];
     const t = svg.append("text").attr("class", `quadrante-contagem q-${id}`).attr("x", tx).attr("y", ty)
       .attr("font-size", 9).attr("font-weight", id === "aa" ? 700 : 400).style("fill", id === "aa" ? css("--ink") : css("--muted"))
@@ -244,12 +247,14 @@ export function renderizarDispersao(box, estado, linhasArr, apMap, aoSelecionar,
     t.append("tspan").text(`${formatar(q.n, 0)} hex.`);
     t.append("tspan").attr("x", tx).attr("dy", 10).text(`${formatar(100 * q.parteDeficit, 0)}% do déficit`);
   }
-  if (quaseConstante) {
-    svg.append("text").attr("class", "nota-constante").attr("x", m.l + 3).attr("y", Math.min(cy + 12, H - m.b - 30)).attr("font-size", 8.5).attr("fill", css("--muted")).call(halo)
-      .text("quase não varia");
-  }
   marcarGrafico(svg.node(), "dispersao");
   box.replaceChildren(svg.node());
+  if (quaseConstante) {
+    const nota = document.createElement("p");
+    nota.className = "nota-grafico nota-quadrantes";
+    nota.textContent = `Quadrantes escondidos: a ${ehCv ? "medida" : "incerteza"} é praticamente igual em todos os hexágonos (≈ ${formatar(corteY, decY)}), então separar em “mais” e “menos” não diz nada.`;
+    box.appendChild(nota);
+  }
 }
 
 export function renderizarComposicao(box, manifesto, linhasArr, apMap, estado) {

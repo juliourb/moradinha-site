@@ -7,6 +7,7 @@ import { formatarPercentual } from "../util/formato.js";
 import { instalarAjudas, ligarDicaPorAtributos, attr } from "./ajuda.js";
 import { nivelIncerteza, nivelCvAp, nivelFracaoImputada } from "../util/limiares.js";
 import { eixoSerie, svgQuebraEixo, NOTA_EIXO_SEM_ZERO } from "../util/eixoSerie.js";
+import { blocoComunidade, blocoCadunico } from "./agrupamentos.js";
 
 const CLAB = { coabitacao: "Coabitação", onus: "Ônus", precariedade: "Precariedade" };
 const NIVEL_CLASSE = { ok: "ok", atencao: "warn", critico: "crit" };
@@ -93,7 +94,7 @@ function blocoQualidade(linha, estado) {
  * @param {Map} apMap
  * @param {object} manifesto
  */
-export function renderizarHexagono(el, estado, linhas, apMap, manifesto, totais) {
+export function renderizarHexagono(el, estado, linhas, apMap, manifesto, totais, { comunidades = null, analises = null } = {}) {
   const linha = estado.selecionado ? linhas.get(estado.selecionado) : null;
   if (!linha) {
     el.innerHTML = `<h2>Hexágono</h2><p class="empty">Clique num hexágono do mapa ou do ranking para ver a estimativa, a faixa, as marcas e a comparação com a amostra na AP.</p>`;
@@ -149,7 +150,9 @@ export function renderizarHexagono(el, estado, linhas, apMap, manifesto, totais)
          )}</b>${coab.ressalva ? ` ${`<span class="pill warn">${rotuloMarca("ap_ressalva")}</span>`}` : ""}. A PNADc não existe por hexágono; a comparação honesta é na AP e no domínio.</div>`
        : ""
    }
-   ${blocoQualidade(linha, estado)}`;
+   ${blocoQualidade(linha, estado)}
+   ${blocoComunidade(comunidades, [linha.h3], "este hexágono")}
+   ${analises ? blocoCadunico(analises, analises.cadHex(linha.h3), linha.dom[analises.cadunico.periodo_comparacao] ?? null, "no hexágono", manifesto) : ""}`;
   instalarAjudas(el);
   ligarDicaPorAtributos(el);
 }

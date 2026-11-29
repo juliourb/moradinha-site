@@ -7,7 +7,9 @@ test.describe("build público sem pacotes de teste", () => {
   test("catalogo.json público só tem cidades reais, sem edição de teste", async ({ request }) => {
     const catalogo = await (await request.get("/catalogo.json")).json();
     expect(catalogo.dominios[0].conjunto_id).toBe("al_rm_maceio");
-    expect(catalogo.dominios[0].edicoes.map((e) => e.edicao)).toEqual(["bd10cbd"]);
+    const edicoes = catalogo.dominios[0].edicoes.map((e) => e.edicao);
+    expect(edicoes).toContain("bd10cbd");
+    expect(edicoes.filter((e) => e.startsWith("ficticio"))).toEqual([]);
     expect(JSON.stringify(catalogo)).not.toContain("teste");
   });
 
@@ -15,6 +17,7 @@ test.describe("build público sem pacotes de teste", () => {
     "/pacotes/teste_sp/ficticio/manifesto.json",
     "/pacotes/teste_pequeno/ficticio/manifesto.json",
     "/pacotes/al_rm_maceio/ficticio/manifesto.json",
+    "/pacotes/al_rm_maceio/ficticio12/manifesto.json",
     "/d/teste_sp/ficticio/visao-geral.html",
     "/d/teste_sp/",
     "/d/teste_pequeno/ficticio/resultados.html",

@@ -67,12 +67,19 @@ describe("catálogo gerado com os pacotes atuais x catalogo.json de antes do S1"
   const gerado = montarCatalogo(pacotes, excecoes);
   const antes = JSON.parse(readFileSync(join(RAIZ, "tests", "unidade", "fixtures", "catalogo_antes_s1.json"), "utf8"));
 
-  it("mesmos domínios, edições e padrão (o nome passa a ser o do manifesto da edição padrão)", () => {
-    const semNome = (d) => { const { nome, ...resto } = d; return resto; };
+  it("nenhum domínio ou edição de antes some; edição publicada depois não quebra", () => {
     for (const d of antes.dominios) {
       const novo = gerado.dominios.find((x) => x.conjunto_id === d.conjunto_id);
       expect(novo, d.conjunto_id).toBeDefined();
-      expect(semNome(novo)).toEqual(semNome(d));
+      expect(novo.teste_apenas).toEqual(d.teste_apenas);
+      for (const e of d.edicoes) {
+        const { padrao, ...fixo } = e;
+        expect(novo.edicoes.find((x) => x.edicao === e.edicao)).toMatchObject(fixo);
+      }
+      // uma padrão só; se o domínio tem edição real, a padrão é real
+      const padroes = novo.edicoes.filter((e) => e.padrao);
+      expect(padroes).toHaveLength(1);
+      if (novo.edicoes.some((e) => !e.teste_apenas)) expect(padroes[0].teste_apenas).toBeUndefined();
     }
   });
 
