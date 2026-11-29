@@ -1,30 +1,25 @@
 ### Agrupamentos {#agrupamentos}
 
-<div class="como-ler">O tema "Agrupamentos" da página Resultados responde: <b>onde hexágonos vizinhos têm, juntos, muito (ou pouco) déficit, de um jeito que o acaso quase não explicaria?</b> O método se chama LISA (sigla em inglês para "indicadores locais de associação espacial"), na forma do índice de Moran local.</div>
+<div class="como-ler">O tema "Agrupamentos" da página Resultados mostra <b>onde hexágonos vizinhos concentram valores altos (ou baixos) de déficit além do esperado por sorteio</b>. Método: índice de Moran local, um dos indicadores locais de associação espacial (LISA, na sigla em inglês).</div>
 
 ```{=html}
-<p>Pense numa sala com cadeiras. Ver uma pessoa alta não diz nada; ver um canto inteiro só de gente alta chama atenção. Para saber se o canto é coincidência, embaralha-se a sala muitas vezes e conta-se quantas vezes um canto assim aparece sozinho. O método faz isso com cada hexágono:</p>
-<ol>
-  <li><b>Compara</b> o valor do hexágono e a média dos vizinhos encostados (até 6) com a média da cidade.</li>
-  <li><b>Embaralha</b>: mantém o hexágono no lugar e sorteia outros hexágonos da cidade como vizinhos, <span data-lisa="permutacoes">muitas</span> vezes. A "chance por sorteio" é a parte dos sorteios que chega a um resultado tão extremo quanto o do mapa.</li>
-  <li><b>Aperta a régua</b>: como são milhares de hexágonos testados ao mesmo tempo, alguns passariam por pura sorte. Uma correção (Benjamini-Hochberg) limita a parte esperada de marcas falsas a <span data-lisa="q">uma pequena fração</span> em cada mapa.</li>
-  <li><b>Classifica</b> quem passou na régua.</li>
-</ol>
+<p><b>Índice.</b> Para cada hexágono <i>i</i>, I<sub>i</sub> = z<sub>i</sub> × média(z<sub>j</sub>). O z é o valor padronizado (valor menos a média, dividido pelo desvio-padrão dos hexágonos testados) e <i>j</i> são os vizinhos encostados que entram no cálculo (até 6, anel 1 da grade H3), com pesos iguais.</p>
+<p><b>Teste.</b> Permutação condicional, com semente fixa: z<sub>i</sub> fica no lugar e os vizinhos são sorteados, sem repetição, entre os demais hexágonos testados, <span data-lisa="permutacoes">muitas</span> vezes. O valor p, mostrado no site como "chance por sorteio", é (r + 1) / (número de sorteios + 1), em que r é a menor de duas contagens: sorteios com média dos vizinhos maior ou igual à observada, ou menor ou igual. É um p de um lado só (não é dobrado).</p>
+<p><b>Testes múltiplos.</b> A correção de Benjamini-Hochberg, aplicada a cada mapa, controla a taxa de falsas descobertas (proporção esperada de marcas falsas) no nível q = <span data-lisa="q">escolhido</span>.</p>
 <div class="tabela-rolavel">
 <table class="ponte">
-<thead><tr><th>Cor no mapa</th><th>O hexágono</th><th>Os vizinhos</th></tr></thead>
+<thead><tr><th>Classe no mapa</th><th>z do hexágono</th><th>Média do z dos vizinhos</th></tr></thead>
 <tbody>
-<tr><th scope="row">Alto cercado de altos</th><td>acima da média</td><td>acima da média</td></tr>
-<tr><th scope="row">Baixo cercado de baixos</th><td>abaixo da média</td><td>abaixo da média</td></tr>
-<tr><th scope="row">Alto cercado de baixos (atípico)</th><td>acima da média</td><td>abaixo da média</td></tr>
-<tr><th scope="row">Baixo cercado de altos (atípico)</th><td>abaixo da média</td><td>acima da média</td></tr>
-<tr><th scope="row">Sem agrupamento</th><td colspan="2">um arranjo assim aparece com facilidade no sorteio</td></tr>
-<tr><th scope="row">Fora do cálculo</th><td colspan="2">menos de <span data-lisa="min_domicilios">1</span> domicílio, sem valor ou sem nenhum vizinho com valor</td></tr>
+<tr><th scope="row">Alto cercado de altos</th><td>positivo</td><td>positiva</td></tr>
+<tr><th scope="row">Baixo cercado de baixos</th><td>negativo</td><td>negativa</td></tr>
+<tr><th scope="row">Alto cercado de baixos (atípico)</th><td>positivo</td><td>negativa</td></tr>
+<tr><th scope="row">Baixo cercado de altos (atípico)</th><td>negativo</td><td>positiva</td></tr>
+<tr><th scope="row">Sem agrupamento</th><td colspan="2">não passa na correção</td></tr>
+<tr><th scope="row">Fora do cálculo</th><td colspan="2">menos de <span data-lisa="min_domicilios">1</span> domicílio, sem valor ou sem vizinho que entre no cálculo</td></tr>
 </tbody>
 </table>
 </div>
-<p><b>Exemplo inventado, só para mostrar a conta:</b> a cidade tem, em média, 65 domicílios em déficit por hexágono. Um hexágono tem 300 e os vizinhos têm 250 em média. Se em 100.000 sorteios só 40 chegam a isso, a chance é de 0,04 em 100: ele é marcado como "alto cercado de altos".</p>
-<p><b>Grupo</b> é o conjunto de hexágonos marcados do mesmo tipo (alto ou baixo) que se encostam. Essa é uma escolha de apresentação deste site, não parte do método. O grupo leva o nome da área de ponderação com mais hexágonos dele, e o seu contorno é aproximado. As contas do grupo somam os hexágonos dele; no gráfico no tempo, a área é a do grupo no período escolhido.</p>
-<p><b>Absoluto e relativo</b> respondem perguntas diferentes. No absoluto (número de domicílios em déficit) os grupos altos tendem a ficar onde há mais gente. No relativo (déficit por 100 domicílios) aparecem os lugares onde o problema é mais frequente, mesmo com pouca gente; na coabitação, os grupos altos relativos podem se concentrar em hexágonos com pouquíssimos domicílios, em que um ou dois casos já mudam muito a taxa.</p>
-<p><b>O que o agrupamento não diz:</b> não diz por que o déficit é alto ali; não prova que o mapa acerta; não leva em conta a faixa de incerteza (usa só o valor estimado); e não tem faixa de 95% para os grupos. Mudar a medida, o componente ou o período gera outro mapa, com outros grupos.</p>
+<p><b>Grupo.</b> Hexágonos contíguos de uma mesma classe, "alto cercado de altos" ou "baixo cercado de baixos". É uma convenção deste site, não parte do método. O grupo leva o nome da área de ponderação com mais hexágonos dele; o contorno é aproximado; as contas somam os hexágonos; no gráfico no tempo, a área é a do grupo no período escolhido.</p>
+<p><b>Medidas.</b> No absoluto (domicílios em déficit), os grupos altos tendem a acompanhar a concentração de domicílios. No relativo (déficit por 100 domicílios), aparece onde o problema é mais frequente; a média usada é a simples entre hexágonos, sem peso por domicílios, e na coabitação os grupos altos podem cair em hexágonos com pouquíssimos domicílios.</p>
+<p><b>Limites.</b> Descreve o mapa estimado: não explica a causa nem valida o modelo. Usa só o valor estimado, sem a incerteza, e não dá intervalo para os grupos. Cada combinação de componente, medida e período é um mapa separado.</p>
 ```
