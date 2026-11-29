@@ -1,5 +1,6 @@
 // SPEC_F5: validações da publicação (seletor de domínio/edição, catálogo público).
 import { test, expect } from "@playwright/test";
+import { edicaoPadrao } from "./catalogo.js";
 
 test.describe("F5-1: trocar de domínio recarrega mapa, totais e textos do pacote certo", () => {
   test("al_rm_maceio (fictício) -> teste_pequeno, por endereço direto", async ({ page }) => {
@@ -46,10 +47,12 @@ test.describe("F5-4: links de domínio e edição estáveis", () => {
 });
 
 test.describe("F5-2 (cabeçalho público): pacote real não mostra o chip 'dados fictícios'", () => {
-  test("edição padrão (sem parâmetros na URL) é a real", async ({ page }) => {
+  test("edição padrão (sem parâmetros na URL) é a real", async ({ page, request }) => {
+    const padrao = await edicaoPadrao(request);
+    expect(padrao.teste_apenas).toBeUndefined();
     await page.goto("/visao-geral.html");
     await page.waitForLoadState("networkidle");
-    await expect(page.locator("#sel-edicao")).toHaveValue("bd10cbd");
+    await expect(page.locator("#sel-edicao")).toHaveValue(padrao.edicao);
     await expect(page.locator("#chip-ficticio")).toBeHidden();
   });
 });

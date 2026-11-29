@@ -2,6 +2,7 @@
 // cartão por domínio e as validações F5-1 e F5-4 com DOIS domínios (Maceió e o fictício no
 // formato de São Paulo). Os domínios de teste só aparecem na página inicial com ?teste=1.
 import { test, expect } from "@playwright/test";
+import { edicaoPadrao } from "./catalogo.js";
 
 function observarErros(page) {
   const erros = [];
@@ -23,9 +24,10 @@ test.describe("S1-2: página inicial", () => {
       await expect(page.locator(`.cartao-dominio[data-dominio="${x.conjunto_id}"] svg.mini-svg path`).first()).toBeAttached();
     }
     const c = cartoes.first();
-    await expect(c.locator("h2")).toHaveText("RM de Maceió com a capital");
-    await expect(c).toContainText("Edição bd10cbd");
-    await expect(c).toContainText("22/11/2026");
+    const padrao = await edicaoPadrao(request);
+    await expect(c.locator("h2")).toHaveText(padrao.manifesto.nome);
+    await expect(c).toContainText(`Edição ${padrao.edicao}`);
+    await expect(c).toContainText(padrao.data);
     await expect(c.locator("svg.mini-svg path").first()).toBeAttached();
     await expect(c.locator("a.iconbtn")).toHaveAttribute("href", "d/al_rm_maceio/visao-geral.html");
     expect(erros).toEqual([]);
@@ -49,11 +51,12 @@ test.describe("S1-2: página inicial", () => {
 });
 
 test.describe("F5-1 com dois domínios: trocar de domínio e de edição recarrega o pacote certo", () => {
-  test("Maceió (real) -> São Paulo fictício pelo seletor do cabeçalho, por endereço", async ({ page }) => {
-    await page.goto("/d/al_rm_maceio/bd10cbd/visao-geral.html");
+  test("Maceió (real) -> São Paulo fictício pelo seletor do cabeçalho, por endereço", async ({ page, request }) => {
+    const padrao = await edicaoPadrao(request);
+    await page.goto(`/d/al_rm_maceio/${padrao.edicao}/visao-geral.html`);
     await page.waitForLoadState("networkidle");
     await expect(page.locator("#sel-dominio")).toHaveValue("al_rm_maceio");
-    await expect(page.locator("#sel-edicao")).toHaveValue("bd10cbd");
+    await expect(page.locator("#sel-edicao")).toHaveValue(padrao.edicao);
     const mensagemMaceio = await page.locator("#f2-mensagem").textContent();
 
     // O domínio de teste não está no seletor público; abre-se por endereço e o seletor o mostra.
@@ -68,7 +71,7 @@ test.describe("F5-1 com dois domínios: trocar de domínio e de edição recarre
     await page.selectOption("#sel-dominio", "al_rm_maceio");
     await page.waitForURL(/\/d\/al_rm_maceio\/visao-geral\.html/);
     await page.waitForLoadState("networkidle");
-    await expect(page.locator("#sel-edicao")).toHaveValue("bd10cbd");
+    await expect(page.locator("#sel-edicao")).toHaveValue(padrao.edicao);
     expect(await page.locator("#f2-mensagem").textContent()).toBe(mensagemMaceio);
   });
 
@@ -85,10 +88,11 @@ test.describe("F5-1 com dois domínios: trocar de domínio e de edição recarre
 });
 
 test.describe("F5-4 com dois domínios: endereços estáveis", () => {
-  test("/d/<conjunto>/ aponta para a edição padrão; /d/<conjunto>/<edicao>/ para a pedida", async ({ page }) => {
+  test("/d/<conjunto>/ aponta para a edição padrão; /d/<conjunto>/<edicao>/ para a pedida", async ({ page, request }) => {
+    const padrao = await edicaoPadrao(request);
     await page.goto("/d/al_rm_maceio/");
     await page.waitForLoadState("networkidle");
-    await expect(page.locator("#sel-edicao")).toHaveValue("bd10cbd");
+    await expect(page.locator("#sel-edicao")).toHaveValue(padrao.edicao);
 
     await page.goto("/d/al_rm_maceio/ficticio/");
     await page.waitForLoadState("networkidle");

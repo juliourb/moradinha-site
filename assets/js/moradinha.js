@@ -108618,7 +108618,7 @@ async function iniciarMetodologia() {
   renderizarParametros($7("met-parametros"), manifesto);
   await renderizarTextosAnalises(manifesto, edicao.origem);
   if (["#medidas-de-qualidade", "#agrupamentos", "#cadastro-unico"].includes(window.location.hash)) $7(window.location.hash.slice(1))?.scrollIntoView();
-  await renderizarRastreio($7("met-rastreio"), manifesto, edicao.origem, "b12b548c5c941bd09bf8f99e50131f177d80d2da");
+  await renderizarRastreio($7("met-rastreio"), manifesto, edicao.origem, "8774fa92a40f8f5447e7c3db6c8f929694e07218");
   renderizarInterna($7("met-interna"), modelo);
 }
 
