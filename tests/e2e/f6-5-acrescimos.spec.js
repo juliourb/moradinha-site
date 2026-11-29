@@ -241,6 +241,15 @@ test.describe("E: rastreio da execução recolhido com resumo de uma linha", () 
 });
 
 test.describe("F1: cortina comparando componentes no mesmo período", () => {
+  test("tema escuro: a lista aberta do menu usa o fundo do tema, não o branco", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await abrirResultados(page, 1920, 1080);
+    const fundo = (sel) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).backgroundColor);
+    const doMenu = await fundo("#f1-sel-cmp");
+    expect(await fundo("#f1-sel-cmp optgroup")).toBe(doMenu);
+    expect(await fundo("#f1-sel-cmp option")).toBe(doMenu);
+  });
+
   test("Coabitação × Ônus em 2025: dois lados rotulados, pergunta e resposta falam da comparação", async ({ page }) => {
     await abrirResultados(page, 1920, 1080);
     await page.locator('#f1-seg-comp button[data-v="coabitacao"]').click();

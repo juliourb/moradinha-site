@@ -237,6 +237,10 @@ button, select, input {
 .seg button:last-child { border-right: 0; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--surface); font-weight: 600; }
 select { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 3px 6px; font-size: 12px; }
+/* A lista aberta do menu: o tema claro do Quarto pinta o fundo do optgroup
+   também no tema escuro; as opções ficavam claras sobre fundo claro. */
+select optgroup, select option { background-color: var(--surface); color: var(--ink); }
+select option:disabled { color: var(--muted); }
 
 .mais-wrap { position: relative; flex: 0 0 auto; }
 .mais-btn { height: 26px; }
