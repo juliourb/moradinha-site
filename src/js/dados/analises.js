@@ -22,15 +22,17 @@ export const COR_CLASSE = {
 export const CLASSES_DE_GRUPO = ["alto_alto", "baixo_baixo"];
 export const NOME_TIPO_GRUPO = { alto_alto: "Grupo alto", baixo_baixo: "Grupo baixo" };
 
+import { montarDiferenca } from "./diferenca.js";
+
 const chaveMapa = (componente, medida, periodo) => `${componente}|${medida}|${periodo}`;
 const chaveGrupo = (componente, medida, periodo, classe, grupo) => `${chaveMapa(componente, medida, periodo)}|${classe}|${grupo}`;
 const numero = (v) => (v == null ? null : Number(v));
 
 /**
  * Índices por mapa, grupo e hexágono.
- * @param {{lisa, lisaHexRows, grupoRows, cadunico, cadHexRows, cadGrupoRows}} p
+ * @param {{lisa, lisaHexRows, grupoRows, cadunico, cadHexRows, cadGrupoRows, cadAreaRows?}} p
  */
-export function montarAnalises({ lisa, lisaHexRows, grupoRows, cadunico, cadHexRows, cadGrupoRows }) {
+export function montarAnalises({ lisa, lisaHexRows, grupoRows, cadunico, cadHexRows, cadGrupoRows, cadAreaRows = null }) {
   const mapas = new Map();
   for (const r of lisaHexRows) {
     const chave = chaveMapa(r.componente, r.medida, r.periodo);
@@ -61,7 +63,10 @@ export function montarAnalises({ lisa, lisaHexRows, grupoRows, cadunico, cadHexR
   for (const r of cadHexRows) {
     let h = cadHex.get(r.h3);
     if (!h) cadHex.set(r.h3, (h = new Map()));
-    h.set(r.indicador, { base: numero(r.familias_base), familias: numero(r.familias), fracao: numero(r.fracao) });
+    h.set(r.indicador, {
+      base: numero(r.familias_base), familias: numero(r.familias), fracao: numero(r.fracao),
+      domiciliosIbge: numero(r.domicilios_ibge), familiasTaxa: numero(r.familias_taxa), taxa: numero(r.taxa),
+    });
   }
   const cadGrupos = new Map();
   for (const r of cadGrupoRows) {
@@ -75,6 +80,8 @@ export function montarAnalises({ lisa, lisaHexRows, grupoRows, cadunico, cadHexR
   return {
     lisa,
     cadunico,
+    /** Diferença moradinha − cadastro (pacote 1.3); null nos pacotes anteriores. */
+    diferenca: montarDiferenca({ cadunico, cadHex, areaRows: cadAreaRows }),
     /** Map(h3 → classe, grupo, valor…) do mapa pedido. */
     mapa: (componente, medida, periodo) => mapas.get(chaveMapa(componente, medida, periodo)) ?? new Map(),
     resumo: (componente, medida, periodo) => resumoMapas.get(chaveMapa(componente, medida, periodo)) ?? null,

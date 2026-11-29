@@ -687,6 +687,27 @@ table.ponte.quadro-qualidade td:nth-child(3) { width: 30%; }
 .tabela-cad td { padding: 3px 2px; border-bottom: 1px solid var(--line); vertical-align: top; color: inherit !important; background: transparent !important; }
 .tabela-cad td.num { text-align: right; white-space: nowrap; }
 .tabela-cad .note { margin-top: 0; font-size: 11px; }
+.tabela-dif { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; margin: 4px 0; color: var(--ink) !important; background: transparent !important; }
+.tabela-dif th, .tabela-dif td { padding: 2px 3px; border: 0; vertical-align: top; color: inherit !important; background: transparent !important; }
+.tabela-dif thead th { text-align: right; font-weight: 600; font-size: 11px; border-bottom: 1px solid var(--line); }
+.tabela-dif col.rotulo { width: 43%; }
+.tabela-dif col.valor { width: 19%; }
+.tabela-dif thead th { overflow-wrap: break-word; }
+.tabela-dif tbody th { text-align: left; font-weight: 400; }
+.tabela-dif tr.delta > th { font-size: 11px; }
+.tabela-dif td.num { text-align: right; white-space: nowrap; }
+.tabela-dif .totais tr:last-child > * { border-bottom: 1px solid var(--line); }
+.tabela-dif .assunto th { font-weight: 700; padding-top: 7px; }
+.tabela-dif .assunto span { font-weight: 400; color: var(--muted); }
+.tabela-dif tbody.atual .assunto th { box-shadow: inset 3px 0 0 var(--accent); padding-left: 6px; }
+.tabela-dif tr.delta > * { font-weight: 700; border-bottom: 1px solid var(--line); }
+.seg button[disabled] { opacity: .45; cursor: default; }
+/* quatro temas não cabem numa linha de telefone */
+@media (max-width: 520px) {
+  .ask .ctl:has(> #f1-seg-tema) { flex: 1 1 100%; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+  #f1-seg-tema { display: flex; flex-wrap: wrap; }
+  #f1-seg-tema button { flex: 1 1 auto; }
+}
 .pill.classe-hex { border-color: var(--line); display: inline-flex; align-items: center; gap: 5px; }
 .nota-grafico { font-size: 11px; color: var(--muted); margin: 3px 0 0; line-height: 1.3; }
 .hex-tooltip .fcu-nome { border-top: 1px solid rgba(128, 128, 128, .6); padding-top: 2px; }

@@ -18,6 +18,8 @@ import {
   indiceClasse, indiceClasseVezesTaxa, CORTES_VEZES_TAXA, resumoLegendaClasses,
 } from "../dados/escalaCor.js";
 import { CLASSES, COR_CLASSE, NOME_CLASSE, CLASSES_DE_GRUPO, grupoEmFoco, textoChance } from "../dados/analises.js";
+import { CLASSES_DIFERENCA, COR_DIFERENCA, nomeClasseDiferenca } from "../dados/diferenca.js";
+import { textoDelta, textoClasseHex, ASSUNTO } from "../ui/diferenca.js";
 import { escapar } from "../util/escapar.js";
 
 // deck.gl v9/luma.gl v9: precisa de um adaptador de GPU registrado antes de
@@ -206,7 +208,7 @@ export function criarMapa({ elementos, manifesto, linhas, ap, totais, contornosA
   };
 
   function computarEscala(periodo, periodoComparar, obterValor, tipoMedida, estado, obterValorB = obterValor) {
-    if (tipoMedida === "categorica" || estado?.tema === "deficit") {
+    if (tipoMedida === "categorica" || tipoMedida === "diferenca" || estado?.tema === "deficit") {
       // Déficit: escala vem de escalasAbsolutas/escalasRelativas (calculadas
       // uma vez por componente, SPEC_F6 C4). Qualidade/categórica seguem abaixo.
       if (estado?.tema !== "deficit") faixaEscala = [];
@@ -278,6 +280,7 @@ export function criarMapa({ elementos, manifesto, linhas, ap, totais, contornosA
   }
   function corHexBase(l, periodo, estado, obterValor, tipoMedida, contexto) {
     if (estado.tema === "agrupamentos") return corHexAgrupamento(l, periodo, estado);
+    if (estado.tema === "diferenca") return corHexDiferenca(l, estado, obterValor(l, periodo));
     const v = obterValor(l, periodo);
     const qualidade = estado.tema === "qualidade";
     if (l.dom[periodo] == null && !qualidade) return [...rgb(css("--muted")), 110];
@@ -293,6 +296,13 @@ export function criarMapa({ elementos, manifesto, linhas, ap, totais, contornosA
     let alfa = base;
     if (!valorDentroFaixas(v, estado.faixa_hist)) alfa = apagado;
     return [...rgb(c), alfa];
+  }
+
+  function corHexDiferenca(l, estado, classe) {
+    const { base } = alfasPara(estado);
+    if (!classe) return [...rgb(css("--line")), 70];
+    const alfa = classe === "sem_comparacao" ? Math.min(base, 120) : base;
+    return [...rgb(COR_DIFERENCA[classe]), alfa];
   }
 
   function mapaDeClasses(estado, periodo) {
@@ -313,7 +323,7 @@ export function criarMapa({ elementos, manifesto, linhas, ap, totais, contornosA
   function montarTooltipHtml(l, periodo, estado, obterValor) {
     const municipio = l.municipioNome + (l.nMunicipios > 1 ? ` (+${l.nMunicipios - 1})` : "");
     const apNome = ap?.get(l.apCod)?.ap_nome ?? l.apCod;
-    const linhas = [`<b>${municipio}</b>`, `<div class="linha">AP: ${apNome}</div>`];
+    const linhas = [`<b>${municipio}</b>`, `<div class="linha">${escapar(apNome)}</div>`];
 
     if (estado.tema === "agrupamentos") {
       const an = obterAnalises();
@@ -328,6 +338,14 @@ export function criarMapa({ elementos, manifesto, linhas, ap, totais, contornosA
           const g = an.grupos(estado.componente, estado.medida, periodo, porH3, ap).find((x) => x.classe === r.classe && x.grupo === r.grupo);
           if (g) linhas.push(`<div class="linha">${escapar(g.nome)} (${formatar(g.hexes.length, 0)} hexágonos)</div>`);
         }
+      }
+    } else if (estado.tema === "diferenca") {
+      const dif = obterAnalises()?.diferenca;
+      if (dif) {
+        const h = dif.hexagono(l, estado.componente);
+        const classe = dif.classe(l, estado.componente);
+        linhas.push(`<div class="linha">${ASSUNTO[estado.componente]}: ${textoClasseHex(h, classe, dif)}</div>`);
+        if (h.delta != null) linhas.push(`<div class="linha">Moradinha ${formatar(h.taxaMoradinha, 1)} · MDS ${formatar(h.taxaMds, 1)} · delta ${textoDelta(h.delta)} (por 100 domicílios)</div>`);
       }
     } else if (estado.tema === "deficit") {
       const bruto = brutoHex(l, estado.componente, periodo);
@@ -711,7 +729,32 @@ export function criarMapa({ elementos, manifesto, linhas, ap, totais, contornosA
     });
   }
 
+  function renderizarLegendaDiferenca(estado, rotuloMedida) {
+    const dif = obterAnalises()?.diferenca;
+    if (!dif) {
+      elementos.legend.innerHTML = `<b>${rotuloMedida}</b><div class="note">carregando o Cadastro Único…</div>`;
+      return;
+    }
+    const contagem = Object.fromEntries(CLASSES_DIFERENCA.map((c) => [c, 0]));
+    let semDomicilios = 0;
+    for (const l of linhasArr) {
+      const classe = dif.classe(l, estado.componente);
+      contagem[classe]++;
+      if (classe === "sem_comparacao" && dif.hexagono(l, estado.componente).familiasBase >= dif.minimo) semDomicilios++;
+    }
+    const minimo = formatar(dif.minimo, 0);
+    const linhasHtml = CLASSES_DIFERENCA.map((c) => `<div class="legend-row" data-classe-dif="${c}"><span class="sw" style="background:${COR_DIFERENCA[c]}"></span><span class="faixa">${nomeClasseDiferenca(c, minimo)}</span><span class="n">${formatar(contagem[c] - (c === "sem_comparacao" ? semDomicilios : 0), 0)} hex.</span><span></span></div>`).join("");
+    elementos.legend.innerHTML = `<b>${rotuloMedida}</b><div class="legend-classes">${linhasHtml}</div>
+      <div class="note">${ASSUNTO[estado.componente]}, ${manifesto.periodos.find((p) => p.id === dif.periodo)?.rotulo ?? dif.periodo}. Parecidos: até ${formatar(dif.faixa, 0)} pontos, para um lado ou outro.${
+        semDomicilios ? ` Também em cinza: ${formatar(semDomicilios, 0)} hex. sem domicílios para comparar.` : ""
+      }</div>`;
+  }
+
   function renderizarLegenda(estado, obterValor, rotuloMedida, tipoMedida, contexto) {
+    if (estado.tema === "diferenca") {
+      renderizarLegendaDiferenca(estado, rotuloMedida);
+      return;
+    }
     if (estado.tema === "agrupamentos") {
       renderizarLegendaAgrupamentos(estado, rotuloMedida);
       return;
@@ -968,7 +1011,7 @@ export function criarMiniMapa({ container, manifesto, linhas, ap, totais, toolti
                 const totalComponente = totalDoMapa(totais, "total", periodoRecente);
                 if (totalComponente?.total) pesoHtml = `<div class="linha">Peso no total do domínio: ${formatarPercentual((100 * bruto) / totalComponente.total, 2)}</div>`;
               }
-              html = `<b>${municipio}</b><div class="linha">AP: ${apNome}</div><div class="linha">Relativo: ${formatarPercentual(relativo, 1)}</div>${pesoHtml}`;
+              html = `<b>${municipio}</b><div class="linha">${escapar(apNome)}</div><div class="linha">Relativo: ${formatarPercentual(relativo, 1)}</div>${pesoHtml}`;
             } catch {
               html = "";
             }

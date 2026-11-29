@@ -1,11 +1,12 @@
 // Composição da aba Metodologia (SPEC_F4, grafo em grupos pela SPEC_F6 B4/N18).
-import { carregarJSON, carregarBinario, carregarTexto, escolherDominioEEdicao, temAnalises } from "./dados/pacote.js";
+import { carregarJSON, carregarBinario, carregarTexto, escolherDominioEEdicao, temAnalises, temDiferenca } from "./dados/pacote.js";
 import {
   layoutCamadasEmColunas, parametrosDominio, linhasRastreio, agruparPipeline, arestasEntreGrupos, pipelineDoGrupo,
   ID_NO_EXPORTACAO, CLAB, COMPONENTES_MODELO,
 } from "./dados/metodologia.js";
 import { analisarYamlSimples } from "./util/yamlSimples.js";
 import { sha256Hex } from "./util/hash.js";
+import { textoGeorreferenciadas } from "./dados/diferenca.js";
 import { formatar } from "./util/formato.js";
 import { instalarAjudas } from "./ui/ajuda.js";
 import { ROTULO_TABELA } from "./util/rotulosTabelas.js";
@@ -332,6 +333,28 @@ function renderizarInterna(el, modelo) {
   el.innerHTML = montarInternaHtml(modelo);
 }
 
+/** Notas da diferença moradinha − Cadastro Único (pacote 1.3); some nos pacotes anteriores. */
+function renderizarTextoDiferenca(bloco, manifesto, cad) {
+  if (!bloco) return;
+  if (!temDiferenca(manifesto) || !cad.diferenca) {
+    bloco.remove();
+    return;
+  }
+  const d = cad.domicilios_ibge;
+  const preencher = (chave, texto) => bloco.querySelectorAll(`[data-dif="${chave}"]`).forEach((e) => (e.textContent = texto));
+  preencher("ano", manifesto.periodos.find((p) => p.id === cad.periodo_comparacao)?.rotulo ?? cad.periodo_comparacao);
+  preencher("faixa", formatar(cad.diferenca.faixa_parecidos, 0));
+  preencher("ocupados", formatar(d.ocupados, 0));
+  preencher("censo", formatar(d.censo_2022, 0));
+  preencher("retrato", String(cad.retrato).split("-").reverse().join("/"));
+  preencher("setores_sem", `${formatar(d.setores_sem_domicilios, 0)} ${d.setores_sem_domicilios === 1 ? "setor" : "setores"}`);
+  preencher("familias_sem", `${formatar(100 * d.familias_sem_domicilios, 2)}%`);
+  preencher("min_familias", formatar(cad.min_familias, 0));
+  const geo = textoGeorreferenciadas(cad.georreferenciadas);
+  if (geo) preencher("georreferenciadas", geo);
+  bloco.hidden = false;
+}
+
 /**
  * Textos de Agrupamentos e Cadastro Único: só para pacotes que os trazem; os
  * números das regras vêm do pacote (SPEC_00 §8).
@@ -356,6 +379,7 @@ async function renderizarTextosAnalises(manifesto, origem) {
   caixa.querySelector("#met-quadro-cadunico tbody").innerHTML = cad.indicadores
     .map((i) => `<tr><th scope="row">${NOME[i.componente] ?? escapar(i.componente)}</th><td>${escapar(i.rotulo)}</td></tr>`)
     .join("");
+  renderizarTextoDiferenca(caixa.querySelector("#met-cadunico-diferenca"), manifesto, cad);
   caixa.dataset.pronto = "true";
 }
 
