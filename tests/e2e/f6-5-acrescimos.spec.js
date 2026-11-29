@@ -97,10 +97,25 @@ async function abrirDispersao(page, componente = "onus", periodo = "m2025") {
   await page.locator('#f1-seg-tema button[data-v="qualidade"]').click();
   await page.locator(`#f1-seg-comp button[data-v="${componente}"]`).click();
   await page.locator("#f1-sel-per").selectOption(periodo);
-  await page.waitForTimeout(500);
   const svg = page.locator('#f1-disp svg');
-  await svg.scrollIntoViewIfNeeded();
+  // o gráfico é redesenhado depois da troca de período: espera parar (e falha
+  // se nunca parar) antes de rolar até ele
+  await expect(async () => {
+    await esperarParar(page, "#f1-disp", 800);
+    await svg.scrollIntoViewIfNeeded({ timeout: 2000 });
+  }).toPass({ timeout: 20000 });
   return svg;
+}
+
+function esperarParar(page, seletor, quieto) {
+  return page.evaluate(([sel, q]) => new Promise((ok, falha) => {
+    let n = 0, t, limite;
+    const obs = new MutationObserver(() => { n++; clearTimeout(t); t = setTimeout(fim, q); });
+    const fim = () => { obs.disconnect(); clearTimeout(limite); ok(n); };
+    obs.observe(document.querySelector(sel), { childList: true, subtree: true });
+    t = setTimeout(fim, q);
+    limite = setTimeout(() => { obs.disconnect(); clearTimeout(t); falha(new Error(`${sel} não parou de redesenhar (${n} mudanças)`)); }, 8000);
+  }), [seletor, quieto]);
 }
 
 test.describe("C: Déficit × incerteza com quadrantes", () => {
