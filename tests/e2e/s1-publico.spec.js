@@ -18,6 +18,7 @@ test.describe("build público sem pacotes de teste", () => {
     "/pacotes/teste_pequeno/ficticio/manifesto.json",
     "/pacotes/al_rm_maceio/ficticio/manifesto.json",
     "/pacotes/al_rm_maceio/ficticio12/manifesto.json",
+    "/pacotes/al_rm_maceio/ficticio13/manifesto.json",
     "/d/teste_sp/ficticio/visao-geral.html",
     "/d/teste_sp/",
     "/d/teste_pequeno/ficticio/resultados.html",

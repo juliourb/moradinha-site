@@ -8,6 +8,7 @@ import { instalarAjudas, ligarDicaPorAtributos, attr } from "./ajuda.js";
 import { nivelIncerteza, nivelCvAp, nivelFracaoImputada } from "../util/limiares.js";
 import { eixoSerie, svgQuebraEixo, NOTA_EIXO_SEM_ZERO } from "../util/eixoSerie.js";
 import { blocoComunidade, blocoCadunico } from "./agrupamentos.js";
+import { blocoDiferenca } from "./diferenca.js";
 
 const CLAB = { coabitacao: "Coabitação", onus: "Ônus", precariedade: "Precariedade" };
 const NIVEL_CLASSE = { ok: "ok", atencao: "warn", critico: "crit" };
@@ -94,7 +95,7 @@ function blocoQualidade(linha, estado) {
  * @param {Map} apMap
  * @param {object} manifesto
  */
-export function renderizarHexagono(el, estado, linhas, apMap, manifesto, totais, { comunidades = null, analises = null } = {}) {
+export function renderizarHexagono(el, estado, linhas, apMap, manifesto, totais, { comunidades = null, analises = null, enderecoComparacao = null } = {}) {
   const linha = estado.selecionado ? linhas.get(estado.selecionado) : null;
   if (!linha) {
     el.innerHTML = `<h2>Hexágono</h2><p class="empty">Clique num hexágono do mapa ou do ranking para ver a estimativa, a faixa, as marcas e a comparação com a amostra na AP.</p>`;
@@ -127,7 +128,7 @@ export function renderizarHexagono(el, estado, linhas, apMap, manifesto, totais,
 
   el.innerHTML = `<h2>Hexágono <span class="num" style="font-family:var(--body);font-size:12px;color:var(--muted)">${linha.h3}</span></h2>
    <div class="pills">${pills.join("")}</div>
-   <dl class="num"><dt>Área de ponderação</dt><dd>${ap?.ap_nome ?? linha.apCod}</dd><dt>Município</dt><dd>${linha.municipioNome}</dd><dt>Domicílios em ${periodoRotulo}</dt><dd>${
+   <dl class="num"><dt>Área de ponderação (AP)</dt><dd>${ap?.ap_nome ?? linha.apCod}</dd><dt>Município</dt><dd>${linha.municipioNome}</dd><dt>Domicílios em ${periodoRotulo}</dt><dd>${
     dom == null ? "sigilo" : formatar(dom, 1)
   }</dd>${pesoHtml}</dl>
    <header class="graf-cab"><span class="sub">Estimativa e faixa de 95% em ${periodoRotulo} (domicílios)</span></header>
@@ -152,7 +153,13 @@ export function renderizarHexagono(el, estado, linhas, apMap, manifesto, totais,
    }
    ${blocoQualidade(linha, estado)}
    ${blocoComunidade(comunidades, [linha.h3], "este hexágono")}
-   ${analises ? blocoCadunico(analises, analises.cadHex(linha.h3), linha.dom[analises.cadunico.periodo_comparacao] ?? null, "no hexágono", manifesto) : ""}`;
+   ${
+     analises?.diferenca
+       ? blocoDiferenca({ analises, linhas, linha, apMap, manifesto, componente: estado.componente, endereco: enderecoComparacao })
+       : analises
+         ? blocoCadunico(analises, analises.cadHex(linha.h3), linha.dom[analises.cadunico.periodo_comparacao] ?? null, "no hexágono", manifesto)
+         : ""
+   }`;
   instalarAjudas(el);
   ligarDicaPorAtributos(el);
 }

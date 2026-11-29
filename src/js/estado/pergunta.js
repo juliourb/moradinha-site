@@ -32,7 +32,10 @@ export function estadoInicial(manifesto) {
   for (const recorte of manifesto?.recortes ?? []) camadas[recorte.id] = false;
 
   const salvo = lerLocalStorage();
-  const temaSalvo = salvo.tema === "agrupamentos" && !comAnalises ? { tema: "deficit", conjunto_graficos: 0 } : {};
+  // Pacotes anteriores ao 1.3 não têm o tema Diferença CadÚnico.
+  const comDiferenca = comAnalises && "cadunico_areas.parquet" in (manifesto?.arquivos ?? {});
+  const temaSalvo =
+    (salvo.tema === "agrupamentos" && !comAnalises) || (salvo.tema === "diferenca" && !comDiferenca) ? { tema: "deficit", conjunto_graficos: 0 } : {};
   const conjuntoInvalido = salvo.conjunto_graficos === 2 && !comAnalises ? { conjunto_graficos: 0 } : {};
   return {
     tema: "deficit",
@@ -126,6 +129,11 @@ export function textoPergunta(estado, manifesto) {
   if (estado.tema === "qualidade") {
     const nomeComp = estado.componente === "total" ? ", no total," : ` de ${NOME_COMPONENTE[estado.componente]}`;
     return `Quão confiável é a estimativa${nomeComp} ${per}?`;
+  }
+
+  if (estado.tema === "diferenca") {
+    const assunto = { onus: "no aluguel (ônus)", coabitacao: "nos moradores por dormitório (coabitação)", precariedade: "nas paredes (precariedade)" }[estado.componente] ?? "";
+    return `Onde o moradinha e o Cadastro Único diferem ${assunto} ${per}?`;
   }
 
   const medidaTxt = estado.medida === "abs" || estado.medida === "absoluto" ? "absoluto" : "relativo";

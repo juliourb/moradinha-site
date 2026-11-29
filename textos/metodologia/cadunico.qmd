@@ -3,6 +3,27 @@
 <div class="como-ler">O Cadastro Único é o cadastro do governo federal para famílias de baixa renda, usado nos programas sociais. O Ministério do Desenvolvimento e Assistência Social (MDS) publica, por setor censitário, quantas famílias cadastradas estão em algumas situações de moradia. O site usa esses números como <b>fonte de fora</b>, para dar contexto e para comparar. Eles <b>não entraram no modelo</b>.</div>
 
 ```{=html}
+<div id="met-cadunico-diferenca" hidden>
+<h4>Diferença CadÚnico: moradinha − MDS</h4>
+<p>É a medida principal da comparação, calculada no hexágono, na área de ponderação (AP, a menor área com amostra própria no Censo) e no domínio, só para <span data-dif="ano">o ano do cadastro</span>.</p>
+<ul>
+  <li><b>Taxa moradinha:</b> domicílios em déficit do componente por 100 domicílios do mapa.</li>
+  <li><b>Taxa MDS:</b> famílias do Cadastro Único (CadÚnico) na situação por 100 domicílios ocupados.</li>
+  <li><b>Delta (diferença):</b> taxa moradinha − taxa MDS, em pontos. Negativo: a taxa do MDS é maior. No mapa, até <span data-dif="faixa">poucos</span> pontos para um lado ou outro conta como “parecidos”.</li>
+  <li><b>Pares comparados:</b> aluguel acima de 30% da renda × ônus; mais de 3 moradores por dormitório × coabitação (uma medida substituta, não a mesma definição); domicílio sem parede ou sem piso de material permanente × precariedade.</li>
+</ul>
+<p><b>Cuidados na leitura:</b></p>
+<ul>
+  <li><b>Divisor:</b> só domicílios ocupados. A própria base do ministério informa, por setor, os responsáveis por domicílio contados no Censo 2022; casas vagas e de uso ocasional ficam fora. No domínio são <span data-dif="ocupados">—</span> (o mapa tem <span data-dif="censo">—</span> domicílios em 2022).</li>
+  <li><b>Anos diferentes:</b> famílias do cadastro de <span data-dif="retrato">—</span>, domicílios do Censo 2022, moradinha de <span data-dif="ano">—</span>.</li>
+  <li><b>Família não é domicílio:</b> cada família conta como um domicílio. Onde há mais de uma família na mesma casa, a taxa do MDS tende a ficar maior.</li>
+  <li><b>Só quem se cadastrou:</b> o cadastro é de famílias de baixa renda. Além disso, o ministério só localizou num setor parte das famílias cadastradas (<span data-dif="georreferenciadas">parte não informada</span>); as demais não entram, e a taxa tende a ficar menor.</li>
+  <li><b>Setores sem número de domicílios</b> ficam fora da taxa: <span data-dif="setores_sem">—</span>, com <span data-dif="familias_sem">—</span> das famílias consideradas.</li>
+  <li><b>Poucas famílias:</b> com menos de <span data-dif="min_familias">—</span> famílias consideradas, não há taxa.</li>
+  <li><b>Qual está certo?</b> A diferença não responde. O cadastro não foi conferido contra a amostra do Censo, e ele não entrou no modelo.</li>
+</ul>
+<h4>Percentual entre famílias e correlação (apoio)</h4>
+</div>
 <ol>
   <li><b>Do setor para o hexágono:</b> as famílias de cada setor são repartidas entre os hexágonos na proporção dos endereços residenciais do CNEFE (Cadastro Nacional de Endereços para Fins Estatísticos, do IBGE) que caem em cada um. Setor sem endereço é repartido pela área. É uma aproximação: o desenho do setor usado pelo ministério é o preliminar.</li>
   <li><b>Percentual:</b> famílias na situação ÷ todas as famílias consideradas pelo ministério (o mesmo divisor em todos os indicadores). Setor que tem famílias consideradas e vem sem o valor de uma situação conta como zero famílias nela. Com menos de <span data-cad="min_familias">poucas</span> famílias, o percentual não é publicado.</li>

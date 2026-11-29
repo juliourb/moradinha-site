@@ -5,6 +5,7 @@ import { formatar, formatarPercentual } from "../util/formato.js";
 import { escapar } from "../util/escapar.js";
 import { instalarAjudas, ligarDica, ligarDicaPorAtributos, marcarGrafico, htmlDica, attr } from "./ajuda.js";
 import { pontosComparacao } from "../dados/analises.js";
+import { textoDelta } from "./diferenca.js";
 
 const CLAB = { coabitacao: "Coabitação", onus: "Ônus", precariedade: "Precariedade" };
 const NOME_NIVEL = { ap: "áreas de ponderação", hexagono: "hexágonos" };
@@ -28,6 +29,26 @@ export function frasePrincipal(cad) {
     return `Comparação principal (${CLAB[componente].toLowerCase()} × “${rotulo}”, por ${NOME_NIVEL[nivel]}): sem unidades suficientes para calcular.`;
   }
   return `Comparação principal (${CLAB[componente].toLowerCase()} × “${rotulo}”, por ${NOME_NIVEL[nivel]}): correlação de Spearman ${correlacao(r.spearman)} em ${formatar(r.n, 0)} ${NOME_NIVEL[nivel]} — ${r.leitura}.`;
+}
+
+/** Pacote 1.3: a diferença em pontos é a medida principal; a correlação vem depois, como apoio. */
+function resumoDiferenca(cad, dif, ano) {
+  if (!dif) return "";
+  const corpo = ["onus", "coabitacao", "precariedade"]
+    .filter((c) => dif.componentes.includes(c))
+    .map((c) => {
+      const r = dif.resumo(c);
+      const cem = (f) => (f == null ? "—" : formatar(100 * f, 0));
+      return `<tr data-componente="${c}"><th scope="row">${CLAB[c]}<br><span class="note">${escapar(dif.indicador(c)?.rotulo ?? "")}</span></th>
+        <td class="num">${formatar(r.taxa_moradinha, 1)}</td><td class="num">${formatar(r.taxa_mds, 1)}</td><td class="num"><b>${textoDelta(r.delta)}</b></td>
+        <td class="num">${formatar(r.mediana_abs, 1)}</td><td class="num">${cem(r.frac_mds_maior)}</td><td class="num">${cem(r.frac_parecidos)}</td></tr>`;
+    })
+    .join("");
+  const nAp = Math.max(0, ...dif.componentes.map((c) => dif.resumo(c).n_ap));
+  return `<h3 id="f3-dif-titulo">Quanto diferem (medida principal)</h3>
+    <div class="tabela-rolavel"><table class="ponte" id="f3-dif-tabela"><thead><tr><th></th><th>Taxa moradinha</th><th>Taxa MDS</th><th>Delta moradinha − MDS</th><th>Metade das AP difere até</th><th>AP com MDS maior, em cada 100</th><th>AP parecidas, em cada 100</th></tr></thead><tbody>${corpo}</tbody></table></div>
+    <div class="como-ler">${ano}. Taxas por 100 domicílios no domínio inteiro: moradinha sobre os domicílios do mapa; MDS (Ministério do Desenvolvimento e Assistência Social) sobre os domicílios ocupados do Censo 2022. AP = área de ponderação (até ${formatar(nAp, 0)} com comparação); “MDS maior” conta qualquer diferença; “parecidas” = até ${formatar(dif.faixa, 0)} pontos para um lado ou outro.</div>
+    <h3>Apoio: a ordem das áreas é a mesma?</h3>`;
 }
 
 /**
@@ -57,7 +78,7 @@ export function renderizarComparacaoCadunico(el, { analises, linhas, apMap, mani
     )
     .join("");
 
-  el.innerHTML = `
+  el.innerHTML = `${resumoDiferenca(cad, analises.diferenca, ano)}
     <p class="sub" id="f3-resposta-cad">${escapar(frasePrincipal(cad))}</p>
     <div class="como-ler"><b>A regra, definida antes de olhar o resultado:</b> correlação de Spearman (compara só a ordem: quem tem mais num lado também tem mais no outro; 1 = mesma ordem, 0 = sem relação) de ${formatar(cad.regra.limiar_forte, 1)} ou mais = “concordam”; de ${formatar(cad.regra.limiar_parcial, 1)} até ${formatar(cad.regra.limiar_forte, 1)} = “concordam em parte”; abaixo disso = “quase não concordam”. Só entram áreas com ${formatar(cad.min_familias, 0)} famílias ou mais e comparações com ${formatar(cad.regra.min_unidades, 0)} áreas ou mais. AP = área de ponderação.</div>
     <div class="tabela-rolavel"><table class="grade-cad"><thead><tr><th></th><th></th>${FAIXAS.map((f) => `<th>${NOME_FAIXA[f]}</th>`).join("")}</tr></thead><tbody>${corpoTabela}</tbody></table></div>

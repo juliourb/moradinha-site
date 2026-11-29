@@ -13,9 +13,9 @@ import { isValidCell, getResolution } from "h3-js";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const RAIZ_CONTRATOS = join(__dirname, "..", "contrato");
 
-/** Pasta do contrato pelo campo manifesto.contrato ("1.0" → v1; "1.1" → v1.1; "1.2" → v1.2). */
+/** Pasta do contrato pelo campo manifesto.contrato ("1.0" → v1; "1.1" → v1.1; "1.2" → v1.2; "1.3" → v1.3). */
 function pastaContrato(versaoContrato) {
-  const pasta = { "1.1": "v1.1", "1.2": "v1.2" }[versaoContrato] ?? "v1";
+  const pasta = { "1.1": "v1.1", "1.2": "v1.2", "1.3": "v1.3" }[versaoContrato] ?? "v1";
   return join(RAIZ_CONTRATOS, pasta);
 }
 
@@ -47,12 +47,14 @@ const JSON_SCHEMAS = {
   "pipeline.json": "pipeline.schema.json",
 };
 
-// Contrato 1.2: agrupamentos (LISA) e Cadastro Único; os Parquet novos entram
-// pelo parquet.schema.json de contrato/v1.2.
+// Contratos 1.2 e 1.3: agrupamentos (LISA) e Cadastro Único; os Parquet novos
+// entram pelo parquet.schema.json da pasta do contrato.
 const JSON_SCHEMAS_1_2 = {
   "lisa.json": "lisa.schema.json",
   "cadunico.json": "cadunico.schema.json",
 };
+
+const COM_ANALISES = new Set(["1.2", "1.3"]);
 
 const CLASSES_LISA = ["alto_alto", "baixo_baixo", "alto_baixo", "baixo_alto", "sem_marca", "fora"];
 const CLASSES_DE_GRUPO = ["alto_alto", "baixo_baixo"];
@@ -119,7 +121,7 @@ async function validarEsquemasJSON(pasta, rel) {
   }
   const dirContrato = pastaContrato(versaoContrato);
 
-  const esquemas = versaoContrato === "1.2" ? { ...JSON_SCHEMAS, ...JSON_SCHEMAS_1_2 } : JSON_SCHEMAS;
+  const esquemas = COM_ANALISES.has(versaoContrato) ? { ...JSON_SCHEMAS, ...JSON_SCHEMAS_1_2 } : JSON_SCHEMAS;
   for (const [arquivo, esquema] of Object.entries(esquemas)) {
     const caminho = join(pasta, arquivo);
     if (!existsSync(caminho)) {
@@ -403,7 +405,7 @@ async function colunasDeTodosParquet(conn, pasta, rel) {
   const arquivos = [
     "hex.parquet", "hex_base.parquet", "hex_qualidade.parquet",
     "hex_atributos.parquet", "contexto.parquet", "ap.parquet",
-    "lisa_hex.parquet", "lisa_grupos.parquet", "cadunico_hex.parquet", "cadunico_grupos.parquet",
+    "lisa_hex.parquet", "lisa_grupos.parquet", "cadunico_hex.parquet", "cadunico_grupos.parquet", "cadunico_areas.parquet",
   ];
   for (const nome of arquivos) {
     const caminho = join(pasta, nome);
@@ -586,6 +588,46 @@ async function validarV14(conn, pasta, cad, rel) {
   }
 }
 
+/** Taxa do cadastro por 100 domicílios: conta coerente, corte mínimo e áreas iguais à soma dos hexágonos. */
+async function validarV15(conn, pasta, cad, rel) {
+  const nomes = ["cadunico_hex.parquet", "cadunico_areas.parquet", "hex_atributos.parquet"];
+  if (!cad || !nomes.every((n) => existsSync(join(pasta, n)))) return;
+  const [ch, ca, atr] = nomes.map((n) => `read_parquet('${caminhoSql(pasta, n)}')`);
+  const minimo = Number(cad.min_familias ?? 0);
+  for (const [nome, tabela] of [["cadunico_hex.parquet", ch], ["cadunico_areas.parquet", ca]]) {
+    const [r] = await consultar(
+      conn,
+      `SELECT COUNT(*) FILTER (WHERE indicador != 'consideradas' AND familias_base < ${minimo} - 1e-9
+                AND (familias_taxa IS NOT NULL OR taxa IS NOT NULL))::BIGINT AS poucas,
+              COUNT(*) FILTER (WHERE taxa IS NOT NULL AND (domicilios_ibge < 1
+                OR coalesce(abs(taxa - 100 * familias_taxa / domicilios_ibge)
+                   > 1e-9 * greatest(abs(100 * familias_taxa / domicilios_ibge), 1), TRUE)))::BIGINT AS erradas
+       FROM ${tabela}`
+    );
+    if (Number(r.poucas)) rel.falha("V15", nome, `taxa publicada com menos de ${minimo} famílias`);
+    if (Number(r.erradas)) rel.falha("V15", nome, "taxa incoerente com famílias e domicílios");
+  }
+  const linhas = await consultar(
+    conn,
+    `WITH h AS (SELECT c.*, a.ap_cod FROM ${ch} c LEFT JOIN ${atr} a ON a.h3 = c.h3),
+     s AS (
+       SELECT 'ap' AS nivel, CAST(ap_cod AS VARCHAR) AS cod, indicador, SUM(domicilios_ibge) AS d, SUM(familias_base) AS b
+       FROM h WHERE ap_cod IS NOT NULL GROUP BY ALL
+       UNION ALL
+       SELECT 'dominio', 'dominio', indicador, SUM(domicilios_ibge), SUM(familias_base) FROM h GROUP BY ALL
+     )
+     SELECT coalesce(s.nivel, t.nivel) AS nivel, coalesce(s.cod, t.cod) AS cod, coalesce(s.indicador, t.indicador) AS indicador
+     FROM s FULL OUTER JOIN ${ca} t ON t.nivel = s.nivel AND t.cod = s.cod AND t.indicador = s.indicador
+     WHERE s.d IS NULL OR t.domicilios_ibge IS NULL
+        OR abs(t.domicilios_ibge - s.d) / greatest(abs(s.d), 1) > 1e-6
+        OR abs(t.familias_base - s.b) / greatest(abs(s.b), 1) > 1e-6
+     LIMIT 5`
+  );
+  if (linhas.length) rel.falha("V15", "cadunico_areas.parquet", "linhas ou somas diferentes das dos hexágonos", linhas.map((l) => `${l.nivel} ${l.cod} ${l.indicador}`));
+  const [rep] = await consultar(conn, `SELECT COUNT(*)::BIGINT - COUNT(DISTINCT (nivel, cod, indicador))::BIGINT AS n FROM ${ca}`);
+  if (Number(rep.n) !== 0) rel.falha("V15", "cadunico_areas.parquet", "linha de área repetida");
+}
+
 async function validarV12(pasta, rel) {
   const pHex = join(pasta, "hex.parquet");
   if (existsSync(pHex)) {
@@ -648,9 +690,12 @@ export async function validarPacote(pasta) {
     await passo("V10", () => validarV10(pasta, manifesto, dados["modelo.json"], rel));
     await passo("V11", () => colunasDeTodosParquet(conn, pasta, rel));
     await passo("V12", () => validarV12(pasta, rel));
-    if (manifesto.contrato === "1.2") {
+    if (COM_ANALISES.has(manifesto.contrato)) {
       await passo("V13", () => validarV13(conn, pasta, manifesto, rel));
       await passo("V14", () => validarV14(conn, pasta, dados["cadunico.json"], rel));
+    }
+    if (manifesto.contrato === "1.3") {
+      await passo("V15", () => validarV15(conn, pasta, dados["cadunico.json"], rel));
     }
   } finally {
     conn.closeSync?.();

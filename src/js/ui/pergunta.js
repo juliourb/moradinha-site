@@ -55,10 +55,26 @@ const NOME_MEDIDA_QUALIDADE = {
   hex_novo: "Novo",
 };
 
-const CONJUNTO_DO_TEMA = { deficit: 0, qualidade: 1, agrupamentos: 2 };
+const CONJUNTO_DO_TEMA = { deficit: 0, qualidade: 1, agrupamentos: 2, diferenca: 0 };
 
-/** @param {(id:string)=>boolean} medidaConstante devolve true quando a medida é constante no período corrente */
-export function ligarPergunta(elementos, manifesto, loja, medidaConstante) {
+/**
+ * O tema Diferença CadÚnico só existe para um componente por vez e no ano do
+ * cadastro: devolve o que precisa mudar no estado para ele valer.
+ */
+export function ajustesDaDiferenca(estado, periodo) {
+  return {
+    componente: estado.componente === "total" ? "onus" : estado.componente,
+    periodo,
+    comparar: null,
+    faixa_hist: [],
+  };
+}
+
+/**
+ * @param {(id:string)=>boolean} medidaConstante devolve true quando a medida é constante no período corrente
+ * @param {() => (string|undefined)} [periodoDiferenca] ano do Cadastro Único, quando o pacote o compara
+ */
+export function ligarPergunta(elementos, manifesto, loja, medidaConstante, periodoDiferenca = () => undefined) {
   elementos.selPeriodo.innerHTML = manifesto.periodos.map((p) => `<option value="${p.id}">${p.rotulo}</option>`).join("");
   // Acréscimo F: "comparar com" oferece outro período OU outro componente (mesmo período).
   elementos.selComparar.innerHTML =
@@ -71,7 +87,10 @@ export function ligarPergunta(elementos, manifesto, loja, medidaConstante) {
 
   elementos.segTema.querySelectorAll("button").forEach((b) => {
     b.onclick = () =>
-      loja.definir({ tema: b.dataset.v, conjunto_graficos: CONJUNTO_DO_TEMA[b.dataset.v] ?? 0, faixa_hist: [], filtro_classe: null });
+      loja.definir({
+        tema: b.dataset.v, conjunto_graficos: CONJUNTO_DO_TEMA[b.dataset.v] ?? 0, faixa_hist: [], filtro_classe: null,
+        ...(b.dataset.v === "diferenca" ? ajustesDaDiferenca(loja.obter(), periodoDiferenca() ?? loja.obter().periodo) : {}),
+      });
   });
   elementos.segMedida.querySelectorAll("button").forEach((b) => {
     b.onclick = () => loja.definir({ medida: b.dataset.v, faixa_hist: [] });
@@ -104,7 +123,16 @@ export function ligarPergunta(elementos, manifesto, loja, medidaConstante) {
     });
 
     const qualidade = estado.tema === "qualidade";
-    elementos.ctlMedida.hidden = qualidade;
+    const diferenca = estado.tema === "diferenca";
+    elementos.ctlMedida.hidden = qualidade || diferenca;
+    if (elementos.ctlMais) elementos.ctlMais.hidden = diferenca;
+    elementos.selPeriodo.disabled = diferenca;
+    elementos.selPeriodo.title = diferenca ? "O Cadastro Único é comparado só neste ano" : "";
+    const total = elementos.segComponente.querySelector('button[data-v="total"]');
+    if (total) {
+      total.disabled = diferenca;
+      total.title = diferenca ? "O Cadastro Único não tem um total: escolha um componente" : "";
+    }
     elementos.ctlMedidaQualidade.hidden = !qualidade;
     const expl = qualidade ? ROTULO_MEDIDA_QUALIDADE[estado.medida_qualidade] ?? "" : "";
     elementos.explicacaoMedidaQualidade.textContent = expl;

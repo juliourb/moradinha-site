@@ -5,6 +5,7 @@
 import * as duckdb from "@duckdb/duckdb-wasm";
 import { dominiosPublicos } from "./catalogo.js";
 import { montarAnalises } from "./analises.js";
+import { nomeAP } from "../util/ap.js";
 import { lerEndereco } from "../util/endereco.js";
 
 // Bundles auto-hospedados (SPEC_00 §3: nada de CDN em produção).
@@ -168,7 +169,7 @@ export function montarEstrutura({ hexRows, baseRows, qualRows, atrRows, apRows }
     if (!ap.has(r.ap_cod)) {
       ap.set(r.ap_cod, {
         ap_cod: r.ap_cod,
-        ap_nome: r.ap_nome,
+        ap_nome: nomeAP(r.ap_nome, r.ap_cod),
         municipio_cod: r.municipio_cod,
         tipo: r.tipo,
         componentes: {},
@@ -230,6 +231,11 @@ export function temAnalises(manifesto) {
   return "lisa.json" in arquivos && "cadunico.json" in arquivos;
 }
 
+/** O pacote traz a diferença moradinha − Cadastro Único (contrato 1.3)? */
+export function temDiferenca(manifesto) {
+  return temAnalises(manifesto) && "cadunico_areas.parquet" in (manifesto?.arquivos ?? {});
+}
+
 /**
  * Agrupamentos e Cadastro Único do pacote, ou null se ele não os traz. É lido
  * depois do mapa principal, para não atrasar a primeira tela.
@@ -238,13 +244,14 @@ export function temAnalises(manifesto) {
 export async function carregarAnalises(origem, manifesto) {
   if (!temAnalises(manifesto)) return null;
   const ler = (arquivo) => consultar(`SELECT * FROM read_parquet('${urlParquet(origem, arquivo)}')`);
-  const [lisa, cadunico, lisaHexRows, grupoRows, cadHexRows, cadGrupoRows] = await Promise.all([
+  const [lisa, cadunico, lisaHexRows, grupoRows, cadHexRows, cadGrupoRows, cadAreaRows] = await Promise.all([
     carregarJSON(origem, "lisa.json"),
     carregarJSON(origem, "cadunico.json"),
     ler("lisa_hex.parquet"),
     ler("lisa_grupos.parquet"),
     ler("cadunico_hex.parquet"),
     ler("cadunico_grupos.parquet"),
+    temDiferenca(manifesto) ? ler("cadunico_areas.parquet") : null,
   ]);
-  return montarAnalises({ lisa, lisaHexRows, grupoRows, cadunico, cadHexRows, cadGrupoRows });
+  return montarAnalises({ lisa, lisaHexRows, grupoRows, cadunico, cadHexRows, cadGrupoRows, cadAreaRows });
 }

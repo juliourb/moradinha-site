@@ -5,13 +5,14 @@ import { estadoInicial, salvarLocalStorage, alvoComparacao } from "./estado/perg
 import { carregarJSON, carregarPacoteCompleto, carregarAnalises, temAnalises, escolherDominioEEdicao } from "./dados/pacote.js";
 import { indexarComunidades } from "./dados/comunidades.js";
 import { grupoEmFoco, NOME_CLASSE } from "./dados/analises.js";
-import { renderizarRespostaGrupos, renderizarPainelGrupo } from "./ui/agrupamentos.js";
+import { renderizarRespostaGrupos, renderizarPainelGrupo, blocoComunidade } from "./ui/agrupamentos.js";
+import { renderizarRespostaDiferenca, renderizarPainelDiferenca } from "./ui/diferenca.js";
 import { renderizarPorque, renderizarComposicaoGrupo, renderizarSerieGrupo, renderizarCadunicoGrupo } from "./graficos/agrupamentos.js";
 import { valorHex, incertezaHex } from "./dados/calculo.js";
 import { componenteMaior } from "./dados/visaoGeral.js";
 import { valorMedidaQualidade, medidaConstante, TIPO_MEDIDA, dadosDeficitIncerteza, NOME_QUADRANTE } from "./dados/qualidade.js";
 import { criarMapa } from "./mapa/index.js";
-import { ligarPergunta } from "./ui/pergunta.js";
+import { ligarPergunta, ajustesDaDiferenca } from "./ui/pergunta.js";
 import { ligarAmpliar } from "./ui/ampliar.js";
 import { urlDaPaginaIrma } from "./util/endereco.js";
 import { renderizarResposta } from "./ui/resposta.js";
@@ -43,6 +44,7 @@ export async function iniciarExplorador() {
   let analises = null; // chegam depois do mapa principal
   const comunidades = dados.contornosFcu ? indexarComunidades(dados.contornosFcu) : null;
 
+  const dock = $("f1-dock");
   const loja = criarLoja(estadoInicial(manifesto));
   // Seam de teste (Playwright): seleciona um hexágono sem precisar simular o
   // clique no canvas do mapa. Não faz parte da API pública do explorador.
@@ -60,12 +62,13 @@ export async function iniciarExplorador() {
     segComponente: $("f1-seg-comp"),
     selPeriodo: $("f1-sel-per"),
     selComparar: $("f1-sel-cmp"),
+    ctlMais: $("f1-ctl-mais"),
   };
 
   function ehMedidaConstante(id) {
     return medidaConstante(linhasArr, loja.obter().periodo, id, loja.obter().componente, ap);
   }
-  const { sincronizar: sincronizarPergunta } = ligarPergunta(elementosPergunta, manifesto, loja, ehMedidaConstante);
+  const { sincronizar: sincronizarPergunta } = ligarPergunta(elementosPergunta, manifesto, loja, ehMedidaConstante, () => analises?.diferenca?.periodo);
 
   const elementosMapa = {
     deckA: $("f1-deckA"), deckB: $("f1-deckB"), divider: $("f1-divider"),
@@ -92,6 +95,9 @@ export async function iniciarExplorador() {
     if (estado.tema === "agrupamentos") {
       return { fn: (l, periodo) => analises?.mapa(estado.componente, estado.medida, periodo).get(l.h3)?.classe ?? null, tipo: "agrupamentos" };
     }
+    if (estado.tema === "diferenca") {
+      return { fn: (l) => analises?.diferenca?.classe(l, estado.componente) ?? null, tipo: "diferenca" };
+    }
     return { fn: (l, periodo) => valorHex(l, estado.componente, periodo, estado.medida), tipo: "deficit" };
   }
 
@@ -99,12 +105,13 @@ export async function iniciarExplorador() {
     if (estado.tema === "qualidade") return `${NOME_MEDIDA_QUALIDADE[estado.medida_qualidade]} · ${CLAB[estado.componente]}`;
     const unidade = estado.medida === "relativo" ? "relativo (% dos domicílios)" : "absoluto (domicílios)";
     if (estado.tema === "agrupamentos") return `Agrupamentos · ${CLAB[estado.componente]} · ${estado.medida}`;
+    if (estado.tema === "diferenca") return "Diferença: moradinha − MDS, por 100 domicílios";
     return `${CLAB[estado.componente]} · ${unidade}`;
   }
 
   function renderizarGraficos(estado) {
     const dock = $("f1-dock");
-    if (dock.classList.contains("collapsed")) return;
+    if (dock.hidden || dock.classList.contains("collapsed")) return;
     if (estado.conjunto_graficos === 2) {
       renderizarGraficosGrupos(estado);
     } else if (estado.conjunto_graficos === 0) {
@@ -154,7 +161,7 @@ export async function iniciarExplorador() {
 
   function renderizarRecorteAtivo(estado) {
     const el = $("f1-recorte-ativo");
-    const faixa = estado.tema === "agrupamentos" ? null : estado.faixa_hist?.[0];
+    const faixa = estado.tema === "agrupamentos" || estado.tema === "diferenca" ? null : estado.faixa_hist?.[0];
     const q = estado.tema === "qualidade" ? quadranteAtivo(estado) : null;
     if (estado.tema === "agrupamentos" && estado.filtro_classe) {
       el.textContent = `Filtro ativo: destaque para "${NOME_CLASSE[estado.filtro_classe]}". Clique de novo na linha da legenda para tirar.`;
@@ -196,6 +203,7 @@ export async function iniciarExplorador() {
 
   /** Acréscimo F: lado direito da cortina — outro período ou outro componente no mesmo período. */
   function ladoCortina(estado) {
+    if (estado.tema === "diferenca") return null;
     const alvo = alvoComparacao(estado);
     if (!alvo) return null;
     const rot = (id) => manifesto.periodos.find((p) => p.id === id)?.rotulo ?? id;
@@ -209,6 +217,10 @@ export async function iniciarExplorador() {
   }
 
   function renderTudo(estado) {
+    // Os gráficos de baixo falam do déficit por período: não entram na comparação com o cadastro.
+    const semGraficos = estado.tema === "diferenca";
+    dock.hidden = semGraficos;
+    painel.classList.toggle("dock-off", semGraficos || dock.classList.contains("collapsed"));
     sincronizarPergunta(estado);
     renderizarAvisoMapa(estado);
     renderizarRecorteAtivo(estado);
@@ -221,14 +233,18 @@ export async function iniciarExplorador() {
       (mapa_base) => loja.definir({ mapa_base })
     );
     const mudarComponente = (componente) => loja.definir({ componente, faixa_hist: [] });
-    if (estado.tema === "agrupamentos") {
+    const enderecoComparacao = `${urlDaPaginaIrma("metodologia.html")}#cadastro-unico`;
+    if (estado.tema === "diferenca") {
+      renderizarRespostaDiferenca(elementosResposta, estado, analises, manifesto, mudarComponente, enderecoComparacao);
+      renderizarPainelDiferenca(elDetail, estado, { analises, linhas, apMap: ap, manifesto, comunidades, blocoComunidade, endereco: enderecoComparacao });
+    } else if (estado.tema === "agrupamentos") {
       renderizarRespostaGrupos(elementosResposta, estado, analises, manifesto, mudarComponente, `${urlDaPaginaIrma("metodologia.html")}#agrupamentos`);
       renderizarPainelGrupo(elDetail, estado, {
         analises, manifesto, linhas, apMap: ap, comunidades, aoSelecionar: (h3) => { loja.definir({ selecionado: h3 }); mapa.moverPara(h3); },
       });
     } else {
       renderizarResposta(elementosResposta, estado, manifesto, totais, mudarComponente);
-      renderizarHexagono(elDetail, estado, linhas, ap, manifesto, totais, { comunidades, analises });
+      renderizarHexagono(elDetail, estado, linhas, ap, manifesto, totais, { comunidades, analises, enderecoComparacao });
     }
     renderizarGraficos(estado);
     salvarLocalStorage(estado);
@@ -238,7 +254,6 @@ export async function iniciarExplorador() {
   $("f1-qhist-limpar").onclick = () => loja.definir({ faixa_hist: [], quadrante: null });
 
   // Carrossel e dock
-  const dock = $("f1-dock");
   const dockToggle = $("f1-dock-toggle");
   const corpoDeficit = $("f1-dock-body-deficit");
   const corpoQualidade = $("f1-dock-body-qualidade");
@@ -334,11 +349,15 @@ export async function iniciarExplorador() {
     try {
       analises = await carregarAnalises(edicao.origem, manifesto);
       botaoTema.hidden = false;
+      if (analises.diferenca) elementosPergunta.segTema.querySelector('button[data-v="diferenca"]').hidden = false;
       painel.dataset.analises = "prontas";
-      renderTudo(loja.obter());
+      // tema guardado de uma visita anterior: põe componente e ano dentro do que ele aceita
+      if (loja.obter().tema === "diferenca") {
+        loja.definir(analises.diferenca ? ajustesDaDiferenca(loja.obter(), analises.diferenca.periodo) : { tema: "deficit" });
+      } else renderTudo(loja.obter());
     } catch (erro) {
       console.warn("agrupamentos e Cadastro Único não carregaram", erro);
-      if (loja.obter().tema === "agrupamentos") loja.definir({ tema: "deficit", conjunto_graficos: 0 });
+      if (["agrupamentos", "diferenca"].includes(loja.obter().tema)) loja.definir({ tema: "deficit", conjunto_graficos: 0 });
     }
   }
 }

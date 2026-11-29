@@ -12832,6 +12832,158 @@ function opcoesEdicao(dominio, edicaoAtual) {
   return base.some((e70) => e70.edicao === edicaoAtual.edicao) ? base : [...base, edicaoAtual];
 }
 
+// src/js/util/formato.js
+var SEM_DADO = "\u2014";
+function formatar(valor, decimais = 0) {
+  if (valor == null || Number.isNaN(valor)) return SEM_DADO;
+  return valor.toLocaleString("pt-BR", {
+    minimumFractionDigits: decimais,
+    maximumFractionDigits: decimais
+  });
+}
+function rotuloCurto(rotulo2) {
+  return rotulo2.replace(/^Média (\d{2})(\d{2})–/, "M$2\u2013");
+}
+function formatarPercentual(valor, decimais = 1) {
+  if (valor == null || Number.isNaN(valor)) return SEM_DADO;
+  return `${formatar(valor, decimais)} %`;
+}
+function yRotuloPeriodo(indice, passo, yBase) {
+  if (passo >= 44) return yBase;
+  return indice % 2 ? yBase + 5 : yBase - 6;
+}
+function margemEsquerda(rotulos, base, fonte = 10) {
+  const n3 = Math.max(0, ...rotulos.map((r3) => String(r3).length));
+  return Math.max(base, Math.ceil(n3 * fonte * 0.62) + 14);
+}
+
+// src/js/dados/diferenca.js
+var CLASSES_DIFERENCA = ["mds_maior", "parecidos", "moradinha_maior", "sem_comparacao"];
+var COR_DIFERENCA = {
+  mds_maior: "#2c7bb6",
+  parecidos: "#f1dc8c",
+  moradinha_maior: "#d1495b",
+  sem_comparacao: "#a9a9a4"
+};
+function nomeClasseDiferenca(classe, minimo) {
+  return {
+    mds_maior: "MDS maior",
+    parecidos: "parecidos",
+    moradinha_maior: "moradinha maior",
+    sem_comparacao: `menos de ${minimo} fam\xEDlias`
+  }[classe];
+}
+function classeDiferenca(delta, faixa) {
+  if (delta == null) return "sem_comparacao";
+  if (Math.abs(delta) <= faixa) return "parecidos";
+  return delta < 0 ? "mds_maior" : "moradinha_maior";
+}
+var taxa = (parte, todo) => parte == null || todo == null || !(todo > 0) ? null : 100 * parte / todo;
+var menos = (a5, b12) => a5 == null || b12 == null ? null : a5 - b12;
+function textoGeorreferenciadas(lista) {
+  const v4 = (lista ?? []).map((x5) => x5.percentual).filter((x5) => x5 != null);
+  if (!v4.length) return null;
+  const min6 = Math.min(...v4);
+  const max6 = Math.max(...v4);
+  const um2 = (x5) => `${formatar(x5, 1)}%`;
+  if (v4.length === 1 || um2(min6) === um2(max6)) return `${um2(min6)} no munic\xEDpio`;
+  return `de ${um2(min6)} a ${um2(max6)}, conforme o munic\xEDpio`;
+}
+function montarDiferenca({ cadunico, cadHex, areaRows }) {
+  if (!cadunico?.diferenca || !areaRows?.length) return null;
+  const periodo = cadunico.periodo_comparacao;
+  const faixa = cadunico.diferenca.faixa_parecidos;
+  const porComponente = new Map(cadunico.diferenca.componentes.map((c3) => [c3.componente, c3]));
+  const areas = /* @__PURE__ */ new Map();
+  for (const r3 of areaRows) {
+    const chave = `${r3.nivel}|${r3.cod}`;
+    let a5 = areas.get(chave);
+    if (!a5) areas.set(chave, a5 = /* @__PURE__ */ new Map());
+    a5.set(r3.indicador, {
+      domiciliosIbge: Number(r3.domicilios_ibge),
+      base: Number(r3.familias_base),
+      familiasTaxa: r3.familias_taxa == null ? null : Number(r3.familias_taxa),
+      taxa: r3.taxa == null ? null : Number(r3.taxa)
+    });
+  }
+  function moradinhaHex(linha, componente) {
+    const deficit = linha.hex[periodo]?.[componente]?.absoluto ?? null;
+    const dom = linha.dom[periodo] ?? null;
+    return { deficit, dom, taxa: dom != null && dom >= 1 ? taxa(deficit, dom) : null };
+  }
+  function hexagono(linha, componente) {
+    const ind = porComponente.get(componente)?.indicador;
+    const m4 = moradinhaHex(linha, componente);
+    const dados = cadHex.get(linha.h3);
+    const v4 = dados?.get(ind);
+    const domIbge = dados?.get("consideradas")?.domiciliosIbge ?? null;
+    return {
+      domMoradinha: m4.dom,
+      domIbge,
+      deficit: m4.deficit,
+      familias: v4?.familiasTaxa ?? null,
+      taxaMoradinha: m4.taxa,
+      taxaMds: v4?.taxa ?? null,
+      delta: menos(m4.taxa, v4?.taxa ?? null),
+      familiasBase: v4?.base ?? 0
+    };
+  }
+  let somas = null;
+  function somar(linhas) {
+    if (somas?.linhas === linhas) return somas.porArea;
+    const porArea = /* @__PURE__ */ new Map();
+    for (const linha of linhas.values()) {
+      for (const chave of [`ap|${linha.apCod}`, "dominio|dominio"]) {
+        let a5 = porArea.get(chave);
+        if (!a5) porArea.set(chave, a5 = { dom: 0, comp: /* @__PURE__ */ new Map() });
+        const dom = linha.dom[periodo];
+        if (dom != null) a5.dom += dom;
+        for (const componente of porComponente.keys()) {
+          let c3 = a5.comp.get(componente);
+          if (!c3) a5.comp.set(componente, c3 = { deficit: 0, dom: 0, n: 0 });
+          const v4 = linha.hex[periodo]?.[componente]?.absoluto;
+          if (v4 == null || dom == null) continue;
+          c3.deficit += v4;
+          c3.dom += dom;
+          c3.n += 1;
+        }
+      }
+    }
+    somas = { linhas, porArea };
+    return porArea;
+  }
+  function area(linhas, nivel, cod, componente) {
+    const ind = porComponente.get(componente)?.indicador;
+    const chave = nivel === "dominio" ? "dominio|dominio" : `ap|${cod}`;
+    const a5 = somar(linhas).get(chave);
+    const c3 = a5?.comp.get(componente);
+    const v4 = areas.get(chave)?.get(ind);
+    const taxaMoradinha = c3?.n ? taxa(c3.deficit, c3.dom) : null;
+    return {
+      domMoradinha: a5?.dom ?? null,
+      domIbge: areas.get(chave)?.get("consideradas")?.domiciliosIbge ?? null,
+      deficit: c3?.n ? c3.deficit : null,
+      familias: v4?.familiasTaxa ?? null,
+      taxaMoradinha,
+      taxaMds: v4?.taxa ?? null,
+      delta: menos(taxaMoradinha, v4?.taxa ?? null),
+      familiasBase: v4?.base ?? 0
+    };
+  }
+  return {
+    periodo,
+    faixa,
+    minimo: cadunico.min_familias,
+    componentes: [...porComponente.keys()],
+    resumo: (componente) => porComponente.get(componente) ?? null,
+    indicador: (componente) => cadunico.indicadores.find((i3) => i3.id === porComponente.get(componente)?.indicador) ?? null,
+    hexagono,
+    area,
+    /** Classe do hexágono no mapa. */
+    classe: (linha, componente) => classeDiferenca(hexagono(linha, componente).delta, faixa)
+  };
+}
+
 // src/js/dados/analises.js
 var CLASSES = ["alto_alto", "baixo_baixo", "alto_baixo", "baixo_alto", "sem_marca", "fora"];
 var NOME_CLASSE = {
@@ -12855,7 +13007,7 @@ var NOME_TIPO_GRUPO = { alto_alto: "Grupo alto", baixo_baixo: "Grupo baixo" };
 var chaveMapa = (componente, medida, periodo) => `${componente}|${medida}|${periodo}`;
 var chaveGrupo = (componente, medida, periodo, classe, grupo) => `${chaveMapa(componente, medida, periodo)}|${classe}|${grupo}`;
 var numero = (v4) => v4 == null ? null : Number(v4);
-function montarAnalises({ lisa, lisaHexRows, grupoRows, cadunico, cadHexRows, cadGrupoRows }) {
+function montarAnalises({ lisa, lisaHexRows, grupoRows, cadunico, cadHexRows, cadGrupoRows, cadAreaRows = null }) {
   const mapas = /* @__PURE__ */ new Map();
   for (const r3 of lisaHexRows) {
     const chave = chaveMapa(r3.componente, r3.medida, r3.periodo);
@@ -12888,7 +13040,14 @@ function montarAnalises({ lisa, lisaHexRows, grupoRows, cadunico, cadHexRows, ca
   for (const r3 of cadHexRows) {
     let h4 = cadHex.get(r3.h3);
     if (!h4) cadHex.set(r3.h3, h4 = /* @__PURE__ */ new Map());
-    h4.set(r3.indicador, { base: numero(r3.familias_base), familias: numero(r3.familias), fracao: numero(r3.fracao) });
+    h4.set(r3.indicador, {
+      base: numero(r3.familias_base),
+      familias: numero(r3.familias),
+      fracao: numero(r3.fracao),
+      domiciliosIbge: numero(r3.domicilios_ibge),
+      familiasTaxa: numero(r3.familias_taxa),
+      taxa: numero(r3.taxa)
+    });
   }
   const cadGrupos = /* @__PURE__ */ new Map();
   for (const r3 of cadGrupoRows) {
@@ -12901,6 +13060,8 @@ function montarAnalises({ lisa, lisaHexRows, grupoRows, cadunico, cadHexRows, ca
   return {
     lisa,
     cadunico,
+    /** Diferença moradinha − cadastro (pacote 1.3); null nos pacotes anteriores. */
+    diferenca: montarDiferenca({ cadunico, cadHex, areaRows: cadAreaRows }),
     /** Map(h3 → classe, grupo, valor…) do mapa pedido. */
     mapa: (componente, medida, periodo) => mapas.get(chaveMapa(componente, medida, periodo)) ?? /* @__PURE__ */ new Map(),
     resumo: (componente, medida, periodo) => resumoMapas.get(chaveMapa(componente, medida, periodo)) ?? null,
@@ -12992,6 +13153,14 @@ function pontosComparacao(analises, linhas, apMap, indicador, nivel) {
     p4.faixa = nBaixa == null || nMedia == null ? null : i3 < nBaixa ? "baixa" : i3 < nBaixa + nMedia ? "media" : "alta";
   });
   return pontos;
+}
+
+// src/js/util/ap.js
+function nomeAP(apNome, apCod) {
+  const nome = String(apNome ?? apCod ?? "").trim();
+  if (!nome) return "\u2014";
+  if (/^AP(\s|$)/.test(nome)) return nome;
+  return `AP ${nome.replace(/^Área\s+/i, "")}`;
 }
 
 // src/js/util/endereco.js
@@ -13155,7 +13324,7 @@ function montarEstrutura({ hexRows, baseRows, qualRows, atrRows, apRows }) {
     if (!ap2.has(r3.ap_cod)) {
       ap2.set(r3.ap_cod, {
         ap_cod: r3.ap_cod,
-        ap_nome: r3.ap_nome,
+        ap_nome: nomeAP(r3.ap_nome, r3.ap_cod),
         municipio_cod: r3.municipio_cod,
         tipo: r3.tipo,
         componentes: {}
@@ -13200,18 +13369,22 @@ function temAnalises(manifesto) {
   const arquivos = manifesto?.arquivos ?? {};
   return "lisa.json" in arquivos && "cadunico.json" in arquivos;
 }
+function temDiferenca(manifesto) {
+  return temAnalises(manifesto) && "cadunico_areas.parquet" in (manifesto?.arquivos ?? {});
+}
 async function carregarAnalises(origem, manifesto) {
   if (!temAnalises(manifesto)) return null;
   const ler = (arquivo) => consultar(`SELECT * FROM read_parquet('${urlParquet(origem, arquivo)}')`);
-  const [lisa, cadunico, lisaHexRows, grupoRows, cadHexRows, cadGrupoRows] = await Promise.all([
+  const [lisa, cadunico, lisaHexRows, grupoRows, cadHexRows, cadGrupoRows, cadAreaRows] = await Promise.all([
     carregarJSON(origem, "lisa.json"),
     carregarJSON(origem, "cadunico.json"),
     ler("lisa_hex.parquet"),
     ler("lisa_grupos.parquet"),
     ler("cadunico_hex.parquet"),
-    ler("cadunico_grupos.parquet")
+    ler("cadunico_grupos.parquet"),
+    temDiferenca(manifesto) ? ler("cadunico_areas.parquet") : null
   ]);
-  return montarAnalises({ lisa, lisaHexRows, grupoRows, cadunico, cadHexRows, cadGrupoRows });
+  return montarAnalises({ lisa, lisaHexRows, grupoRows, cadunico, cadHexRows, cadGrupoRows, cadAreaRows });
 }
 
 // src/js/estado/loja.js
@@ -13264,7 +13437,8 @@ function estadoInicial(manifesto) {
   if (comAnalises) Object.assign(camadas, { grupos_alto: false, grupos_baixo: false, grupos_atipicos: false });
   for (const recorte of manifesto?.recortes ?? []) camadas[recorte.id] = false;
   const salvo = lerLocalStorage();
-  const temaSalvo = salvo.tema === "agrupamentos" && !comAnalises ? { tema: "deficit", conjunto_graficos: 0 } : {};
+  const comDiferenca = comAnalises && "cadunico_areas.parquet" in (manifesto?.arquivos ?? {});
+  const temaSalvo = salvo.tema === "agrupamentos" && !comAnalises || salvo.tema === "diferenca" && !comDiferenca ? { tema: "deficit", conjunto_graficos: 0 } : {};
   const conjuntoInvalido = salvo.conjunto_graficos === 2 && !comAnalises ? { conjunto_graficos: 0 } : {};
   return {
     tema: "deficit",
@@ -13336,6 +13510,10 @@ function textoPergunta(estado, manifesto) {
   if (estado.tema === "qualidade") {
     const nomeComp = estado.componente === "total" ? ", no total," : ` de ${NOME_COMPONENTE[estado.componente]}`;
     return `Qu\xE3o confi\xE1vel \xE9 a estimativa${nomeComp} ${per}?`;
+  }
+  if (estado.tema === "diferenca") {
+    const assunto = { onus: "no aluguel (\xF4nus)", coabitacao: "nos moradores por dormit\xF3rio (coabita\xE7\xE3o)", precariedade: "nas paredes (precariedade)" }[estado.componente] ?? "";
+    return `Onde o moradinha e o Cadastro \xDAnico diferem ${assunto} ${per}?`;
   }
   const medidaTxt = estado.medida === "abs" || estado.medida === "absoluto" ? "absoluto" : "relativo";
   if (estado.tema === "agrupamentos") {
@@ -27378,31 +27556,6 @@ function indexarComunidades(geojson) {
   };
 }
 
-// src/js/util/formato.js
-var SEM_DADO = "\u2014";
-function formatar(valor, decimais = 0) {
-  if (valor == null || Number.isNaN(valor)) return SEM_DADO;
-  return valor.toLocaleString("pt-BR", {
-    minimumFractionDigits: decimais,
-    maximumFractionDigits: decimais
-  });
-}
-function rotuloCurto(rotulo2) {
-  return rotulo2.replace(/^Média (\d{2})(\d{2})–/, "M$2\u2013");
-}
-function formatarPercentual(valor, decimais = 1) {
-  if (valor == null || Number.isNaN(valor)) return SEM_DADO;
-  return `${formatar(valor, decimais)} %`;
-}
-function yRotuloPeriodo(indice, passo, yBase) {
-  if (passo >= 44) return yBase;
-  return indice % 2 ? yBase + 5 : yBase - 6;
-}
-function margemEsquerda(rotulos, base, fonte = 10) {
-  const n3 = Math.max(0, ...rotulos.map((r3) => String(r3).length));
-  return Math.max(base, Math.ceil(n3 * fonte * 0.62) + 14);
-}
-
 // src/js/util/escapar.js
 function escapar(texto) {
   return String(texto ?? "").replace(/[&<>"']/g, (c3) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c3]);
@@ -27721,7 +27874,7 @@ function renderizarPainelGrupo(el2, estado, { analises, manifesto, linhas, apMap
   const doGrupo = (c3) => serie.get(`${periodo}|${c3}`);
   const g5 = doGrupo(componente);
   const cidade = analises.cidade(periodo, componente);
-  const taxa = (x5) => percentual(x5?.absoluto, x5?.domicilios);
+  const taxa2 = (x5) => percentual(x5?.absoluto, x5?.domicilios);
   const somaComp = COMPONENTES_BASE.reduce((s4, c3) => s4 + (doGrupo(c3)?.absoluto ?? 0), 0);
   const composicao = COMPONENTES_BASE.map((c3) => {
     const a5 = doGrupo(c3)?.absoluto;
@@ -27737,7 +27890,7 @@ function renderizarPainelGrupo(el2, estado, { analises, manifesto, linhas, apMap
       <dl class="num"><dt>Hex\xE1gonos</dt><dd>${formatar(grupo.hexes.length, 0)}</dd>
       <dt>Domic\xEDlios</dt><dd>${g5?.domicilios == null ? "\u2014" : `${formatar(g5.domicilios, 0)} (${parteDaCidade(g5.domicilios, cidade?.domicilios)} da cidade)`}</dd>
       <dt>D\xE9ficit ${DE_COMPONENTE[componente]}</dt><dd>${g5?.absoluto == null ? "\u2014" : `${formatar(g5.absoluto, 0)} (${parteDaCidade(g5.absoluto, cidade?.absoluto)} da cidade)`}</dd>
-      <dt>Por 100 domic\xEDlios</dt><dd>${formatar(taxa(g5), 1)} (cidade: ${formatar(taxa(cidade), 1)})</dd></dl>
+      <dt>Por 100 domic\xEDlios</dt><dd>${formatar(taxa2(g5), 1)} (cidade: ${formatar(taxa2(cidade), 1)})</dd></dl>
       <div class="sub">Composi\xE7\xE3o do grupo</div><dl class="num">${composicao}</dl>
       <div class="note">Soma dos hex\xE1gonos do grupo, sem faixa de 95%. O contorno \xE9 aproximado: segue os hex\xE1gonos.</div></div>
     ${blocoComunidade(comunidades, grupo.hexes, "o grupo")}
@@ -27749,6 +27902,99 @@ function renderizarPainelGrupo(el2, estado, { analises, manifesto, linhas, apMap
   };
   instalarAjudas(el2);
   ligarDicaPorAtributos(el2);
+}
+
+// src/js/ui/diferenca.js
+var CLAB2 = { coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
+var ASSUNTO = { onus: "Aluguel", coabitacao: "Dormit\xF3rio", precariedade: "Parede" };
+var ORDEM = ["onus", "coabitacao", "precariedade"];
+var NOME_DOMINIO = { al_rm_maceio: "Grande Macei\xF3", sp_capital: "S\xE3o Paulo" };
+var nomeDominio = (manifesto) => NOME_DOMINIO[manifesto.conjunto_id] ?? "Dom\xEDnio";
+var rotuloDo2 = (manifesto, id3) => manifesto.periodos.find((p4) => p4.id === id3)?.rotulo ?? id3;
+function textoDelta(v4) {
+  if (v4 == null) return "\u2014";
+  const a5 = Math.abs(v4);
+  if (a5 < 0.05) return formatar(0, 1);
+  return `${v4 < 0 ? "\u2212" : "+"}${formatar(a5, 1)}`;
+}
+function blocoDiferenca({ analises, linhas, linha, apMap, manifesto, componente, endereco }) {
+  const dif = analises?.diferenca;
+  if (!dif) return "";
+  const ano = rotuloDo2(manifesto, dif.periodo);
+  const apNome = apMap.get(linha.apCod)?.ap_nome ?? linha.apCod;
+  const dominio = nomeDominio(manifesto);
+  const colunas = (c3) => [dif.hexagono(linha, c3), dif.area(linhas, "ap", linha.apCod, c3), dif.area(linhas, "dominio", null, c3)];
+  const presentes = ORDEM.filter((c3) => dif.componentes.includes(c3));
+  const tr2 = (rotulo2, valores, classe = "") => `<tr${classe ? ` class="${classe}"` : ""}><th scope="row">${rotulo2}</th>${valores.map((v4) => `<td class="num">${v4}</td>`).join("")}</tr>`;
+  let escondido = false;
+  const base = colunas(presentes[0]);
+  const totais = `<tbody class="totais">${tr2(`Total moradinha (${ano})`, base.map((c3) => formatar(c3.domMoradinha, 0)))}${tr2("Total IBGE (2022)", base.map((c3) => formatar(c3.domIbge, 0)))}</tbody>`;
+  const blocos = presentes.map((c3) => {
+    const v4 = colunas(c3);
+    if (v4.some((x5) => x5.familias == null)) escondido = true;
+    const ind = dif.indicador(c3);
+    return `<tbody data-componente="${c3}"${componente === c3 ? ' class="atual"' : ""}>
+      <tr class="assunto"><th scope="rowgroup" colspan="4">${ASSUNTO[c3]} <span title="${attr(ind?.rotulo ?? "")}">\xB7 comparado com ${CLAB2[c3].toLowerCase()}</span></th></tr>
+      ${tr2("Domic\xEDlios moradinha", v4.map((x5) => formatar(x5.deficit, 0)))}
+      ${tr2("Fam\xEDlias MDS", v4.map((x5) => formatar(x5.familias, 0)))}
+      ${tr2("Taxa moradinha", v4.map((x5) => formatar(x5.taxaMoradinha, 1)))}
+      ${tr2("Taxa MDS", v4.map((x5) => formatar(x5.taxaMds, 1)))}
+      ${tr2("Delta moradinha \u2212 MDS", v4.map((x5) => textoDelta(x5.delta)), "delta")}
+      </tbody>`;
+  }).join("");
+  return `<div class="bloco bloco-diferenca"><div class="sub titulo-bloco">Moradinha \xD7 Cadastro \xDAnico (${ano})</div>
+    <table class="tabela-dif"><colgroup><col class="rotulo"><col class="valor"><col class="valor"><col class="valor"></colgroup><thead><tr><td></td><th scope="col">Hex\xE1gono</th><th scope="col">${escapar(apNome)}</th><th scope="col">${escapar(dominio)}</th></tr></thead>${totais}${blocos}</table>
+    <div class="note">Taxas por 100 domic\xEDlios. Delta negativo: a taxa do MDS (Minist\xE9rio do Desenvolvimento e Assist\xEAncia Social) \xE9 maior. Total IBGE (Instituto Brasileiro de Geografia e Estat\xEDstica): domic\xEDlios ocupados no Censo 2022.${escondido ? ` \u201C\u2014\u201D: menos de ${formatar(dif.minimo, 0)} fam\xEDlias ou sem valor.` : ""}${endereco ? ` <a href="${attr(endereco)}">Como ler esta compara\xE7\xE3o</a>` : ""}</div></div>`;
+}
+function renderizarRespostaDiferenca(elementos, estado, analises, manifesto, aoClicarCartao, endereco) {
+  const dif = analises?.diferenca;
+  const r3 = dif?.resumo(estado.componente);
+  elementos.lab.textContent = `Diferen\xE7a Cad\xDAnico \xB7 ${ASSUNTO[estado.componente] ?? ""} \xB7 ${dif ? rotuloDo2(manifesto, dif.periodo) : ""}`;
+  elementos.pills.innerHTML = "";
+  if (!r3) {
+    elementos.big.textContent = analises ? "\u2014" : "carregando\u2026";
+    elementos.range.innerHTML = "";
+    elementos.cards.innerHTML = "";
+    return;
+  }
+  elementos.big.textContent = `${textoDelta(r3.delta)} pontos`;
+  const frases = [`<b>${escapar(nomeDominio(manifesto))}</b>: moradinha ${formatar(r3.taxa_moradinha, 1)} e MDS ${formatar(r3.taxa_mds, 1)} por 100 domic\xEDlios.`];
+  if (r3.n_ap) {
+    frases.push(`Em metade das ${formatar(r3.n_ap, 0)} \xE1reas de pondera\xE7\xE3o (AP), as duas taxas diferem em at\xE9 <b>${formatar(r3.mediana_abs, 1)} pontos</b>.`);
+    frases.push(`MDS maior em ${formatar(100 * r3.frac_mds_maior, 0)} de cada 100 AP. Parecidas (at\xE9 ${formatar(dif.faixa, 0)} pontos): ${formatar(100 * r3.frac_parecidos, 0)} de cada 100.`);
+  }
+  if (endereco) frases.push(`<a href="${attr(endereco)}">Como ler esta compara\xE7\xE3o</a>`);
+  elementos.range.innerHTML = frases.join("<br>");
+  elementos.cards.innerHTML = ORDEM.filter((c3) => dif.componentes.includes(c3)).map((c3) => {
+    const x5 = dif.resumo(c3);
+    return `<button type="button" class="card" data-c="${c3}" aria-pressed="${estado.componente === c3}"><div class="k">${ASSUNTO[c3]}</div><div class="v num">${textoDelta(x5.delta)}</div><div class="k">${CLAB2[c3].toLowerCase()}</div></button>`;
+  }).join("");
+  elementos.cards.querySelectorAll(".card").forEach((b12) => {
+    b12.onclick = () => aoClicarCartao(b12.dataset.c);
+  });
+}
+function renderizarPainelDiferenca(el2, estado, { analises, linhas, apMap, manifesto, comunidades, blocoComunidade: blocoComunidade2, endereco }) {
+  const linha = estado.selecionado ? linhas.get(estado.selecionado) : null;
+  if (!analises) {
+    el2.innerHTML = `<h2>Hex\xE1gono</h2><p class="empty">Carregando o Cadastro \xDAnico\u2026</p>`;
+    return;
+  }
+  if (!linha) {
+    el2.innerHTML = `<h2>Hex\xE1gono</h2><p class="empty">Clique num hex\xE1gono do mapa para comparar o moradinha com o Cadastro \xDAnico no hex\xE1gono, na \xE1rea de pondera\xE7\xE3o (AP) e no dom\xEDnio.</p>`;
+    return;
+  }
+  const dif = analises.diferenca;
+  const h4 = dif.hexagono(linha, estado.componente);
+  const classe = classeDiferenca(h4.delta, dif.faixa);
+  el2.innerHTML = `<h2>Hex\xE1gono <span class="num" style="font-family:var(--body);font-size:12px;color:var(--muted)">${linha.h3}</span></h2>
+    <div class="pills"><span class="pill classe-hex"><span class="sw" style="background:${COR_DIFERENCA[classe]};border-color:${COR_DIFERENCA[classe]}"></span> ${ASSUNTO[estado.componente]}: ${textoClasseHex(h4, classe, dif)}</span></div>
+    <div class="note">${escapar(apMap.get(linha.apCod)?.ap_nome ?? linha.apCod)} \xB7 ${escapar(linha.municipioNome)}</div>
+    ${blocoDiferenca({ analises, linhas, linha, apMap, manifesto, componente: estado.componente, endereco })}
+    ${blocoComunidade2(comunidades, [linha.h3], "este hex\xE1gono")}`;
+}
+function textoClasseHex(h4, classe, dif) {
+  if (classe !== "sem_comparacao") return nomeClasseDiferenca(classe, formatar(dif.minimo, 0));
+  return h4.familiasBase < dif.minimo ? nomeClasseDiferenca(classe, formatar(dif.minimo, 0)) : "sem domic\xEDlios para comparar";
 }
 
 // node_modules/d3-array/dist/d3-array.mjs
@@ -33328,7 +33574,7 @@ function fjpTresValores(referenciaFjp) {
   });
 }
 var NOME_COMPONENTE2 = { total: "total", coabitacao: "coabita\xE7\xE3o", onus: "\xF4nus", precariedade: "precariedade" };
-var CLAB2 = { total: "Total", coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
+var CLAB3 = { total: "Total", coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
 function periodoRecenteAno(manifesto) {
   return [...manifesto.periodos].reverse().find((p4) => p4.tipo === "ano") ?? manifesto.periodos.at(-1);
 }
@@ -33368,7 +33614,7 @@ function dadosCartoesBI(manifesto, totais) {
     const faixas = rowsAno.map((t5) => componente !== "total" && t5?.ep != null ? [t5.total - 1.96 * t5.ep, t5.total + 1.96 * t5.ep] : null);
     return {
       componente,
-      rotulo: CLAB2[componente],
+      rotulo: CLAB3[componente],
       absolutoAno: tAno?.total ?? null,
       relativoAno: tAno && dom ? 100 * tAno.total / dom : null,
       absolutoMedia: tMedia?.total ?? null,
@@ -33452,8 +33698,8 @@ function maiorRelativo(linhasArr, componente, periodo) {
 function fraseRessalvaRelativo(linhasArr, totais, componente, periodo) {
   const conc = curvaConcentracao(linhasArr, componente, periodo);
   const maiorRel = maiorRelativo(linhasArr, componente, periodo);
-  const taxa = taxaDominio(totais, componente, periodo);
-  const vezes = taxa && maiorRel != null ? maiorRel / taxa : null;
+  const taxa2 = taxaDominio(totais, componente, periodo);
+  const vezes = taxa2 && maiorRel != null ? maiorRel / taxa2 : null;
   const frase1 = `${formatar(conc.nHexMeio, 0)} hex\xE1gonos (${formatar(conc.pctHexMeio, 0)}% dos que t\xEAm domic\xEDlio) somam metade do d\xE9ficit absoluto.`;
   if (vezes == null) return frase1;
   const frase2 = vezes >= 2 ? `No relativo, o maior hex\xE1gono tem ${formatar(vezes, 1)} vezes a taxa do dom\xEDnio.` : `No relativo, o maior hex\xE1gono tem ${formatar(vezes, 1)} vezes a taxa do dom\xEDnio: a concentra\xE7\xE3o do mapa absoluto acompanha, em boa parte, onde est\xE3o os domic\xEDlios.`;
@@ -33820,7 +34066,7 @@ function renderizarPainelDetalhe(box, manifesto, totais, componente, rotulo2) {
     return b12;
   };
   const mais = botao("+", "Aproximar o eixo vertical", () => definir(aproximar(vista, 0.5, escolhido?.v, limites)));
-  const menos = botao("\u2212", "Afastar o eixo vertical", () => definir(aproximar(vista, 2, escolhido?.v, limites)));
+  const menos2 = botao("\u2212", "Afastar o eixo vertical", () => definir(aproximar(vista, 2, escolhido?.v, limites)));
   const faixa = botao("Ver a faixa do ano escolhido", "Enquadrar a faixa de 95% do ano escolhido", () => escolhido && definir(enquadrar(escolhido, limites)));
   const tudo = botao("Ver tudo", "Voltar ao eixo inteiro", () => definir(limites));
   const estado = document.createElement("span");
@@ -33894,7 +34140,7 @@ function renderizarPainelDetalhe(box, manifesto, totais, componente, rotulo2) {
     }, { passive: false });
     area.classList.toggle("com-zoom", zoom2);
     area.replaceChildren(svg.node());
-    menos.disabled = !zoom2;
+    menos2.disabled = !zoom2;
     tudo.disabled = !zoom2;
     faixa.disabled = !escolhido;
     mais.disabled = false;
@@ -105301,7 +105547,7 @@ function criarMapa({ elementos, manifesto, linhas, ap: ap2, totais, contornosAp,
     existente: "--ok"
   };
   function computarEscala(periodo, periodoComparar, obterValor, tipoMedida, estado, obterValorB = obterValor) {
-    if (tipoMedida === "categorica" || estado?.tema === "deficit") {
+    if (tipoMedida === "categorica" || tipoMedida === "diferenca" || estado?.tema === "deficit") {
       if (estado?.tema !== "deficit") faixaEscala = [];
       return;
     }
@@ -105363,6 +105609,7 @@ function criarMapa({ elementos, manifesto, linhas, ap: ap2, totais, contornosAp,
   }
   function corHexBase(l3, periodo, estado, obterValor, tipoMedida, contexto) {
     if (estado.tema === "agrupamentos") return corHexAgrupamento(l3, periodo, estado);
+    if (estado.tema === "diferenca") return corHexDiferenca(l3, estado, obterValor(l3, periodo));
     const v4 = obterValor(l3, periodo);
     const qualidade = estado.tema === "qualidade";
     if (l3.dom[periodo] == null && !qualidade) return [...rgb3(css3("--muted")), 110];
@@ -105379,6 +105626,12 @@ function criarMapa({ elementos, manifesto, linhas, ap: ap2, totais, contornosAp,
     if (!valorDentroFaixas(v4, estado.faixa_hist)) alfa = apagado;
     return [...rgb3(c3), alfa];
   }
+  function corHexDiferenca(l3, estado, classe) {
+    const { base } = alfasPara(estado);
+    if (!classe) return [...rgb3(css3("--line")), 70];
+    const alfa = classe === "sem_comparacao" ? Math.min(base, 120) : base;
+    return [...rgb3(COR_DIFERENCA[classe]), alfa];
+  }
   function mapaDeClasses(estado, periodo) {
     return obterAnalises()?.mapa(estado.componente, estado.medida, periodo) ?? null;
   }
@@ -105394,7 +105647,7 @@ function criarMapa({ elementos, manifesto, linhas, ap: ap2, totais, contornosAp,
   function montarTooltipHtml(l3, periodo, estado, obterValor) {
     const municipio = l3.municipioNome + (l3.nMunicipios > 1 ? ` (+${l3.nMunicipios - 1})` : "");
     const apNome = ap2?.get(l3.apCod)?.ap_nome ?? l3.apCod;
-    const linhas2 = [`<b>${municipio}</b>`, `<div class="linha">AP: ${apNome}</div>`];
+    const linhas2 = [`<b>${municipio}</b>`, `<div class="linha">${escapar(apNome)}</div>`];
     if (estado.tema === "agrupamentos") {
       const an2 = obterAnalises();
       const r3 = mapaDeClasses(estado, periodo)?.get(l3.h3);
@@ -105408,6 +105661,14 @@ function criarMapa({ elementos, manifesto, linhas, ap: ap2, totais, contornosAp,
           const g5 = an2.grupos(estado.componente, estado.medida, periodo, porH3, ap2).find((x5) => x5.classe === r3.classe && x5.grupo === r3.grupo);
           if (g5) linhas2.push(`<div class="linha">${escapar(g5.nome)} (${formatar(g5.hexes.length, 0)} hex\xE1gonos)</div>`);
         }
+      }
+    } else if (estado.tema === "diferenca") {
+      const dif = obterAnalises()?.diferenca;
+      if (dif) {
+        const h4 = dif.hexagono(l3, estado.componente);
+        const classe = dif.classe(l3, estado.componente);
+        linhas2.push(`<div class="linha">${ASSUNTO[estado.componente]}: ${textoClasseHex(h4, classe, dif)}</div>`);
+        if (h4.delta != null) linhas2.push(`<div class="linha">Moradinha ${formatar(h4.taxaMoradinha, 1)} \xB7 MDS ${formatar(h4.taxaMds, 1)} \xB7 delta ${textoDelta(h4.delta)} (por 100 domic\xEDlios)</div>`);
       }
     } else if (estado.tema === "deficit") {
       const bruto = brutoHex(l3, estado.componente, periodo);
@@ -105766,7 +106027,29 @@ function criarMapa({ elementos, manifesto, linhas, ap: ap2, totais, contornosAp,
       b12.onclick = () => elementos.aoFiltrarClasse?.(estado.filtro_classe === b12.dataset.classe ? null : b12.dataset.classe);
     });
   }
+  function renderizarLegendaDiferenca(estado, rotuloMedida) {
+    const dif = obterAnalises()?.diferenca;
+    if (!dif) {
+      elementos.legend.innerHTML = `<b>${rotuloMedida}</b><div class="note">carregando o Cadastro \xDAnico\u2026</div>`;
+      return;
+    }
+    const contagem = Object.fromEntries(CLASSES_DIFERENCA.map((c3) => [c3, 0]));
+    let semDomicilios = 0;
+    for (const l3 of linhasArr) {
+      const classe = dif.classe(l3, estado.componente);
+      contagem[classe]++;
+      if (classe === "sem_comparacao" && dif.hexagono(l3, estado.componente).familiasBase >= dif.minimo) semDomicilios++;
+    }
+    const minimo = formatar(dif.minimo, 0);
+    const linhasHtml = CLASSES_DIFERENCA.map((c3) => `<div class="legend-row" data-classe-dif="${c3}"><span class="sw" style="background:${COR_DIFERENCA[c3]}"></span><span class="faixa">${nomeClasseDiferenca(c3, minimo)}</span><span class="n">${formatar(contagem[c3] - (c3 === "sem_comparacao" ? semDomicilios : 0), 0)} hex.</span><span></span></div>`).join("");
+    elementos.legend.innerHTML = `<b>${rotuloMedida}</b><div class="legend-classes">${linhasHtml}</div>
+      <div class="note">${ASSUNTO[estado.componente]}, ${manifesto.periodos.find((p4) => p4.id === dif.periodo)?.rotulo ?? dif.periodo}. Parecidos: at\xE9 ${formatar(dif.faixa, 0)} pontos, para um lado ou outro.${semDomicilios ? ` Tamb\xE9m em cinza: ${formatar(semDomicilios, 0)} hex. sem domic\xEDlios para comparar.` : ""}</div>`;
+  }
   function renderizarLegenda(estado, obterValor, rotuloMedida, tipoMedida, contexto) {
+    if (estado.tema === "diferenca") {
+      renderizarLegendaDiferenca(estado, rotuloMedida);
+      return;
+    }
     if (estado.tema === "agrupamentos") {
       renderizarLegendaAgrupamentos(estado, rotuloMedida);
       return;
@@ -105999,7 +106282,7 @@ function criarMiniMapa({ container, manifesto, linhas, ap: ap2, totais, tooltip,
                 const totalComponente = totalDoMapa(totais, "total", periodoRecente);
                 if (totalComponente?.total) pesoHtml = `<div class="linha">Peso no total do dom\xEDnio: ${formatarPercentual(100 * bruto / totalComponente.total, 2)}</div>`;
               }
-              html = `<b>${municipio}</b><div class="linha">AP: ${apNome}</div><div class="linha">Relativo: ${formatarPercentual(relativo, 1)}</div>${pesoHtml}`;
+              html = `<b>${municipio}</b><div class="linha">${escapar(apNome)}</div><div class="linha">Relativo: ${formatarPercentual(relativo, 1)}</div>${pesoHtml}`;
             } catch {
               html = "";
             }
@@ -106058,13 +106341,27 @@ var NOME_MEDIDA_QUALIDADE = {
   estoque: "Estoque",
   hex_novo: "Novo"
 };
-var CONJUNTO_DO_TEMA = { deficit: 0, qualidade: 1, agrupamentos: 2 };
-function ligarPergunta(elementos, manifesto, loja, medidaConstante2) {
+var CONJUNTO_DO_TEMA = { deficit: 0, qualidade: 1, agrupamentos: 2, diferenca: 0 };
+function ajustesDaDiferenca(estado, periodo) {
+  return {
+    componente: estado.componente === "total" ? "onus" : estado.componente,
+    periodo,
+    comparar: null,
+    faixa_hist: []
+  };
+}
+function ligarPergunta(elementos, manifesto, loja, medidaConstante2, periodoDiferenca = () => void 0) {
   elementos.selPeriodo.innerHTML = manifesto.periodos.map((p4) => `<option value="${p4.id}">${p4.rotulo}</option>`).join("");
   elementos.selComparar.innerHTML = `<option value="">sem compara\xE7\xE3o</option><optgroup label="Outro per\xEDodo">${manifesto.periodos.map((p4) => `<option value="${p4.id}">${p4.rotulo}</option>`).join("")}</optgroup><optgroup label="Outro componente, mesmo per\xEDodo">${Object.entries(NOME_COMPONENTE_CORTINA).map(([id3, nome]) => `<option value="${PREFIXO_COMPARAR_COMPONENTE}${id3}">${nome}</option>`).join("")}</optgroup>`;
   const seletorMedida = montarSeletorMedida(elementos.selMedidaQualidade, (id3) => loja.definir({ medida_qualidade: id3 }));
   elementos.segTema.querySelectorAll("button").forEach((b12) => {
-    b12.onclick = () => loja.definir({ tema: b12.dataset.v, conjunto_graficos: CONJUNTO_DO_TEMA[b12.dataset.v] ?? 0, faixa_hist: [], filtro_classe: null });
+    b12.onclick = () => loja.definir({
+      tema: b12.dataset.v,
+      conjunto_graficos: CONJUNTO_DO_TEMA[b12.dataset.v] ?? 0,
+      faixa_hist: [],
+      filtro_classe: null,
+      ...b12.dataset.v === "diferenca" ? ajustesDaDiferenca(loja.obter(), periodoDiferenca() ?? loja.obter().periodo) : {}
+    });
   });
   elementos.segMedida.querySelectorAll("button").forEach((b12) => {
     b12.onclick = () => loja.definir({ medida: b12.dataset.v, faixa_hist: [] });
@@ -106094,7 +106391,16 @@ function ligarPergunta(elementos, manifesto, loja, medidaConstante2) {
       op2.disabled = !!op2.value && (op2.value === estado.periodo || op2.value === PREFIXO_COMPARAR_COMPONENTE + estado.componente);
     });
     const qualidade = estado.tema === "qualidade";
-    elementos.ctlMedida.hidden = qualidade;
+    const diferenca = estado.tema === "diferenca";
+    elementos.ctlMedida.hidden = qualidade || diferenca;
+    if (elementos.ctlMais) elementos.ctlMais.hidden = diferenca;
+    elementos.selPeriodo.disabled = diferenca;
+    elementos.selPeriodo.title = diferenca ? "O Cadastro \xDAnico \xE9 comparado s\xF3 neste ano" : "";
+    const total = elementos.segComponente.querySelector('button[data-v="total"]');
+    if (total) {
+      total.disabled = diferenca;
+      total.title = diferenca ? "O Cadastro \xDAnico n\xE3o tem um total: escolha um componente" : "";
+    }
     elementos.ctlMedidaQualidade.hidden = !qualidade;
     const expl = qualidade ? ROTULO_MEDIDA_QUALIDADE[estado.medida_qualidade] ?? "" : "";
     elementos.explicacaoMedidaQualidade.textContent = expl;
@@ -106261,13 +106567,13 @@ function ligarAmpliar(dock, redesenhar) {
 }
 
 // src/js/ui/resposta.js
-var CLAB3 = { total: "Total", coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
+var CLAB4 = { total: "Total", coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
 function pill(classe, texto) {
   return `<span class="pill ${classe}">${texto}</span>`;
 }
 function renderizarResposta(elementos, estado, manifesto, totais, aoClicarCartao) {
   const periodoRotulo = manifesto.periodos.find((p4) => p4.id === estado.periodo)?.rotulo ?? estado.periodo;
-  elementos.lab.textContent = `${CLAB3[estado.componente]} \xB7 ${periodoRotulo} \xB7 dom\xEDnio inteiro`;
+  elementos.lab.textContent = `${CLAB4[estado.componente]} \xB7 ${periodoRotulo} \xB7 dom\xEDnio inteiro`;
   const t5 = totalDoMapa(totais, estado.componente, estado.periodo);
   const dom = domiciliosTotal(totais, estado.periodo);
   const isRel = estado.medida === "relativo";
@@ -106293,7 +106599,7 @@ function renderizarResposta(elementos, estado, manifesto, totais, aoClicarCartao
     if (alvo?.tipo === "componente") {
       const tb2 = totalDoMapa(totais, alvo.componente, estado.periodo);
       if (tb2) {
-        const nomeB = CLAB3[alvo.componente];
+        const nomeB = CLAB4[alvo.componente];
         faixa += `<br>na cortina, ${nomeB}: ${formatar(isRel && dom ? tb2.total * k5 : tb2.total, isRel ? 2 : 0)}${isRel ? " %" : " domic\xEDlios"}`;
       }
     }
@@ -106314,7 +106620,7 @@ function renderizarResposta(elementos, estado, manifesto, totais, aoClicarCartao
   elementos.cards.innerHTML = COMPONENTES_BASE.map((c3) => {
     const tc2 = totalDoMapa(totais, c3, estado.periodo);
     const v4 = tc2 ? isRel && dom ? 100 * tc2.total / dom : tc2.total : null;
-    return `<button type="button" class="card" data-c="${c3}" aria-pressed="${estado.componente === c3}"><div class="k">${CLAB3[c3]}</div><div class="v num">${v4 == null ? "\u2014" : isRel ? formatar(v4, 2) + " %" : formatar(v4, 0)}</div></button>`;
+    return `<button type="button" class="card" data-c="${c3}" aria-pressed="${estado.componente === c3}"><div class="k">${CLAB4[c3]}</div><div class="v num">${v4 == null ? "\u2014" : isRel ? formatar(v4, 2) + " %" : formatar(v4, 0)}</div></button>`;
   }).join("");
   elementos.cards.querySelectorAll(".card").forEach((b12) => {
     b12.onclick = () => aoClicarCartao(estado.componente === b12.dataset.c ? "total" : b12.dataset.c);
@@ -106345,21 +106651,21 @@ function nivelFracaoImputada(valor) {
 }
 
 // src/js/ui/hexagono.js
-var CLAB4 = { coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
+var CLAB5 = { coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
 var NIVEL_CLASSE = { ok: "ok", atencao: "warn", critico: "crit" };
 function css4(nome) {
   return getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
 }
 function linhaComponente(linha, componente, periodo) {
-  const dica2 = (v5, faixa2) => `data-dica-titulo="${attr(CLAB4[componente])}" data-dica-valor="${attr(formatar(v5, 1))} domic\xEDlios" ${faixa2 ? `data-dica-faixa="${attr(formatar(faixa2[0], 1))} a ${attr(formatar(faixa2[1], 1))}"` : 'data-dica-base="sem faixa de 95% para este componente"'}`;
+  const dica2 = (v5, faixa2) => `data-dica-titulo="${attr(CLAB5[componente])}" data-dica-valor="${attr(formatar(v5, 1))} domic\xEDlios" ${faixa2 ? `data-dica-faixa="${attr(formatar(faixa2[0], 1))} a ${attr(formatar(faixa2[1], 1))}"` : 'data-dica-base="sem faixa de 95% para este componente"'}`;
   const v4 = brutoHex(linha, componente, periodo);
   const faixa = faixaHex(linha, componente, periodo);
   if (v4 == null) {
-    return `<div class="comp-row"><span>${CLAB4[componente]}</span><span class="empty">sem dado</span><span></span></div>`;
+    return `<div class="comp-row"><span>${CLAB5[componente]}</span><span class="empty">sem dado</span><span></span></div>`;
   }
   const maximoEixo = Math.max(faixa ? faixa[1] : v4, 0.01) * 1.15;
   const pc2 = (x5) => 100 * x5 / maximoEixo;
-  return `<div class="comp-row" ${dica2(v4, faixa)}><span>${CLAB4[componente]}</span><div class="bar">${faixa ? `<div class="rng" style="left:${pc2(faixa[0])}%;width:${pc2(faixa[1] - faixa[0])}%"></div>` : ""}<div class="pt" style="left:${pc2(v4)}%"></div></div><span class="num" style="text-align:right">${formatar(v4, 1)}</span></div>`;
+  return `<div class="comp-row" ${dica2(v4, faixa)}><span>${CLAB5[componente]}</span><div class="bar">${faixa ? `<div class="rng" style="left:${pc2(faixa[0])}%;width:${pc2(faixa[1] - faixa[0])}%"></div>` : ""}<div class="pt" style="left:${pc2(v4)}%"></div></div><span class="num" style="text-align:right">${formatar(v4, 1)}</span></div>`;
 }
 function sparkline(linha, componente, medida, manifesto) {
   const isRel = medida === "relativo";
@@ -106410,7 +106716,7 @@ function blocoQualidade(linha, estado) {
   }
   return `<div class="sub" style="margin-top:10px">Qualidade deste hex\xE1gono</div><div class="pills">${itens.join("")}</div>`;
 }
-function renderizarHexagono(el2, estado, linhas, apMap, manifesto, totais, { comunidades = null, analises = null } = {}) {
+function renderizarHexagono(el2, estado, linhas, apMap, manifesto, totais, { comunidades = null, analises = null, enderecoComparacao = null } = {}) {
   const linha = estado.selecionado ? linhas.get(estado.selecionado) : null;
   if (!linha) {
     el2.innerHTML = `<h2>Hex\xE1gono</h2><p class="empty">Clique num hex\xE1gono do mapa ou do ranking para ver a estimativa, a faixa, as marcas e a compara\xE7\xE3o com a amostra na AP.</p>`;
@@ -106439,11 +106745,11 @@ function renderizarHexagono(el2, estado, linhas, apMap, manifesto, totais, { com
   }
   el2.innerHTML = `<h2>Hex\xE1gono <span class="num" style="font-family:var(--body);font-size:12px;color:var(--muted)">${linha.h3}</span></h2>
    <div class="pills">${pills.join("")}</div>
-   <dl class="num"><dt>\xC1rea de pondera\xE7\xE3o</dt><dd>${ap2?.ap_nome ?? linha.apCod}</dd><dt>Munic\xEDpio</dt><dd>${linha.municipioNome}</dd><dt>Domic\xEDlios em ${periodoRotulo}</dt><dd>${dom == null ? "sigilo" : formatar(dom, 1)}</dd>${pesoHtml}</dl>
+   <dl class="num"><dt>\xC1rea de pondera\xE7\xE3o (AP)</dt><dd>${ap2?.ap_nome ?? linha.apCod}</dd><dt>Munic\xEDpio</dt><dd>${linha.municipioNome}</dd><dt>Domic\xEDlios em ${periodoRotulo}</dt><dd>${dom == null ? "sigilo" : formatar(dom, 1)}</dd>${pesoHtml}</dl>
    <header class="graf-cab"><span class="sub">Estimativa e faixa de 95% em ${periodoRotulo} (domic\xEDlios)</span></header>
    <div class="grafico-dica">Cada linha \xE9 um componente do d\xE9ficit neste hex\xE1gono: o ponto \xE9 a estimativa e a barra clara \xE9 a faixa de 95%. Passe o mouse numa linha para ver os valores.</div>
    <div data-grafico="componentes-hexagono">${COMPONENTES_BASE.map((c3) => linhaComponente(linha, c3, estado.periodo)).join("")}</div>
-   <header class="graf-cab" style="margin-top:10px"><span class="sub">${estado.componente === "total" ? "Total" : CLAB4[estado.componente] ?? "Total"} ${estado.medida === "relativo" ? "relativo" : "absoluto"} no tempo</span></header>
+   <header class="graf-cab" style="margin-top:10px"><span class="sub">${estado.componente === "total" ? "Total" : CLAB5[estado.componente] ?? "Total"} ${estado.medida === "relativo" ? "relativo" : "absoluto"} no tempo</span></header>
    <div class="grafico-dica">Valor deste hex\xE1gono em cada ano, na medida escolhida; ponto vermelho = ano com estoque de outra fonte (n\xE3o comparar). Passe o mouse num ponto para ver o valor.</div>${sparkline(
     linha,
     estado.componente,
@@ -106456,7 +106762,7 @@ function renderizarHexagono(el2, estado, linhas, apMap, manifesto, totais, { com
   )}</b>${coab.ressalva ? ` ${`<span class="pill warn">${rotuloMarca("ap_ressalva")}</span>`}` : ""}. A PNADc n\xE3o existe por hex\xE1gono; a compara\xE7\xE3o honesta \xE9 na AP e no dom\xEDnio.</div>` : ""}
    ${blocoQualidade(linha, estado)}
    ${blocoComunidade(comunidades, [linha.h3], "este hex\xE1gono")}
-   ${analises ? blocoCadunico(analises, analises.cadHex(linha.h3), linha.dom[analises.cadunico.periodo_comparacao] ?? null, "no hex\xE1gono", manifesto) : ""}`;
+   ${analises?.diferenca ? blocoDiferenca({ analises, linhas, linha, apMap, manifesto, componente: estado.componente, endereco: enderecoComparacao }) : analises ? blocoCadunico(analises, analises.cadHex(linha.h3), linha.dom[analises.cadunico.periodo_comparacao] ?? null, "no hex\xE1gono", manifesto) : ""}`;
   instalarAjudas(el2);
   ligarDicaPorAtributos(el2);
 }
@@ -106696,7 +107002,7 @@ var NOME_MEDIDA_QUALIDADE2 = {
   estoque: "Mudan\xE7a do estoque",
   hex_novo: "Hex\xE1gono novo"
 };
-var CLAB5 = { total: "Total", coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
+var CLAB6 = { total: "Total", coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
 function $4(id3) {
   return document.getElementById(id3);
 }
@@ -106711,6 +107017,7 @@ async function iniciarExplorador() {
   const comAnalises = temAnalises(manifesto);
   let analises = null;
   const comunidades = dados.contornosFcu ? indexarComunidades(dados.contornosFcu) : null;
+  const dock = $4("f1-dock");
   const loja = criarLoja(estadoInicial(manifesto));
   window.__moradinhaSelecionarHex = (h32) => loja.definir({ selecionado: h32 });
   window.__moradinhaEstado = () => loja.obter();
@@ -106724,12 +107031,13 @@ async function iniciarExplorador() {
     segMedida: $4("f1-seg-med"),
     segComponente: $4("f1-seg-comp"),
     selPeriodo: $4("f1-sel-per"),
-    selComparar: $4("f1-sel-cmp")
+    selComparar: $4("f1-sel-cmp"),
+    ctlMais: $4("f1-ctl-mais")
   };
   function ehMedidaConstante(id3) {
     return medidaConstante(linhasArr, loja.obter().periodo, id3, loja.obter().componente, ap2);
   }
-  const { sincronizar: sincronizarPergunta } = ligarPergunta(elementosPergunta, manifesto, loja, ehMedidaConstante);
+  const { sincronizar: sincronizarPergunta } = ligarPergunta(elementosPergunta, manifesto, loja, ehMedidaConstante, () => analises?.diferenca?.periodo);
   const elementosMapa = {
     deckA: $4("f1-deckA"),
     deckB: $4("f1-deckB"),
@@ -106768,17 +107076,21 @@ async function iniciarExplorador() {
     if (estado.tema === "agrupamentos") {
       return { fn: (l3, periodo) => analises?.mapa(estado.componente, estado.medida, periodo).get(l3.h3)?.classe ?? null, tipo: "agrupamentos" };
     }
+    if (estado.tema === "diferenca") {
+      return { fn: (l3) => analises?.diferenca?.classe(l3, estado.componente) ?? null, tipo: "diferenca" };
+    }
     return { fn: (l3, periodo) => valorHex(l3, estado.componente, periodo, estado.medida), tipo: "deficit" };
   }
   function rotuloLegenda(estado) {
-    if (estado.tema === "qualidade") return `${NOME_MEDIDA_QUALIDADE2[estado.medida_qualidade]} \xB7 ${CLAB5[estado.componente]}`;
+    if (estado.tema === "qualidade") return `${NOME_MEDIDA_QUALIDADE2[estado.medida_qualidade]} \xB7 ${CLAB6[estado.componente]}`;
     const unidade = estado.medida === "relativo" ? "relativo (% dos domic\xEDlios)" : "absoluto (domic\xEDlios)";
-    if (estado.tema === "agrupamentos") return `Agrupamentos \xB7 ${CLAB5[estado.componente]} \xB7 ${estado.medida}`;
-    return `${CLAB5[estado.componente]} \xB7 ${unidade}`;
+    if (estado.tema === "agrupamentos") return `Agrupamentos \xB7 ${CLAB6[estado.componente]} \xB7 ${estado.medida}`;
+    if (estado.tema === "diferenca") return "Diferen\xE7a: moradinha \u2212 MDS, por 100 domic\xEDlios";
+    return `${CLAB6[estado.componente]} \xB7 ${unidade}`;
   }
   function renderizarGraficos(estado) {
     const dock2 = $4("f1-dock");
-    if (dock2.classList.contains("collapsed")) return;
+    if (dock2.hidden || dock2.classList.contains("collapsed")) return;
     if (estado.conjunto_graficos === 2) {
       renderizarGraficosGrupos(estado);
     } else if (estado.conjunto_graficos === 0) {
@@ -106824,7 +107136,7 @@ async function iniciarExplorador() {
   }
   function renderizarRecorteAtivo(estado) {
     const el2 = $4("f1-recorte-ativo");
-    const faixa = estado.tema === "agrupamentos" ? null : estado.faixa_hist?.[0];
+    const faixa = estado.tema === "agrupamentos" || estado.tema === "diferenca" ? null : estado.faixa_hist?.[0];
     const q4 = estado.tema === "qualidade" ? quadranteAtivo(estado) : null;
     if (estado.tema === "agrupamentos" && estado.filtro_classe) {
       el2.textContent = `Filtro ativo: destaque para "${NOME_CLASSE[estado.filtro_classe]}". Clique de novo na linha da legenda para tirar.`;
@@ -106855,10 +107167,11 @@ async function iniciarExplorador() {
     const alvo = componenteMaior(totais, estado.periodo) ?? "coabitacao";
     $4("f1-aviso-mapa-txt").textContent = "O total n\xE3o tem faixa de incerteza; escolha um componente.";
     const btn = $4("f1-aviso-mapa-btn");
-    btn.textContent = `Ver ${CLAB5[alvo]}`;
+    btn.textContent = `Ver ${CLAB6[alvo]}`;
     btn.onclick = () => loja.definir({ componente: alvo, faixa_hist: [] });
   }
   function ladoCortina(estado) {
+    if (estado.tema === "diferenca") return null;
     const alvo = alvoComparacao(estado);
     if (!alvo) return null;
     const rot = (id3) => manifesto.periodos.find((p4) => p4.id === id3)?.rotulo ?? id3;
@@ -106868,11 +107181,14 @@ async function iniciarExplorador() {
       periodo: estado.periodo,
       estado: estadoB,
       obterValor: obterValorMapa(estadoB).fn,
-      rotulo: `${CLAB5[alvo.componente]} \xB7 ${rot(estado.periodo)}`,
-      rotuloA: `${CLAB5[estado.componente]} \xB7 ${rot(estado.periodo)}`
+      rotulo: `${CLAB6[alvo.componente]} \xB7 ${rot(estado.periodo)}`,
+      rotuloA: `${CLAB6[estado.componente]} \xB7 ${rot(estado.periodo)}`
     };
   }
   function renderTudo(estado) {
+    const semGraficos = estado.tema === "diferenca";
+    dock.hidden = semGraficos;
+    painel.classList.toggle("dock-off", semGraficos || dock.classList.contains("collapsed"));
     sincronizarPergunta(estado);
     renderizarAvisoMapa(estado);
     renderizarRecorteAtivo(estado);
@@ -106885,7 +107201,11 @@ async function iniciarExplorador() {
       (mapa_base) => loja.definir({ mapa_base })
     );
     const mudarComponente = (componente) => loja.definir({ componente, faixa_hist: [] });
-    if (estado.tema === "agrupamentos") {
+    const enderecoComparacao = `${urlDaPaginaIrma("metodologia.html")}#cadastro-unico`;
+    if (estado.tema === "diferenca") {
+      renderizarRespostaDiferenca(elementosResposta, estado, analises, manifesto, mudarComponente, enderecoComparacao);
+      renderizarPainelDiferenca(elDetail, estado, { analises, linhas, apMap: ap2, manifesto, comunidades, blocoComunidade, endereco: enderecoComparacao });
+    } else if (estado.tema === "agrupamentos") {
       renderizarRespostaGrupos(elementosResposta, estado, analises, manifesto, mudarComponente, `${urlDaPaginaIrma("metodologia.html")}#agrupamentos`);
       renderizarPainelGrupo(elDetail, estado, {
         analises,
@@ -106900,14 +107220,13 @@ async function iniciarExplorador() {
       });
     } else {
       renderizarResposta(elementosResposta, estado, manifesto, totais, mudarComponente);
-      renderizarHexagono(elDetail, estado, linhas, ap2, manifesto, totais, { comunidades, analises });
+      renderizarHexagono(elDetail, estado, linhas, ap2, manifesto, totais, { comunidades, analises, enderecoComparacao });
     }
     renderizarGraficos(estado);
     salvarLocalStorage(estado);
   }
   $4("f1-hist-limpar").onclick = () => loja.definir({ faixa_hist: [] });
   $4("f1-qhist-limpar").onclick = () => loja.definir({ faixa_hist: [], quadrante: null });
-  const dock = $4("f1-dock");
   const dockToggle = $4("f1-dock-toggle");
   const corpoDeficit = $4("f1-dock-body-deficit");
   const corpoQualidade = $4("f1-dock-body-qualidade");
@@ -106988,11 +107307,14 @@ async function iniciarExplorador() {
     try {
       analises = await carregarAnalises(edicao.origem, manifesto);
       botaoTema.hidden = false;
+      if (analises.diferenca) elementosPergunta.segTema.querySelector('button[data-v="diferenca"]').hidden = false;
       painel.dataset.analises = "prontas";
-      renderTudo(loja.obter());
+      if (loja.obter().tema === "diferenca") {
+        loja.definir(analises.diferenca ? ajustesDaDiferenca(loja.obter(), analises.diferenca.periodo) : { tema: "deficit" });
+      } else renderTudo(loja.obter());
     } catch (erro) {
       console.warn("agrupamentos e Cadastro \xDAnico n\xE3o carregaram", erro);
-      if (loja.obter().tema === "agrupamentos") loja.definir({ tema: "deficit", conjunto_graficos: 0 });
+      if (["agrupamentos", "diferenca"].includes(loja.obter().tema)) loja.definir({ tema: "deficit", conjunto_graficos: 0 });
     }
   }
 }
@@ -107130,7 +107452,7 @@ function renderizarMensagem(el2, manifesto, totais) {
   const marca = marcaMaisImportante(totais, ano.id);
   const linha1 = `${manifesto.nome}: o d\xE9ficit habitacional total \xE9 de <b data-num="${total.absolutoAno}">${formatar(total.absolutoAno, 0)}</b> domic\xEDlios (<span data-num="${total.relativoAno}">${formatarPercentual(total.relativoAno, 2)}</span>) em ${ano.rotulo}${media ? `, e de ${formatar(total.absolutoMedia, 0)} (${formatarPercentual(total.relativoMedia, 2)}) na ${media.rotulo.toLowerCase()}` : ""}.`;
   const linha2 = maior ? `O maior componente \xE9 ${NOME_COMPONENTE2[maior]}.` : "";
-  const linha3 = marca ? `${CLAB2[marca.componente]} com ${primeiraMinuscula(rotuloMarca(marca.codigo))}.` : "";
+  const linha3 = marca ? `${CLAB3[marca.componente]} com ${primeiraMinuscula(rotuloMarca(marca.codigo))}.` : "";
   el2.innerHTML = [linha1, linha2, linha3].filter(Boolean).join("<br>");
 }
 function renderizarCartoes(el2, manifesto, totais) {
@@ -107172,7 +107494,7 @@ function renderizarMarcas(el2, totais) {
     grupos.get(grav).push(m4);
   }
   el2.innerHTML = GRAVIDADE_ORDEM.filter((g5) => grupos.has(g5)).map(
-    (g5) => `<div class="marca-grupo"><h3>${NOME_GRAVIDADE[g5]}</h3>${grupos.get(g5).map((m4) => `<div class="marca-item"><span class="pill ${g5}">${rotuloMarca(m4.codigo)}</span> \u2014 ${m4.componentes.map((c3) => CLAB2[c3] ?? c3).join(", ")}</div>`).join("")}</div>`
+    (g5) => `<div class="marca-grupo"><h3>${NOME_GRAVIDADE[g5]}</h3>${grupos.get(g5).map((m4) => `<div class="marca-item"><span class="pill ${g5}">${rotuloMarca(m4.codigo)}</span> \u2014 ${m4.componentes.map((c3) => CLAB3[c3] ?? c3).join(", ")}</div>`).join("")}</div>`
   ).join("");
 }
 function renderizarCitar(el2, manifesto, totais) {
@@ -107264,7 +107586,7 @@ async function iniciarVisaoGeral() {
 }
 
 // src/js/ui/cadunicoComparacao.js
-var CLAB6 = { coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
+var CLAB7 = { coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
 var NOME_NIVEL = { ap: "\xE1reas de pondera\xE7\xE3o", hexagono: "hex\xE1gonos" };
 var NOME_FAIXA = { todas: "Todas", baixa: "Cobertura baixa", media: "Cobertura m\xE9dia", alta: "Cobertura alta" };
 var FAIXAS = ["todas", "baixa", "media", "alta"];
@@ -107278,9 +107600,24 @@ function frasePrincipal(cad) {
   const r3 = cad.comparacao.find((x5) => x5.componente === componente && x5.indicador === indicador && x5.nivel === nivel && x5.faixa_cobertura === "todas");
   const rotulo2 = cad.indicadores.find((i3) => i3.id === indicador)?.rotulo ?? indicador;
   if (!r3 || r3.spearman == null) {
-    return `Compara\xE7\xE3o principal (${CLAB6[componente].toLowerCase()} \xD7 \u201C${rotulo2}\u201D, por ${NOME_NIVEL[nivel]}): sem unidades suficientes para calcular.`;
+    return `Compara\xE7\xE3o principal (${CLAB7[componente].toLowerCase()} \xD7 \u201C${rotulo2}\u201D, por ${NOME_NIVEL[nivel]}): sem unidades suficientes para calcular.`;
   }
-  return `Compara\xE7\xE3o principal (${CLAB6[componente].toLowerCase()} \xD7 \u201C${rotulo2}\u201D, por ${NOME_NIVEL[nivel]}): correla\xE7\xE3o de Spearman ${correlacao(r3.spearman)} em ${formatar(r3.n, 0)} ${NOME_NIVEL[nivel]} \u2014 ${r3.leitura}.`;
+  return `Compara\xE7\xE3o principal (${CLAB7[componente].toLowerCase()} \xD7 \u201C${rotulo2}\u201D, por ${NOME_NIVEL[nivel]}): correla\xE7\xE3o de Spearman ${correlacao(r3.spearman)} em ${formatar(r3.n, 0)} ${NOME_NIVEL[nivel]} \u2014 ${r3.leitura}.`;
+}
+function resumoDiferenca(cad, dif, ano) {
+  if (!dif) return "";
+  const corpo = ["onus", "coabitacao", "precariedade"].filter((c3) => dif.componentes.includes(c3)).map((c3) => {
+    const r3 = dif.resumo(c3);
+    const cem = (f4) => f4 == null ? "\u2014" : formatar(100 * f4, 0);
+    return `<tr data-componente="${c3}"><th scope="row">${CLAB7[c3]}<br><span class="note">${escapar(dif.indicador(c3)?.rotulo ?? "")}</span></th>
+        <td class="num">${formatar(r3.taxa_moradinha, 1)}</td><td class="num">${formatar(r3.taxa_mds, 1)}</td><td class="num"><b>${textoDelta(r3.delta)}</b></td>
+        <td class="num">${formatar(r3.mediana_abs, 1)}</td><td class="num">${cem(r3.frac_mds_maior)}</td><td class="num">${cem(r3.frac_parecidos)}</td></tr>`;
+  }).join("");
+  const nAp = Math.max(0, ...dif.componentes.map((c3) => dif.resumo(c3).n_ap));
+  return `<h3 id="f3-dif-titulo">Quanto diferem (medida principal)</h3>
+    <div class="tabela-rolavel"><table class="ponte" id="f3-dif-tabela"><thead><tr><th></th><th>Taxa moradinha</th><th>Taxa MDS</th><th>Delta moradinha \u2212 MDS</th><th>Metade das AP difere at\xE9</th><th>AP com MDS maior, em cada 100</th><th>AP parecidas, em cada 100</th></tr></thead><tbody>${corpo}</tbody></table></div>
+    <div class="como-ler">${ano}. Taxas por 100 domic\xEDlios no dom\xEDnio inteiro: moradinha sobre os domic\xEDlios do mapa; MDS (Minist\xE9rio do Desenvolvimento e Assist\xEAncia Social) sobre os domic\xEDlios ocupados do Censo 2022. AP = \xE1rea de pondera\xE7\xE3o (at\xE9 ${formatar(nAp, 0)} com compara\xE7\xE3o); \u201CMDS maior\u201D conta qualquer diferen\xE7a; \u201Cparecidas\u201D = at\xE9 ${formatar(dif.faixa, 0)} pontos para um lado ou outro.</div>
+    <h3>Apoio: a ordem das \xE1reas \xE9 a mesma?</h3>`;
 }
 function renderizarComparacaoCadunico(el2, { analises, linhas, apMap, manifesto }) {
   const cad = analises.cadunico;
@@ -107297,18 +107634,18 @@ function renderizarComparacaoCadunico(el2, { analises, linhas, apMap, manifesto 
         const faixaCob = r3.cobertura_min == null ? "" : `${formatar(r3.cobertura_min, 0)} a ${formatar(r3.cobertura_max, 0)} fam\xEDlias por 100 domic\xEDlios`;
         return `<td><button type="button" class="celcad ${CLASSE_LEITURA[r3.leitura] ?? ""}" data-indicador="${attr(ind.id)}" data-nivel="${nivel}" data-faixa="${faixa}" data-dica-titulo="${attr(`${NOME_FAIXA[faixa]} \xB7 ${NOME_NIVEL[nivel]}`)}" data-dica-valor="${attr(r3.spearman == null ? "sem unidades suficientes" : `Spearman ${correlacao(r3.spearman)}`)}" data-dica-base="${attr(`${formatar(r3.n, 0)} ${NOME_NIVEL[nivel]}${faixaCob ? ` \xB7 ${faixaCob}` : ""}`)}"><span class="numero">${r3.spearman == null ? "\u2014" : correlacao(r3.spearman)}</span><span class="palavra">${r3.leitura}</span></button></td>`;
       }).join("");
-      const cabeca = i3 === 0 ? `<th scope="rowgroup" rowspan="2">${CLAB6[ind.componente]} no mapa \xD7<br><span class="note">${escapar(ind.rotulo)}</span></th>` : "";
+      const cabeca = i3 === 0 ? `<th scope="rowgroup" rowspan="2">${CLAB7[ind.componente]} no mapa \xD7<br><span class="note">${escapar(ind.rotulo)}</span></th>` : "";
       return `<tr>${cabeca}<th scope="row">por ${nivel === "ap" ? "AP" : "hex\xE1gono"}</th>${celulas}</tr>`;
     })
   ).join("");
-  el2.innerHTML = `
+  el2.innerHTML = `${resumoDiferenca(cad, analises.diferenca, ano)}
     <p class="sub" id="f3-resposta-cad">${escapar(frasePrincipal(cad))}</p>
     <div class="como-ler"><b>A regra, definida antes de olhar o resultado:</b> correla\xE7\xE3o de Spearman (compara s\xF3 a ordem: quem tem mais num lado tamb\xE9m tem mais no outro; 1 = mesma ordem, 0 = sem rela\xE7\xE3o) de ${formatar(cad.regra.limiar_forte, 1)} ou mais = \u201Cconcordam\u201D; de ${formatar(cad.regra.limiar_parcial, 1)} at\xE9 ${formatar(cad.regra.limiar_forte, 1)} = \u201Cconcordam em parte\u201D; abaixo disso = \u201Cquase n\xE3o concordam\u201D. S\xF3 entram \xE1reas com ${formatar(cad.min_familias, 0)} fam\xEDlias ou mais e compara\xE7\xF5es com ${formatar(cad.regra.min_unidades, 0)} \xE1reas ou mais. AP = \xE1rea de pondera\xE7\xE3o.</div>
     <div class="tabela-rolavel"><table class="grade-cad"><thead><tr><th></th><th></th>${FAIXAS.map((f4) => `<th>${NOME_FAIXA[f4]}</th>`).join("")}</tr></thead><tbody>${corpoTabela}</tbody></table></div>
     <div class="como-ler">Cobertura = fam\xEDlias do cadastro por 100 domic\xEDlios do mapa. As tr\xEAs faixas dividem as \xE1reas em ter\xE7os, da menor para a maior cobertura. Clique numa c\xE9lula para ver os pontos dela abaixo.</div>
     <h3>Ponto a ponto</h3>
     <div class="ctl-cad">
-      <label>Indicador do cadastro <select id="f3-cad-ind">${cad.indicadores.map((i3) => `<option value="${attr(i3.id)}">${CLAB6[i3.componente]}: ${escapar(i3.rotulo)}</option>`).join("")}</select></label>
+      <label>Indicador do cadastro <select id="f3-cad-ind">${cad.indicadores.map((i3) => `<option value="${attr(i3.id)}">${CLAB7[i3.componente]}: ${escapar(i3.rotulo)}</option>`).join("")}</select></label>
       <div class="seg" role="group" aria-label="Unidade da compara\xE7\xE3o" id="f3-cad-nivel"><button type="button" data-v="ap">Por AP</button><button type="button" data-v="hexagono">Por hex\xE1gono</button></div>
       <div class="seg" role="group" aria-label="Faixa de cobertura" id="f3-cad-faixa">${FAIXAS.map((f4) => `<button type="button" data-v="${f4}">${NOME_FAIXA[f4]}</button>`).join("")}</div>
     </div>
@@ -107346,7 +107683,7 @@ function renderizarComparacaoCadunico(el2, { analises, linhas, apMap, manifesto 
     const svg = create("svg").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", "100%").attr("role", "img").attr("aria-label", "Mapa e Cadastro \xDAnico, \xE1rea por \xE1rea");
     svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H4 - m4.b})`).call(axisBottom(x5).ticks(6).tickFormat((v4) => formatar(v4, x5.domain()[1] < 5 ? 1 : 0)));
     svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).ticks(5).tickFormat((v4) => formatar(v4, y5.domain()[1] < 5 ? 1 : 0)));
-    svg.append("text").attr("x", W4 - m4.r).attr("y", H4 - 4).attr("text-anchor", "end").text(`mapa: ${CLAB6[ind.componente].toLowerCase()} por 100 domic\xEDlios`);
+    svg.append("text").attr("x", W4 - m4.r).attr("y", H4 - 4).attr("text-anchor", "end").text(`mapa: ${CLAB7[ind.componente].toLowerCase()} por 100 domic\xEDlios`);
     svg.append("text").attr("x", 4).attr("y", 11).text("cadastro: % das fam\xEDlias");
     const dentro = (d3) => faixa === "todas" || d3.faixa === faixa;
     const gp2 = svg.append("g").selectAll("circle").data([...todos].sort((a5, b12) => dentro(a5) - dentro(b12))).join("circle").attr("cx", (d3) => x5(d3.modelo)).attr("cy", (d3) => y5(d3.cadastro)).attr("r", nivel === "ap" ? 4 : 2.5).attr("data-dentro", (d3) => String(dentro(d3))).attr("fill", (d3) => dentro(d3) ? css7("--accent") : css7("--muted")).attr("opacity", (d3) => dentro(d3) ? 0.7 : 0.12);
@@ -107395,7 +107732,7 @@ function renderizarComparacaoCadunico(el2, { analises, linhas, apMap, manifesto 
 
 // src/js/dados/confiabilidade.js
 var COMPONENTES_MODELO = ["coabitacao", "onus", "precariedade"];
-var CLAB7 = { coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
+var CLAB8 = { coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
 var INDICADOR_FJP_POR_COMPONENTE = { coabitacao: "coabitacao", onus: "onus", precariedade: "habitacao_precaria" };
 function veredictoPergunta1(qualidade, referenciaFjp, componente) {
   const pontePonto = (qualidade.ponte ?? []).find((p4) => p4.indicador === componente);
@@ -107637,7 +107974,7 @@ function renderizarSigilo(el2, sigilo) {
 }
 function renderizarAps(el2, aps) {
   el2.innerHTML = aps.map(
-    (a5) => `<div class="cartao-f3" ${dica(CLAB7[a5.componente] ?? a5.componente, `${formatar(a5.n_aps, 0)} APs`, `${formatar(a5.n_ressalva, 0)} com ressalva \xB7 ${formatar(a5.n_sem_direta, 0)} sem amostra direta`)}><div class="k">${CLAB7[a5.componente] ?? a5.componente}</div>
+    (a5) => `<div class="cartao-f3" ${dica(CLAB8[a5.componente] ?? a5.componente, `${formatar(a5.n_aps, 0)} APs`, `${formatar(a5.n_ressalva, 0)} com ressalva \xB7 ${formatar(a5.n_sem_direta, 0)} sem amostra direta`)}><div class="k">${CLAB8[a5.componente] ?? a5.componente}</div>
         <div class="v" data-num="${a5.n_aps}">${formatar(a5.n_aps, 0)} APs</div>
         <div class="sub">${formatar(a5.n_ressalva, 0)} com ressalva \xB7 ${formatar(a5.n_sem_direta, 0)} sem amostra direta</div></div>`
   ).join("");
@@ -107737,7 +108074,7 @@ function renderizarVereditos(el2, { qualidade, referenciaFjp, modelo, manifesto,
           </button></td>`
     ).join("")}</tr>`
   ).join("");
-  el2.innerHTML = `<table class="grade-vereditos"><thead><tr><th></th>${componentes.map((c3) => `<th>${CLAB7[c3]}</th>`).join("")}</tr></thead>
+  el2.innerHTML = `<table class="grade-vereditos"><thead><tr><th></th>${componentes.map((c3) => `<th>${CLAB8[c3]}</th>`).join("")}</tr></thead>
     <tbody>${linhasHtml}
       <tr><th scope="row">4. O que ainda n\xE3o sabemos</th><td colspan="${componentes.length}"><button type="button" class="vereditocel" data-secao="3"><span class="numero">${formatar(p4.numero, 0)} achados p\xFAblicos</span></button></td></tr>
     </tbody></table>`;
@@ -107780,7 +108117,7 @@ function ligarNavegacaoSecoes() {
   irParaSecao(hash >= 0 ? hash : 0, { rolar: hash >= 0 });
 }
 function fraseResposta(cels, rotuloVerbo) {
-  const partes = cels.map((c3) => `${CLAB7[c3.c]} ${c3.veredicto ?? "\u2014"}`);
+  const partes = cels.map((c3) => `${CLAB8[c3.c]} ${c3.veredicto ?? "\u2014"}`);
   return `${rotuloVerbo}: ${partes.join("; ")}.`;
 }
 function linhaPergunta(titulo, respostaHtml, significado, { recolhido = false } = {}) {
@@ -107871,10 +108208,10 @@ function renderizarHeatmap(el2, spearman2, manifesto, modelo) {
     const cel = (i3, j4) => {
       const v4 = matriz[i3][j4];
       const dest = destaque.has(periodos[i3]) || destaque.has(periodos[j4]) ? " destaque-periodo" : "";
-      return `<td class="hm-cel${dest}" style="background:${cor(v4)} !important;color:var(--ink) !important" data-num="${v4 ?? ""}" data-dica-titulo="${attr(CLAB7[comp] ?? comp)}: ${attr(rotuloPeriodo2(periodos[i3]))} \xD7 ${attr(rotuloPeriodo2(periodos[j4]))}" data-dica-valor="Spearman ${v4 == null ? "sem dado" : attr(formatar(v4, 3))}" ${v4 != null && v4 < escala.min ? `data-dica-base="abaixo de ${minimo} (fora da escala de cor)"` : ""}>${v4 == null ? "\u2014" : formatar(v4, 3)}</td>`;
+      return `<td class="hm-cel${dest}" style="background:${cor(v4)} !important;color:var(--ink) !important" data-num="${v4 ?? ""}" data-dica-titulo="${attr(CLAB8[comp] ?? comp)}: ${attr(rotuloPeriodo2(periodos[i3]))} \xD7 ${attr(rotuloPeriodo2(periodos[j4]))}" data-dica-valor="Spearman ${v4 == null ? "sem dado" : attr(formatar(v4, 3))}" ${v4 != null && v4 < escala.min ? `data-dica-base="abaixo de ${minimo} (fora da escala de cor)"` : ""}>${v4 == null ? "\u2014" : formatar(v4, 3)}</td>`;
     };
     const th2 = (p4) => `<th class="${destaque.has(p4) ? "destaque-periodo" : ""}">${rotuloCurto(rotuloPeriodo2(p4))}</th>`;
-    return `<div class="hm-bloco"><header class="graf-cab"><h4>${CLAB7[comp] ?? comp}</h4></header>
+    return `<div class="hm-bloco"><header class="graf-cab"><h4>${CLAB8[comp] ?? comp}</h4></header>
         <div class="grafico-dica">Cada c\xE9lula compara dois per\xEDodos: o quanto a ordem dos hex\xE1gonos (quem tem mais ou menos d\xE9ficit) se mant\xE9m entre eles. 1 = mesma ordem; cor mais forte = mais parecida. A escala de cor vai de ${minimo} a 1,0. Os per\xEDodos com estoque de outra fonte est\xE3o destacados.</div>
         <table class="ponte hm" data-grafico="heatmap"><thead><tr><th></th>${periodos.map(th2).join("")}</tr></thead>
         <tbody>${periodos.map((p4, i3) => `<tr>${th2(p4)}${periodos.map((_p3, j4) => cel(i3, j4)).join("")}</tr>`).join("")}</tbody></table></div>`;
@@ -107910,10 +108247,10 @@ function renderizarSpearmanLinhas(el2, spearman2, manifesto) {
   const linhas = series.map((sr2) => {
     const cor = css8(COR_COMPONENTE2[sr2.componente] ?? "--accent");
     const caminho = line().x((p4) => x5(p4.periodo.id)).y((p4) => y5(p4.valor))(sr2.pontos);
-    const pontos = sr2.pontos.map((p4) => `<circle cx="${x5(p4.periodo.id)}" cy="${y5(p4.valor)}" r="3.5" fill="${cor}"/><circle cx="${x5(p4.periodo.id)}" cy="${y5(p4.valor)}" r="9" fill="transparent" data-dica-titulo="${attr(CLAB7[sr2.componente] ?? sr2.componente)}: ${attr(p4.periodo.rotulo)} contra ${attr(base.rotulo)}" data-dica-valor="Spearman ${attr(formatar(p4.valor, 3))}"/>`).join("");
+    const pontos = sr2.pontos.map((p4) => `<circle cx="${x5(p4.periodo.id)}" cy="${y5(p4.valor)}" r="3.5" fill="${cor}"/><circle cx="${x5(p4.periodo.id)}" cy="${y5(p4.valor)}" r="9" fill="transparent" data-dica-titulo="${attr(CLAB8[sr2.componente] ?? sr2.componente)}: ${attr(p4.periodo.rotulo)} contra ${attr(base.rotulo)}" data-dica-valor="Spearman ${attr(formatar(p4.valor, 3))}"/>`).join("");
     return `<path d="${caminho}" fill="none" stroke="${cor}" stroke-width="1.8"/>${pontos}`;
   }).join("");
-  const chaves = series.map((sr2) => `<span class="hm-chave"><span class="sw" style="background:${css8(COR_COMPONENTE2[sr2.componente] ?? "--accent")}"></span>${CLAB7[sr2.componente] ?? sr2.componente}</span>`).join("");
+  const chaves = series.map((sr2) => `<span class="hm-chave"><span class="sw" style="background:${css8(COR_COMPONENTE2[sr2.componente] ?? "--accent")}"></span>${CLAB8[sr2.componente] ?? sr2.componente}</span>`).join("");
   el2.innerHTML = `<header class="graf-cab"><h4>Cada ano contra ${base.rotulo}</h4></header>
     <div class="grafico-dica">Spearman de cada ano contra ${base.rotulo}, uma linha por componente: quanto mais baixa a linha, menos a ordem dos hex\xE1gonos se parece com a de ${base.rotulo}. Passe o mouse num ponto para ver o valor.</div>
     <svg data-grafico="spearman-linhas" viewBox="0 0 ${W4} ${H4}" width="100%" role="img" aria-label="Spearman de cada ano contra ${base.rotulo}, por componente">${eixoY}${eixoX}${linhas}</svg>
@@ -107931,16 +108268,16 @@ function renderizarRazoes(el2, razoes, manifesto) {
     const y5 = linear2().domain([0, Math.max(limite * 1.1, 1)]).nice().range([H4 - m4.b, m4.t]);
     const ticksY = ticks(0, y5.domain()[1], 4);
     const eixoY = ticksY.map((t5) => `<text x="${m4.l - 4}" y="${y5(t5)}" text-anchor="end" dominant-baseline="middle" font-size="9">${formatar(t5, 1)}</text>`).join("");
-    const svg = `<svg data-grafico="razoes" viewBox="0 0 ${W4} ${H4}" width="100%" height="${H4}" role="img" aria-label="Raz\xE3o do total por hex\xE1gono, ${CLAB7[comp]}">
+    const svg = `<svg data-grafico="razoes" viewBox="0 0 ${W4} ${H4}" width="100%" height="${H4}" role="img" aria-label="Raz\xE3o do total por hex\xE1gono, ${CLAB8[comp]}">
         ${eixoY}
         <line x1="${m4.l}" x2="${W4 - m4.r}" y1="${y5(1)}" y2="${y5(1)}" stroke="${css8("--line")}" stroke-dasharray="2,3"/>
         ${linhas.map(
       (l3) => `<line x1="${x5(l3.periodo) + x5.bandwidth() / 2}" x2="${x5(l3.periodo) + x5.bandwidth() / 2}" y1="${y5(Math.min(l3.p95, limite))}" y2="${y5(Math.min(l3.p5, limite))}" stroke="${css8("--ink")}" stroke-width="2"/>
-                <circle cx="${x5(l3.periodo) + x5.bandwidth() / 2}" cy="${y5(Math.min(l3.mediana, limite))}" r="3" fill="${css8("--accent")}"/><rect x="${x5(l3.periodo)}" y="${m4.t}" width="${x5.bandwidth()}" height="${H4 - m4.b - m4.t}" fill="transparent" data-dica-titulo="${attr(CLAB7[comp] ?? comp)}: ${attr(rotuloPeriodo2(l3.periodo))} \xF7 2022" data-dica-valor="mediana ${attr(formatar(l3.mediana, 2))} \xB7 raz\xE3o dos totais ${attr(formatar(l3.razao_total, 2))}" data-dica-faixa="${attr(formatar(l3.p5, 2))} a ${attr(formatar(l3.p95, 2))} (p5\u2013p95)" data-dica-base="${attr(formatar(l3.n_hexagonos, 0))} hex\xE1gonos"/>`
+                <circle cx="${x5(l3.periodo) + x5.bandwidth() / 2}" cy="${y5(Math.min(l3.mediana, limite))}" r="3" fill="${css8("--accent")}"/><rect x="${x5(l3.periodo)}" y="${m4.t}" width="${x5.bandwidth()}" height="${H4 - m4.b - m4.t}" fill="transparent" data-dica-titulo="${attr(CLAB8[comp] ?? comp)}: ${attr(rotuloPeriodo2(l3.periodo))} \xF7 2022" data-dica-valor="mediana ${attr(formatar(l3.mediana, 2))} \xB7 raz\xE3o dos totais ${attr(formatar(l3.razao_total, 2))}" data-dica-faixa="${attr(formatar(l3.p5, 2))} a ${attr(formatar(l3.p95, 2))} (p5\u2013p95)" data-dica-base="${attr(formatar(l3.n_hexagonos, 0))} hex\xE1gonos"/>`
     ).join("")}
         ${linhas.map((l3, i3) => `<text x="${x5(l3.periodo) + x5.bandwidth() / 2}" y="${H4 - 6}" text-anchor="middle" font-size="9" transform="${linhas.length > 4 ? `rotate(-30, ${x5(l3.periodo) + x5.bandwidth() / 2}, ${H4 - 6})` : ""}">${rotuloPeriodo2(l3.periodo)}</text>`).join("")}
       </svg>`;
-    return `<div class="mini"><header class="graf-cab"><h4>${CLAB7[comp] ?? comp}</h4></header><div class="grafico-dica">Ponto = mediana da raz\xE3o (ano \xF7 2022) do total por hex\xE1gono; haste = p5\u2013p95; linha pontilhada = sem mudan\xE7a (raz\xE3o 1). Passe o mouse numa coluna para ver os valores.</div>${svg}</div>`;
+    return `<div class="mini"><header class="graf-cab"><h4>${CLAB8[comp] ?? comp}</h4></header><div class="grafico-dica">Ponto = mediana da raz\xE3o (ano \xF7 2022) do total por hex\xE1gono; haste = p5\u2013p95; linha pontilhada = sem mudan\xE7a (raz\xE3o 1). Passe o mouse numa coluna para ver os valores.</div>${svg}</div>`;
   }).join("");
   instalarAjudas(el2);
   ligarDicaPorAtributos(el2);
@@ -108018,7 +108355,7 @@ async function iniciarConfiabilidade() {
 
 // src/js/dados/metodologia.js
 var COMPONENTES_MODELO2 = ["coabitacao", "onus", "precariedade"];
-var CLAB8 = { coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
+var CLAB9 = { coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
 function resolverEtapa(etapas, chave) {
   if (etapas.some((e70) => e70.id === chave)) return [chave];
   return etapas.filter((e70) => e70.saidas?.includes(chave)).map((e70) => e70.id);
@@ -108572,15 +108909,35 @@ async function renderizarRastreio(el2, manifesto, edicaoOrigem, versaoSite) {
 function montarInternaHtml(modelo) {
   const cartoes = COMPONENTES_MODELO2.map((c3) => {
     const interno = modelo[c3]?.interno;
-    if (!interno) return `<div class="cartao-f3"><div class="k">${CLAB8[c3]}</div><div class="sub">sem dados internos registrados</div></div>`;
+    if (!interno) return `<div class="cartao-f3"><div class="k">${CLAB9[c3]}</div><div class="sub">sem dados internos registrados</div></div>`;
     const itens = Object.entries(interno).map(([k5, v4]) => `<span class="pill info">${k5}: ${typeof v4 === "number" ? formatar(v4, 2) : v4}</span>`).join("");
-    return `<div class="cartao-f3"><div class="k">${CLAB8[c3]}</div><div class="pills">${itens}</div></div>`;
+    return `<div class="cartao-f3"><div class="k">${CLAB9[c3]}</div><div class="pills">${itens}</div></div>`;
   }).join("");
   return `<div class="aviso-interno">Aten\xE7\xE3o: desfecho interno, n\xE3o publicado.</div><div class="cartoes-f3">${cartoes}</div>`;
 }
 function renderizarInterna(el2, modelo) {
   if (!el2) return;
   el2.innerHTML = montarInternaHtml(modelo);
+}
+function renderizarTextoDiferenca(bloco, manifesto, cad) {
+  if (!bloco) return;
+  if (!temDiferenca(manifesto) || !cad.diferenca) {
+    bloco.remove();
+    return;
+  }
+  const d3 = cad.domicilios_ibge;
+  const preencher = (chave, texto) => bloco.querySelectorAll(`[data-dif="${chave}"]`).forEach((e70) => e70.textContent = texto);
+  preencher("ano", manifesto.periodos.find((p4) => p4.id === cad.periodo_comparacao)?.rotulo ?? cad.periodo_comparacao);
+  preencher("faixa", formatar(cad.diferenca.faixa_parecidos, 0));
+  preencher("ocupados", formatar(d3.ocupados, 0));
+  preencher("censo", formatar(d3.censo_2022, 0));
+  preencher("retrato", String(cad.retrato).split("-").reverse().join("/"));
+  preencher("setores_sem", `${formatar(d3.setores_sem_domicilios, 0)} ${d3.setores_sem_domicilios === 1 ? "setor" : "setores"}`);
+  preencher("familias_sem", `${formatar(100 * d3.familias_sem_domicilios, 2)}%`);
+  preencher("min_familias", formatar(cad.min_familias, 0));
+  const geo = textoGeorreferenciadas(cad.georreferenciadas);
+  if (geo) preencher("georreferenciadas", geo);
+  bloco.hidden = false;
 }
 async function renderizarTextosAnalises(manifesto, origem) {
   const caixa = $7("met-analises");
@@ -108600,6 +108957,7 @@ async function renderizarTextosAnalises(manifesto, origem) {
   preencher('[data-cad="limiar_parcial"]', formatar(cad.regra.limiar_parcial, 1));
   const NOME = { coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
   caixa.querySelector("#met-quadro-cadunico tbody").innerHTML = cad.indicadores.map((i3) => `<tr><th scope="row">${NOME[i3.componente] ?? escapar(i3.componente)}</th><td>${escapar(i3.rotulo)}</td></tr>`).join("");
+  renderizarTextoDiferenca(caixa.querySelector("#met-cadunico-diferenca"), manifesto, cad);
   caixa.dataset.pronto = "true";
 }
 async function iniciarMetodologia() {
@@ -108618,7 +108976,7 @@ async function iniciarMetodologia() {
   renderizarParametros($7("met-parametros"), manifesto);
   await renderizarTextosAnalises(manifesto, edicao.origem);
   if (["#medidas-de-qualidade", "#agrupamentos", "#cadastro-unico"].includes(window.location.hash)) $7(window.location.hash.slice(1))?.scrollIntoView();
-  await renderizarRastreio($7("met-rastreio"), manifesto, edicao.origem, "8774fa92a40f8f5447e7c3db6c8f929694e07218");
+  await renderizarRastreio($7("met-rastreio"), manifesto, edicao.origem, "62391406c16fef51e5096e90398b047ec3a91a67");
   renderizarInterna($7("met-interna"), modelo);
 }
 
