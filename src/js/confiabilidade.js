@@ -4,7 +4,7 @@ import { carregarJSON, escolherDominioEEdicao } from "./dados/pacote.js";
 import {
   BLOCOS_MODELO, CLAB, blocoModelo, achadosPublicos, limiteEixoP99,
   veredictoPergunta1, veredictoPergunta2, veredictoPergunta3, veredictoPergunta4, matrizOqueFalta,
-  ESCALA_SPEARMAN, posicaoSpearman, fraseAnoMenosParecido, spearmanContraBase,
+  escalaSpearman, posicaoSpearman, fraseSerie, spearmanContraBase, variaveisNaoUsadas,
 } from "./dados/confiabilidade.js";
 import { instalarAjudas, ligarDicaPorAtributos, marcarGrafico, attr } from "./ui/ajuda.js";
 import { renderizarFjp } from "./ui/fjp.js";
@@ -85,17 +85,21 @@ function renderizarCnefe(el, cnefe) {
 }
 
 /** Matriz "o que falta" (N12): variável × período, em linguagem simples. */
-function renderizarOqueFalta(el, qualidade, manifesto) {
-  const matriz = matrizOqueFalta(qualidade, manifesto);
+function renderizarOqueFalta(el, qualidade, manifesto, modelo) {
+  const matriz = matrizOqueFalta(qualidade, manifesto, modelo);
   if (!matriz.length) {
     el.innerHTML = `<p class="empty">Sem lacunas registradas neste pacote.</p>`;
     return;
   }
+  const fora = variaveisNaoUsadas(qualidade, modelo);
+  const nota = fora.length
+    ? `<p class="sub" id="f3-nao-usadas">Coletadas, mas não usadas por nenhum modelo em uso neste domínio: ${fora.map((v) => rotulo(v)).join(", ")}.</p>`
+    : "";
   el.innerHTML = `<table class="grade-oquefalta"><thead><tr><th>Variável</th>${manifesto.periodos
     .map((p) => `<th>${p.rotulo}</th>`)
     .join("")}</tr></thead><tbody>${matriz
     .map((linha) => `<tr><td>${rotulo(linha.variavel)}</td>${linha.celulas.map((c, i) => `<td ${dica(`${rotulo(linha.variavel)} · ${manifesto.periodos[i]?.rotulo ?? ""}`, c.uso)}>${c.uso}</td>`).join("")}</tr>`)
-    .join("")}</tbody></table>`;
+    .join("")}</tbody></table>${nota}`;
   marcarGrafico(el, "tabela-oquefalta");
 }
 
@@ -363,26 +367,28 @@ function formatarListaImportancia(importancia) {
  * valor na dica do mouse, anos de estoque de outra fonte destacados), uma frase
  * gerada do pacote e, ao lado, o Spearman de cada ano contra o primeiro ano.
  */
-function renderizarHeatmap(el, spearman, manifesto) {
+function renderizarHeatmap(el, spearman, manifesto, modelo) {
   const rotuloPeriodo = (id) => manifesto.periodos.find((p) => p.id === id)?.rotulo ?? id;
   const destaque = new Set(manifesto.periodos.filter((p) => p.marcas?.includes("fonte_estoque_diferente")).map((p) => p.id));
-  const cor = (v) => (v == null ? css("--line") : d3.interpolateRgb(css("--warn-soft"), css("--accent"))(posicaoSpearman(v)));
+  const escala = escalaSpearman(spearman);
+  const minimo = formatar(escala.min, escala.min === 0.8 ? 1 : 2);
+  const cor = (v) => (v == null ? css("--line") : d3.interpolateRgb(css("--warn-soft"), css("--accent"))(posicaoSpearman(v, escala)));
   const matrizes = Object.entries(spearman)
     .map(([comp, { periodos, matriz }]) => {
       const cel = (i, j) => {
         const v = matriz[i][j];
         const dest = destaque.has(periodos[i]) || destaque.has(periodos[j]) ? " destaque-periodo" : "";
-        return `<td class="hm-cel${dest}" style="background:${cor(v)} !important;color:var(--ink) !important" data-num="${v ?? ""}" data-dica-titulo="${attr(CLAB[comp] ?? comp)}: ${attr(rotuloPeriodo(periodos[i]))} × ${attr(rotuloPeriodo(periodos[j]))}" data-dica-valor="Spearman ${v == null ? "sem dado" : attr(formatar(v, 3))}" ${v != null && v < ESCALA_SPEARMAN.min ? 'data-dica-base="abaixo de 0,8 (fora da escala de cor)"' : ""}>${v == null ? "—" : formatar(v, 2)}</td>`;
+        return `<td class="hm-cel${dest}" style="background:${cor(v)} !important;color:var(--ink) !important" data-num="${v ?? ""}" data-dica-titulo="${attr(CLAB[comp] ?? comp)}: ${attr(rotuloPeriodo(periodos[i]))} × ${attr(rotuloPeriodo(periodos[j]))}" data-dica-valor="Spearman ${v == null ? "sem dado" : attr(formatar(v, 3))}" ${v != null && v < escala.min ? `data-dica-base="abaixo de ${minimo} (fora da escala de cor)"` : ""}>${v == null ? "—" : formatar(v, 3)}</td>`;
       };
       const th = (p) => `<th class="${destaque.has(p) ? "destaque-periodo" : ""}">${rotuloCurto(rotuloPeriodo(p))}</th>`;
       return `<div class="hm-bloco"><header class="graf-cab"><h4>${CLAB[comp] ?? comp}</h4></header>
-        <div class="grafico-dica">Cada célula compara dois períodos: o quanto a ordem dos hexágonos (quem tem mais ou menos déficit) se mantém entre eles. 1 = mesma ordem; cor mais forte = mais parecida. A escala de cor vai de 0,8 a 1,0. Os períodos com estoque de outra fonte estão destacados.</div>
+        <div class="grafico-dica">Cada célula compara dois períodos: o quanto a ordem dos hexágonos (quem tem mais ou menos déficit) se mantém entre eles. 1 = mesma ordem; cor mais forte = mais parecida. A escala de cor vai de ${minimo} a 1,0. Os períodos com estoque de outra fonte estão destacados.</div>
         <table class="ponte hm" data-grafico="heatmap"><thead><tr><th></th>${periodos.map(th).join("")}</tr></thead>
         <tbody>${periodos.map((p, i) => `<tr>${th(p)}${periodos.map((_p, j) => cel(i, j)).join("")}</tr>`).join("")}</tbody></table></div>`;
     })
     .join("");
-  const legenda = `<div class="hm-legenda" aria-label="Escala de cor do Spearman, de 0,8 a 1,0"><span>0,8 ou menos</span><span class="hm-rampa" style="background:linear-gradient(to right, ${css("--warn-soft")}, ${css("--accent")})"></span><span>1,0</span></div>`;
-  const frase = fraseAnoMenosParecido(spearman, manifesto);
+  const legenda = `<div class="hm-legenda" aria-label="Escala de cor do Spearman, de ${minimo} a 1,0"><span>${minimo} ou menos</span><span class="hm-rampa" style="background:linear-gradient(to right, ${css("--warn-soft")}, ${css("--accent")})"></span><span>1,0</span></div>`;
+  const frase = fraseSerie(spearman, manifesto, modelo);
   el.innerHTML = `${frase ? `<p class="sub" id="f3-frase-spearman">${frase}</p>` : ""}${legenda}
     <div class="spearman-layout"><div class="hm-matrizes">${matrizes}</div><div class="hm-linhas" id="f3-spearman-linhas"></div></div>`;
   renderizarSpearmanLinhas($("f3-spearman-linhas"), spearman, manifesto);
@@ -406,8 +412,11 @@ function renderizarSpearmanLinhas(el, spearman, manifesto) {
   const H = 190;
   const m = { l: 38, r: 10, t: 10, b: 24 };
   const x = d3.scalePoint().domain(anos.map((p) => p.id)).range([m.l + 8, W - m.r - 8]);
-  const y = d3.scaleLinear().domain([Math.min(ESCALA_SPEARMAN.min, Math.floor((d3.min(todos) - 0.01) * 20) / 20), 1]).range([H - m.b, m.t]);
-  const eixoY = d3.ticks(y.domain()[0], 1, 4).map((t) => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}" stroke="${css("--line")}" stroke-width="0.5"/><text x="${m.l - 4}" y="${y(t)}" text-anchor="end" dominant-baseline="middle" font-size="9" fill="${css("--muted")}">${formatar(t, 2)}</text>`).join("");
+  const escala = escalaSpearman(spearman);
+  const piso = escala.min === 0.8 ? Math.min(escala.min, Math.floor((d3.min(todos) - 0.01) * 20) / 20) : escala.min;
+  const casas = escala.min === 0.8 ? 2 : 3;
+  const y = d3.scaleLinear().domain([piso, 1]).range([H - m.b, m.t]);
+  const eixoY = d3.ticks(y.domain()[0], 1, 4).map((t) => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}" stroke="${css("--line")}" stroke-width="0.5"/><text x="${m.l - 4}" y="${y(t)}" text-anchor="end" dominant-baseline="middle" font-size="9" fill="${css("--muted")}">${formatar(t, casas)}</text>`).join("");
   const eixoX = anos.map((p) => `<text x="${x(p.id)}" y="${H - 8}" text-anchor="middle" font-size="9" fill="${css("--muted")}">${p.rotulo}</text>`).join("");
   const linhas = series
     .map((sr) => {
@@ -491,10 +500,10 @@ export async function iniciarConfiabilidade() {
   renderizarSigilo($("f3-sigilo-cartoes"), qualidade.sigilo);
   renderizarCnefe($("f3-cnefe-cartoes"), qualidade.cnefe);
   renderizarAps($("f3-aps-cartoes"), qualidade.aps);
-  renderizarHeatmap($("f3-heatmap"), consistencia.spearman, manifesto);
+  renderizarHeatmap($("f3-heatmap"), consistencia.spearman, manifesto, modelo);
   renderizarRazoes($("f3-razoes"), consistencia.razoes, manifesto);
   renderizarAchados($("f3-achados"), achados);
-  renderizarOqueFalta($("f3-oquefalta"), qualidade, manifesto);
+  renderizarOqueFalta($("f3-oquefalta"), qualidade, manifesto, modelo);
 
   const { veredictoPergunta1Cels, veredictoPergunta2Cels, veredictoPergunta3Cels } = renderizarVereditos($("f3-grade-vereditos"), {
     qualidade, referenciaFjp, modelo, manifesto, totais, achados,

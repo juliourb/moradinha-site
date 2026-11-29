@@ -8,6 +8,8 @@ import { analisarYamlSimples } from "./util/yamlSimples.js";
 import { sha256Hex } from "./util/hash.js";
 import { formatar } from "./util/formato.js";
 import { instalarAjudas } from "./ui/ajuda.js";
+import { ROTULO_TABELA } from "./util/rotulosTabelas.js";
+import { escapar } from "./util/escapar.js";
 
 /** Grupo (nome do método) → id da seção de texto, anexo A (SPEC_F6). */
 const GRUPO_PARA_TEXTO_ID = {
@@ -54,6 +56,9 @@ function quebrarNomeDuasLinhas(nome, maxCharsPorLinha) {
   if (linha2.length > maxCharsPorLinha) linha2 = `${linha2.slice(0, maxCharsPorLinha - 1)}…`;
   return [linha1, linha2];
 }
+
+/** Nome curto de uma etapa do pipeline: o rótulo da tabela que ela produz, ou o nome do pacote. */
+export const rotuloEtapa = (etapa) => ROTULO_TABELA[etapa.saidas?.[0]] ?? etapa.nome;
 
 /** Linhas de ligação (curvas) entre caixas posicionadas por coluna/linha. */
 function desenharLigacoes(nos, arestas, larguraNo, alturaNo) {
@@ -143,7 +148,8 @@ function renderizarPipeline(el, pipeline, manifesto, config) {
 
   function desenharPainelTabela(grupo, no) {
     painel.innerHTML = `<div class="met-painel-cab"><h4>Tabela</h4>${setas()}</div>
-      <div class="met-tabela-nome">${no.nome}</div>
+      <div class="met-tabela-nome">${escapar(rotuloEtapa(no))}</div>
+      ${no.saidas?.[0] ? `<div class="sub">Tabela <code>${escapar(no.saidas[0])}</code></div>` : ""}
       <div class="sub">Etapa do método: ${grupo.nome}</div>
       <p><button type="button" class="iconbtn" id="met-voltar-grupo">Ver o texto da etapa ${grupo.nome}</button></p>`;
     $("met-voltar-grupo").onclick = () => selecionarGrupo(nomesPresentes.indexOf(grupo.nome));
@@ -195,11 +201,12 @@ function renderizarPipeline(el, pipeline, manifesto, config) {
         .map((n) => {
           const x = n.camada * (LARGURA_NO_SUB + ESPACO_X);
           const y = n.posicao * (ALTURA_NO_SUB + ESPACO_Y);
-          const linhasNome = quebrarNomeDuasLinhas(n.nome, MAX_CHARS_LINHA_SUB);
-          const textoNome = linhasNome.map((l, i) => `<text x="8" y="${18 + i * 13}" font-size="11" fill="${css("--ink")}">${l}</text>`).join("");
-          return `<g class="no-tabela" tabindex="0" role="button" data-id="${n.id}" transform="translate(${x},${y})" aria-label="Tabela ${n.nome}">
+          const rotulo = rotuloEtapa(n);
+          const linhasNome = quebrarNomeDuasLinhas(rotulo, MAX_CHARS_LINHA_SUB);
+          const textoNome = linhasNome.map((l, i) => `<text x="8" y="${18 + i * 13}" font-size="11" fill="${css("--ink")}">${escapar(l)}</text>`).join("");
+          return `<g class="no-tabela" tabindex="0" role="button" data-id="${n.id}" transform="translate(${x},${y})" aria-label="Tabela ${escapar(rotulo)}">
             <rect width="${LARGURA_NO_SUB}" height="${ALTURA_NO_SUB}" rx="8" fill="${css("--surface")}" stroke="${css("--line")}" stroke-width="1.2"/>
-            <title>${n.nome}</title>
+            <title>${escapar(rotulo)}</title>
             ${textoNome}
           </g>`;
         })
@@ -341,6 +348,9 @@ export async function iniciarMetodologia() {
 
   renderizarPipeline(painel, pipeline, manifesto, config);
   renderizarParametros($("met-parametros"), manifesto);
+  // Chegada pelo link "Como cada medida funciona" (Resultados): o grafo, desenhado
+  // acima do quadro, muda a altura da página; rola de novo até o quadro.
+  if (window.location.hash === "#medidas-de-qualidade") $("medidas-de-qualidade")?.scrollIntoView();
   await renderizarRastreio($("met-rastreio"), manifesto, edicao.origem, __VERSAO_SITE__);
   renderizarInterna($("met-interna"), modelo);
 }

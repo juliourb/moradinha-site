@@ -12969,7 +12969,9 @@ function montarEstrutura({ hexRows, baseRows, qualRows, atrRows, apRows }) {
       fracaoSigilo: q4.fracao_sigilo ?? null,
       nSetores: q4.n_setores == null ? null : Number(q4.n_setores),
       fonteEstoque: q4.fonte_estoque,
-      gEstoque: q4.g_estoque ?? null,
+      // Razão sem número finito (base de 2022 igual a zero) é "sem razão": entraria
+      // nos gráficos e no mapa como infinito e esvaziava o histograma.
+      gEstoque: Number.isFinite(q4.g_estoque) ? q4.g_estoque : null,
       hexNovo: q4.hex_novo,
       enderecosCnefe: q4.enderecos_cnefe ?? null
     };
@@ -64495,8 +64497,8 @@ var Geometry = class {
     }
     let vertexCount = Infinity;
     for (const attribute of Object.values(attributes)) {
-      const { value: value2, size, constant: constant5 } = attribute;
-      if (!constant5 && value2 && size !== void 0 && size >= 1) {
+      const { value: value2, size, constant: constant6 } = attribute;
+      if (!constant6 && value2 && size !== void 0 && size >= 1) {
         vertexCount = Math.min(vertexCount, value2.length / size);
       }
     }
@@ -72534,9 +72536,9 @@ var WEBGLVertexArray = class _WEBGLVertexArray extends VertexArray {
    */
   _applyConstantAttributes() {
     for (let location2 = 0; location2 < this.maxVertexAttributes; ++location2) {
-      const constant5 = this.attributes[location2];
-      if (ArrayBuffer.isView(constant5)) {
-        this.device.setConstantAttributeWebGL(location2, constant5);
+      const constant6 = this.attributes[location2];
+      if (ArrayBuffer.isView(constant6)) {
+        this.device.setConstantAttributeWebGL(location2, constant6);
       }
     }
   }
@@ -73189,23 +73191,23 @@ var WebGLDevice = class extends Device {
    * so they need to be updated before every render
    * @todo - remember/cache values to avoid setting them unnecessarily?
    */
-  setConstantAttributeWebGL(location2, constant5) {
+  setConstantAttributeWebGL(location2, constant6) {
     const maxVertexAttributes = this.limits.maxVertexAttributes;
     this._constants = this._constants || new Array(maxVertexAttributes).fill(null);
     const currentConstant = this._constants[location2];
-    if (currentConstant && compareConstantArrayValues2(currentConstant, constant5)) {
+    if (currentConstant && compareConstantArrayValues2(currentConstant, constant6)) {
       log2.info(1, `setConstantAttributeWebGL(${location2}) could have been skipped, value unchanged`)();
     }
-    this._constants[location2] = constant5;
-    switch (constant5.constructor) {
+    this._constants[location2] = constant6;
+    switch (constant6.constructor) {
       case Float32Array:
-        setConstantFloatArray(this, location2, constant5);
+        setConstantFloatArray(this, location2, constant6);
         break;
       case Int32Array:
-        setConstantIntArray(this, location2, constant5);
+        setConstantIntArray(this, location2, constant6);
         break;
       case Uint32Array:
-        setConstantUintArray(this, location2, constant5);
+        setConstantUintArray(this, location2, constant6);
         break;
       default:
         throw new Error("constant");
@@ -100131,6 +100133,215 @@ function pointer(event, node) {
   return [event.pageX, event.pageY];
 }
 
+// node_modules/d3-drag/dist/d3-drag.mjs
+var nonpassive = { passive: false };
+var nonpassivecapture = { capture: true, passive: false };
+function nopropagation(event) {
+  event.stopImmediatePropagation();
+}
+function noevent(event) {
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}
+function nodrag(view) {
+  var root2 = view.document.documentElement, selection2 = select(view).on("dragstart.drag", noevent, nonpassivecapture);
+  if ("onselectstart" in root2) {
+    selection2.on("selectstart.drag", noevent, nonpassivecapture);
+  } else {
+    root2.__noselect = root2.style.MozUserSelect;
+    root2.style.MozUserSelect = "none";
+  }
+}
+function yesdrag(view, noclick) {
+  var root2 = view.document.documentElement, selection2 = select(view).on("dragstart.drag", null);
+  if (noclick) {
+    selection2.on("click.drag", noevent, nonpassivecapture);
+    setTimeout(function() {
+      selection2.on("click.drag", null);
+    }, 0);
+  }
+  if ("onselectstart" in root2) {
+    selection2.on("selectstart.drag", null);
+  } else {
+    root2.style.MozUserSelect = root2.__noselect;
+    delete root2.__noselect;
+  }
+}
+var constant3 = (x5) => () => x5;
+function DragEvent(type2, {
+  sourceEvent: sourceEvent2,
+  subject,
+  target: target2,
+  identifier,
+  active,
+  x: x5,
+  y: y5,
+  dx: dx2,
+  dy: dy2,
+  dispatch: dispatch2
+}) {
+  Object.defineProperties(this, {
+    type: { value: type2, enumerable: true, configurable: true },
+    sourceEvent: { value: sourceEvent2, enumerable: true, configurable: true },
+    subject: { value: subject, enumerable: true, configurable: true },
+    target: { value: target2, enumerable: true, configurable: true },
+    identifier: { value: identifier, enumerable: true, configurable: true },
+    active: { value: active, enumerable: true, configurable: true },
+    x: { value: x5, enumerable: true, configurable: true },
+    y: { value: y5, enumerable: true, configurable: true },
+    dx: { value: dx2, enumerable: true, configurable: true },
+    dy: { value: dy2, enumerable: true, configurable: true },
+    _: { value: dispatch2 }
+  });
+}
+DragEvent.prototype.on = function() {
+  var value2 = this._.on.apply(this._, arguments);
+  return value2 === this._ ? this : value2;
+};
+function defaultFilter(event) {
+  return !event.ctrlKey && !event.button;
+}
+function defaultContainer() {
+  return this.parentNode;
+}
+function defaultSubject(event, d3) {
+  return d3 == null ? { x: event.x, y: event.y } : d3;
+}
+function defaultTouchable() {
+  return navigator.maxTouchPoints || "ontouchstart" in this;
+}
+function drag() {
+  var filter2 = defaultFilter, container = defaultContainer, subject = defaultSubject, touchable = defaultTouchable, gestures = {}, listeners = dispatch("start", "drag", "end"), active = 0, mousedownx, mousedowny, mousemoving, touchending, clickDistance2 = 0;
+  function drag2(selection2) {
+    selection2.on("mousedown.drag", mousedowned).filter(touchable).on("touchstart.drag", touchstarted).on("touchmove.drag", touchmoved, nonpassive).on("touchend.drag touchcancel.drag", touchended).style("touch-action", "none").style("-webkit-tap-highlight-color", "rgba(0,0,0,0)");
+  }
+  function mousedowned(event, d3) {
+    if (touchending || !filter2.call(this, event, d3)) return;
+    var gesture = beforestart(this, container.call(this, event, d3), event, d3, "mouse");
+    if (!gesture) return;
+    select(event.view).on("mousemove.drag", mousemoved, nonpassivecapture).on("mouseup.drag", mouseupped, nonpassivecapture);
+    nodrag(event.view);
+    nopropagation(event);
+    mousemoving = false;
+    mousedownx = event.clientX;
+    mousedowny = event.clientY;
+    gesture("start", event);
+  }
+  function mousemoved(event) {
+    noevent(event);
+    if (!mousemoving) {
+      var dx2 = event.clientX - mousedownx, dy2 = event.clientY - mousedowny;
+      mousemoving = dx2 * dx2 + dy2 * dy2 > clickDistance2;
+    }
+    gestures.mouse("drag", event);
+  }
+  function mouseupped(event) {
+    select(event.view).on("mousemove.drag mouseup.drag", null);
+    yesdrag(event.view, mousemoving);
+    noevent(event);
+    gestures.mouse("end", event);
+  }
+  function touchstarted(event, d3) {
+    if (!filter2.call(this, event, d3)) return;
+    var touches = event.changedTouches, c3 = container.call(this, event, d3), n3 = touches.length, i3, gesture;
+    for (i3 = 0; i3 < n3; ++i3) {
+      if (gesture = beforestart(this, c3, event, d3, touches[i3].identifier, touches[i3])) {
+        nopropagation(event);
+        gesture("start", event, touches[i3]);
+      }
+    }
+  }
+  function touchmoved(event) {
+    var touches = event.changedTouches, n3 = touches.length, i3, gesture;
+    for (i3 = 0; i3 < n3; ++i3) {
+      if (gesture = gestures[touches[i3].identifier]) {
+        noevent(event);
+        gesture("drag", event, touches[i3]);
+      }
+    }
+  }
+  function touchended(event) {
+    var touches = event.changedTouches, n3 = touches.length, i3, gesture;
+    if (touchending) clearTimeout(touchending);
+    touchending = setTimeout(function() {
+      touchending = null;
+    }, 500);
+    for (i3 = 0; i3 < n3; ++i3) {
+      if (gesture = gestures[touches[i3].identifier]) {
+        nopropagation(event);
+        gesture("end", event, touches[i3]);
+      }
+    }
+  }
+  function beforestart(that, container2, event, d3, identifier, touch) {
+    var dispatch2 = listeners.copy(), p4 = pointer(touch || event, container2), dx2, dy2, s4;
+    if ((s4 = subject.call(that, new DragEvent("beforestart", {
+      sourceEvent: event,
+      target: drag2,
+      identifier,
+      active,
+      x: p4[0],
+      y: p4[1],
+      dx: 0,
+      dy: 0,
+      dispatch: dispatch2
+    }), d3)) == null) return;
+    dx2 = s4.x - p4[0] || 0;
+    dy2 = s4.y - p4[1] || 0;
+    return function gesture(type2, event2, touch2) {
+      var p0 = p4, n3;
+      switch (type2) {
+        case "start":
+          gestures[identifier] = gesture, n3 = active++;
+          break;
+        case "end":
+          delete gestures[identifier], --active;
+        // falls through
+        case "drag":
+          p4 = pointer(touch2 || event2, container2), n3 = active;
+          break;
+      }
+      dispatch2.call(
+        type2,
+        that,
+        new DragEvent(type2, {
+          sourceEvent: event2,
+          subject: s4,
+          target: drag2,
+          identifier,
+          active: n3,
+          x: p4[0] + dx2,
+          y: p4[1] + dy2,
+          dx: p4[0] - p0[0],
+          dy: p4[1] - p0[1],
+          dispatch: dispatch2
+        }),
+        d3
+      );
+    };
+  }
+  drag2.filter = function(_4) {
+    return arguments.length ? (filter2 = typeof _4 === "function" ? _4 : constant3(!!_4), drag2) : filter2;
+  };
+  drag2.container = function(_4) {
+    return arguments.length ? (container = typeof _4 === "function" ? _4 : constant3(_4), drag2) : container;
+  };
+  drag2.subject = function(_4) {
+    return arguments.length ? (subject = typeof _4 === "function" ? _4 : constant3(_4), drag2) : subject;
+  };
+  drag2.touchable = function(_4) {
+    return arguments.length ? (touchable = typeof _4 === "function" ? _4 : constant3(!!_4), drag2) : touchable;
+  };
+  drag2.on = function() {
+    var value2 = listeners.on.apply(listeners, arguments);
+    return value2 === listeners ? drag2 : value2;
+  };
+  drag2.clickDistance = function(_4) {
+    return arguments.length ? (clickDistance2 = (_4 = +_4) * _4, drag2) : Math.sqrt(clickDistance2);
+  };
+  return drag2;
+}
+
 // node_modules/d3-color/dist/d3-color.mjs
 function define(constructor, factory, prototype) {
   constructor.prototype = factory.prototype = prototype;
@@ -100633,7 +100844,7 @@ function basisClosed(values) {
     return basis((t4 - i3 / n3) * n3, v0, v1, v22, v32);
   };
 }
-var constant3 = (x5) => () => x5;
+var constant4 = (x5) => () => x5;
 function linear(a5, d3) {
   return function(t4) {
     return a5 + t4 * d3;
@@ -100646,16 +100857,16 @@ function exponential(a5, b10, y5) {
 }
 function hue$1(a5, b10) {
   var d3 = b10 - a5;
-  return d3 ? linear(a5, d3 > 180 || d3 < -180 ? d3 - 360 * Math.round(d3 / 360) : d3) : constant3(isNaN(a5) ? b10 : a5);
+  return d3 ? linear(a5, d3 > 180 || d3 < -180 ? d3 - 360 * Math.round(d3 / 360) : d3) : constant4(isNaN(a5) ? b10 : a5);
 }
 function gamma(y5) {
   return (y5 = +y5) === 1 ? nogamma : function(a5, b10) {
-    return b10 - a5 ? exponential(a5, b10, y5) : constant3(isNaN(a5) ? b10 : a5);
+    return b10 - a5 ? exponential(a5, b10, y5) : constant4(isNaN(a5) ? b10 : a5);
   };
 }
 function nogamma(a5, b10) {
   var d3 = b10 - a5;
-  return d3 ? linear(a5, d3) : constant3(isNaN(a5) ? b10 : a5);
+  return d3 ? linear(a5, d3) : constant4(isNaN(a5) ? b10 : a5);
 }
 var rgb2 = (function rgbGamma(y5) {
   var color2 = gamma(y5);
@@ -100784,7 +100995,7 @@ function string(a5, b10) {
 }
 function value(a5, b10) {
   var t4 = typeof b10, c3;
-  return b10 == null || t4 === "boolean" ? constant3(b10) : (t4 === "number" ? number3 : t4 === "string" ? (c3 = color(b10)) ? (b10 = c3, rgb2) : string : b10 instanceof color ? rgb2 : b10 instanceof Date ? date : isNumberArray3(b10) ? numberArray : Array.isArray(b10) ? genericArray : typeof b10.valueOf !== "function" && typeof b10.toString !== "function" || isNaN(b10) ? object : number3)(a5, b10);
+  return b10 == null || t4 === "boolean" ? constant4(b10) : (t4 === "number" ? number3 : t4 === "string" ? (c3 = color(b10)) ? (b10 = c3, rgb2) : string : b10 instanceof color ? rgb2 : b10 instanceof Date ? date : isNumberArray3(b10) ? numberArray : Array.isArray(b10) ? genericArray : typeof b10.valueOf !== "function" && typeof b10.toString !== "function" || isNaN(b10) ? object : number3)(a5, b10);
 }
 function round6(a5, b10) {
   return a5 = +a5, b10 = +b10, function(t4) {
@@ -102602,8 +102813,8 @@ function log3() {
 }
 
 // node_modules/d3-shape/dist/d3-shape.mjs
-function constant4(x5) {
-  return function constant5() {
+function constant5(x5) {
+  return function constant6() {
     return x5;
   };
 }
@@ -102676,9 +102887,9 @@ function y4(p4) {
   return p4[1];
 }
 function line(x$1, y$1) {
-  var defined = constant4(true), context = null, curve = curveLinear, output = null, path2 = withPath(line2);
-  x$1 = typeof x$1 === "function" ? x$1 : x$1 === void 0 ? x4 : constant4(x$1);
-  y$1 = typeof y$1 === "function" ? y$1 : y$1 === void 0 ? y4 : constant4(y$1);
+  var defined = constant5(true), context = null, curve = curveLinear, output = null, path2 = withPath(line2);
+  x$1 = typeof x$1 === "function" ? x$1 : x$1 === void 0 ? x4 : constant5(x$1);
+  y$1 = typeof y$1 === "function" ? y$1 : y$1 === void 0 ? y4 : constant5(y$1);
   function line2(data) {
     var i3, n3 = (data = array3(data)).length, d3, defined0 = false, buffer;
     if (context == null) output = curve(buffer = path2());
@@ -102692,13 +102903,13 @@ function line(x$1, y$1) {
     if (buffer) return output = null, buffer + "" || null;
   }
   line2.x = function(_4) {
-    return arguments.length ? (x$1 = typeof _4 === "function" ? _4 : constant4(+_4), line2) : x$1;
+    return arguments.length ? (x$1 = typeof _4 === "function" ? _4 : constant5(+_4), line2) : x$1;
   };
   line2.y = function(_4) {
-    return arguments.length ? (y$1 = typeof _4 === "function" ? _4 : constant4(+_4), line2) : y$1;
+    return arguments.length ? (y$1 = typeof _4 === "function" ? _4 : constant5(+_4), line2) : y$1;
   };
   line2.defined = function(_4) {
-    return arguments.length ? (defined = typeof _4 === "function" ? _4 : constant4(!!_4), line2) : defined;
+    return arguments.length ? (defined = typeof _4 === "function" ? _4 : constant5(!!_4), line2) : defined;
   };
   line2.curve = function(_4) {
     return arguments.length ? (curve = _4, context != null && (output = curve(context)), line2) : curve;
@@ -102767,8 +102978,8 @@ var k4 = 1 / sqrt(12);
 var a4 = (k4 / 2 + 1) * 3;
 function Symbol2(type2, size) {
   let context = null, path2 = withPath(symbol);
-  type2 = typeof type2 === "function" ? type2 : constant4(type2 || circle);
-  size = typeof size === "function" ? size : constant4(size === void 0 ? 64 : +size);
+  type2 = typeof type2 === "function" ? type2 : constant5(type2 || circle);
+  size = typeof size === "function" ? size : constant5(size === void 0 ? 64 : +size);
   function symbol() {
     let buffer;
     if (!context) context = buffer = path2();
@@ -102776,10 +102987,10 @@ function Symbol2(type2, size) {
     if (buffer) return context = null, buffer + "" || null;
   }
   symbol.type = function(_4) {
-    return arguments.length ? (type2 = typeof _4 === "function" ? _4 : constant4(_4), symbol) : type2;
+    return arguments.length ? (type2 = typeof _4 === "function" ? _4 : constant5(_4), symbol) : type2;
   };
   symbol.size = function(_4) {
-    return arguments.length ? (size = typeof _4 === "function" ? _4 : constant4(+_4), symbol) : size;
+    return arguments.length ? (size = typeof _4 === "function" ? _4 : constant5(+_4), symbol) : size;
   };
   symbol.context = function(_4) {
     return arguments.length ? (context = _4 == null ? null : _4, symbol) : context;
@@ -104263,7 +104474,7 @@ function criarMapa({ elementos, manifesto, linhas, ap: ap2, totais, contornosAp,
   function ligarArrasto() {
     const mb2 = elementos.mapboxEl;
     const hd2 = elementos.divider.querySelector("button");
-    const mover = (clienteX) => {
+    const mover2 = (clienteX) => {
       const r3 = mb2.getBoundingClientRect();
       clipPercentual = Math.max(5, Math.min(95, 100 * (clienteX - r3.left) / r3.width));
       elementos.deckB.style.clipPath = `inset(0 0 0 ${clipPercentual}%)`;
@@ -104273,7 +104484,7 @@ function criarMapa({ elementos, manifesto, linhas, ap: ap2, totais, contornosAp,
     hd2.addEventListener("pointerdown", (e67) => {
       e67.preventDefault();
       hd2.setPointerCapture(e67.pointerId);
-      const mv2 = (ev2) => mover(ev2.clientX);
+      const mv2 = (ev2) => mover2(ev2.clientX);
       const up2 = () => {
         hd2.removeEventListener("pointermove", mv2);
         hd2.removeEventListener("pointerup", up2);
@@ -104514,9 +104725,9 @@ function attr(v4) {
 // src/js/ui/pergunta.js
 var NOME_COMPONENTE_CORTINA = { total: "Total", coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
 var AJUDA_MEDIDA_QUALIDADE = Object.freeze({
-  incerteza: "O que mede: quanto a estimativa do hex\xE1gono pode variar. Como se calcula: a largura da faixa de 95% (m\xE1ximo menos m\xEDnimo) dividida pelo valor estimado. Quando desconfiar: acima de 0,7 a faixa j\xE1 \xE9 quase do tamanho do valor; acima de 1, \xE9 maior que ele.",
+  incerteza: "O que mede: quanto a estimativa pode variar por causa da amostra. Como se calcula: a largura da faixa de 95% (m\xE1ximo menos m\xEDnimo) dividida pelo valor estimado. Aten\xE7\xE3o: em um ano isolado \xE9 igual em todos os hex\xE1gonos do componente, porque \xE9 a incerteza do total da cidade, repartida. Quando desconfiar: acima de 0,7 a faixa j\xE1 \xE9 quase do tamanho do valor.",
   qualidade_dado: "O que mede: se o hex\xE1gono tem dado completo. Como se calcula: marca do pacote que separa estimativa plena, parte em sigilo do IBGE (Instituto Brasileiro de Geografia e Estat\xEDstica) e sem dado. Quando desconfiar: com sigilo ou sem dado, o n\xFAmero do hex\xE1gono \xE9 parcial ou n\xE3o existe.",
-  ressalva_ap: "O que mede: se a \xE1rea de pondera\xE7\xE3o (AP, a menor \xE1rea com amostra pr\xF3pria no Censo) do hex\xE1gono tem estimativa fr\xE1gil. Como se calcula: a AP ganha ressalva quando o coeficiente de varia\xE7\xE3o (CV, o erro da amostra dividido pela estimativa) passa de 30% ou quando ela n\xE3o tem estimativa direta. Quando desconfiar: sempre que houver ressalva, o hex\xE1gono herda essa fragilidade.",
+  ressalva_ap: "O que mede: se a \xE1rea de pondera\xE7\xE3o (AP, a menor \xE1rea com amostra pr\xF3pria no Censo) do hex\xE1gono tem estimativa fr\xE1gil. Como se calcula: a AP ganha ressalva quando o coeficiente de varia\xE7\xE3o (CV, o erro da amostra dividido pela estimativa) passa de 30% ou quando a amostra n\xE3o encontrou nenhum caso. Quando desconfiar: sempre que houver ressalva, o hex\xE1gono herda essa fragilidade.",
   cv_ap: "O que mede: a precis\xE3o da amostra do Censo na \xE1rea de pondera\xE7\xE3o (AP) do hex\xE1gono. Como se calcula: coeficiente de varia\xE7\xE3o (CV), o erro-padr\xE3o da estimativa direta da AP dividido pela pr\xF3pria estimativa, em %. Quando desconfiar: acima de 30%, o limiar do protocolo.",
   imputacao: "O que mede: quanto do hex\xE1gono foi preenchido com informa\xE7\xE3o de fora da sua \xE1rea de pondera\xE7\xE3o (AP). Como se calcula: a parte dos domic\xEDlios de 2022 cujo bloco veio da reconstru\xE7\xE3o al\xE9m da AP (munic\xEDpio, conjunto ou divis\xE3o igual). Quando desconfiar: acima de 30% (0,3), boa parte do n\xFAmero n\xE3o vem da pr\xF3pria \xE1rea.",
   estoque: "O que mede: quanto o n\xFAmero de domic\xEDlios do hex\xE1gono mudou desde 2022. Como se calcula: o estoque do per\xEDodo dividido pelo de 2022 (1 = igual; 1,2 = 20% a mais). Quando desconfiar: em valores muito longe de 1 e nos per\xEDodos marcados com estoque vindo de outra fonte.",
@@ -104673,6 +104884,81 @@ function montarSeletorMedida(botao, aoEscolher) {
     });
   }
   return { sincronizar };
+}
+
+// src/js/ui/ampliar.js
+var SIMBOLO_AMPLIAR = "\u2922";
+function ligarAmpliar(dock, redesenhar) {
+  const fundo = document.createElement("div");
+  fundo.className = "ampliado-fundo";
+  fundo.hidden = true;
+  dock.appendChild(fundo);
+  let aberto = null;
+  const marcarJanela = (ligada) => {
+    document.body.classList.toggle("com-ampliado", ligada);
+    for (const dica2 of document.querySelectorAll(".dica-flutuante")) dica2.hidden = true;
+  };
+  function fechar() {
+    if (!aberto) return;
+    const { card, botao, nome } = aberto;
+    aberto = null;
+    card.classList.remove("ampliado");
+    card.removeAttribute("role");
+    card.removeAttribute("aria-modal");
+    card.removeAttribute("aria-label");
+    botao.textContent = SIMBOLO_AMPLIAR;
+    botao.setAttribute("aria-label", `Ampliar o gr\xE1fico ${nome}`);
+    botao.title = "Ampliar";
+    fundo.hidden = true;
+    marcarJanela(false);
+    redesenhar();
+    botao.focus();
+  }
+  function abrir(card, botao, nome) {
+    fechar();
+    if (card.classList.contains("min")) card.querySelector("header [aria-label^='Minimizar']")?.click();
+    aberto = { card, botao, nome };
+    card.classList.add("ampliado");
+    card.setAttribute("role", "dialog");
+    card.setAttribute("aria-modal", "true");
+    card.setAttribute("aria-label", `Gr\xE1fico ampliado: ${nome}`);
+    botao.textContent = "\u2715 Fechar";
+    botao.setAttribute("aria-label", `Fechar o gr\xE1fico ampliado ${nome}`);
+    botao.title = "Fechar";
+    fundo.hidden = false;
+    marcarJanela(true);
+    redesenhar();
+    botao.focus();
+  }
+  for (const card of dock.querySelectorAll(".dcard")) {
+    const header = card.querySelector("header");
+    const nome = header.querySelector("h3").textContent.trim();
+    const grupo = document.createElement("span");
+    grupo.className = "botoes-card";
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.className = "iconbtn btn-ampliar";
+    botao.textContent = SIMBOLO_AMPLIAR;
+    botao.setAttribute("aria-label", `Ampliar o gr\xE1fico ${nome}`);
+    botao.title = "Ampliar";
+    botao.onclick = () => aberto?.card === card ? fechar() : abrir(card, botao, nome);
+    const outros = [...header.querySelectorAll(":scope > .iconbtn")];
+    const minimizar = outros.find((b10) => b10.getAttribute("aria-label")?.startsWith("Minimizar"));
+    for (const b10 of outros) grupo.appendChild(b10);
+    grupo.insertBefore(botao, minimizar ?? null);
+    minimizar?.addEventListener("click", () => {
+      if (aberto?.card === card) fechar();
+    });
+    header.appendChild(grupo);
+  }
+  fundo.addEventListener("click", fechar);
+  document.addEventListener("keydown", (e67) => {
+    if (e67.key === "Escape") fechar();
+  });
+  window.addEventListener("resize", () => {
+    if (aberto) redesenhar();
+  });
+  return { fechar };
 }
 
 // src/js/ui/resposta.js
@@ -104965,12 +105251,51 @@ function correlacaoComponentes(linhasArr, periodos, medida) {
   return saida;
 }
 
+// src/js/util/zoomEixo.js
+var MENOR_PARTE = 1 / 200;
+function prender([a5, b10], [min6, max6]) {
+  const total = max6 - min6;
+  const tamanho = Math.min(total, Math.max(total * MENOR_PARTE, b10 - a5));
+  let ini = (a5 + b10) / 2 - tamanho / 2;
+  ini = Math.max(min6, Math.min(max6 - tamanho, ini));
+  return [ini, ini + tamanho];
+}
+function aproximar([a5, b10], fator, centro, limites) {
+  const dentro = centro != null && centro >= a5 && centro <= b10;
+  const c3 = centro ?? (a5 + b10) / 2;
+  const posicao = dentro ? (c3 - a5) / (b10 - a5) : 0.5;
+  const tamanho = (b10 - a5) * fator;
+  return prender([c3 - posicao * tamanho, c3 + (1 - posicao) * tamanho], limites);
+}
+function mover([a5, b10], passo, limites) {
+  return prender([a5 + passo, b10 + passo], limites);
+}
+function enquadrar({ v: v4, lo: lo2, hi: hi2 }, limites) {
+  const [min6, max6] = limites;
+  if (lo2 == null || hi2 == null || hi2 <= lo2) {
+    const meia = (max6 - min6) / 20;
+    return prender([v4 - meia, v4 + meia], limites);
+  }
+  const folga = (hi2 - lo2) * 0.15;
+  return prender([lo2 - folga, hi2 + folga], limites);
+}
+function temZoom([a5, b10], [min6, max6]) {
+  return b10 - a5 < (max6 - min6) * (1 - 1e-9);
+}
+
 // src/js/graficos/deficit.js
 function linhasNormais(linhasArr, componente, periodo) {
   return linhasArr.filter((l3) => classeHex(l3.dom[periodo], brutoHex(l3, componente, periodo)) === "normal");
 }
 function css3(nome) {
   return getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
+}
+function medidasGrafico(box, larguraMinima, larguraPadrao, altura) {
+  if (!box.closest?.(".dcard.ampliado")) return { W: Math.max(larguraMinima, box.clientWidth || larguraPadrao), H: altura };
+  const ESCALA = 1.6;
+  const W4 = Math.max(larguraMinima, (box.clientWidth || larguraPadrao) / ESCALA);
+  const alturaJanela = window.innerHeight * 0.66 / ESCALA;
+  return { W: W4, H: Math.max(altura, Math.min(alturaJanela, W4 * 0.6)) };
 }
 function marcarEixoSemZero(svg, eixo, xEixo, yBase, xDireita) {
   if (!eixo?.naoComecaEmZero) return;
@@ -104982,8 +105307,7 @@ function renderizarHistograma(box, estado, linhasArr, aoClicarBarra) {
   const faixaEl = box.parentElement?.querySelector("#f1-hist-faixa");
   const isRel = estado.medida === "relativo";
   const vs9 = linhasNormais(linhasArr, estado.componente, estado.periodo).map((l3) => valorHex(l3, estado.componente, estado.periodo, estado.medida)).filter((v4) => v4 != null);
-  const W4 = Math.max(260, box.clientWidth || 300);
-  const H4 = 104;
+  const { W: W4, H: H4 } = medidasGrafico(box, 260, 300, 104);
   const m4 = { l: 34, r: 8, t: 6, b: 22 };
   if (!vs9.length) {
     box.innerHTML = `<p class="empty">Nenhum hex\xE1gono acima de zero nesta combina\xE7\xE3o.</p>`;
@@ -105148,8 +105472,7 @@ function renderizarSerie(box, estado, manifesto, totais, aoClicarPeriodo) {
       critico: p4.marcas?.includes("fonte_estoque_diferente")
     };
   });
-  const W4 = Math.max(260, box.clientWidth || 300);
-  const H4 = 122;
+  const { W: W4, H: H4 } = medidasGrafico(box, 260, 300, 122);
   const m4 = { l: 46, r: 8, t: 8, b: 22 };
   m4.l = margemEsquerda([formatar(Math.max(0, ...pts.map((p4) => p4.hi ?? p4.v ?? 0)) * 1.2, isRel ? 1 : 0)], m4.l);
   const nAnos = anos.length;
@@ -105193,30 +105516,107 @@ function renderizarPainelDetalhe(box, manifesto, totais, componente, rotulo2) {
   };
   const anosPts = anos.map(pontoDe);
   const mediaPts = medias.map(pontoDe);
-  const W4 = Math.max(220, box.clientWidth || 260);
-  const H4 = 128;
-  const m4 = { l: 44, r: 20, t: 8, b: 20 };
-  m4.l = margemEsquerda([formatar(Math.max(0, ...[...anosPts, ...mediaPts].map((p4) => p4.hi ?? p4.v ?? 0)) * 1.2, 0)], m4.l);
-  const x5 = point().domain(anos.map((p4) => p4.id)).range([m4.l, W4 - m4.r]);
-  const eixo = eixoSerie([...anosPts, ...mediaPts], 4) ?? { dominio: [0, 1], marcas: [0, 1], naoComecaEmZero: false };
-  const y5 = linear2().domain(eixo.dominio).range([H4 - m4.b, m4.t]);
-  const svg = create5("svg").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", "100%").attr("role", "img").attr("aria-label", `S\xE9rie de ${rotulo2}${eixo.naoComecaEmZero ? ` (${NOTA_EIXO_SEM_ZERO})` : ""}`);
-  svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).tickValues(eixo.marcas).tickFormat((v4) => formatar(v4, 0)));
-  marcarEixoSemZero(svg, eixo, m4.l, H4 - m4.b, W4 - m4.r);
-  svg.append("g").selectAll("text").data(anos).join("text").attr("x", (p4) => x5(p4.id)).attr("y", H4 - 4).attr("text-anchor", "middle").text((p4) => rotuloCurto(p4.rotulo));
-  svg.append("path").attr("d", line().defined((d3) => d3.v != null).x((d3) => x5(d3.id)).y((d3) => y5(d3.v ?? 0))(anosPts)).attr("fill", "none").attr("stroke", css3("--muted")).attr("stroke-width", 1.2);
-  svg.append("g").selectAll("line").data(mediaPts.filter((d3) => d3.v != null)).join("line").attr("x1", m4.l).attr("x2", W4 - m4.r).attr("y1", (d3) => y5(d3.v)).attr("y2", (d3) => y5(d3.v)).attr("stroke", css3("--accent")).attr("stroke-width", 1.4).attr("stroke-dasharray", "4,3");
-  ligarDica(svg.selectAll("line[stroke-dasharray]"), (d3) => htmlDica({ titulo: `${d3.lab} (m\xE9dia)`, valor: formatar(d3.v, 0) }));
-  marcarGrafico(svg.node(), "serie-detalhe");
-  const g5 = svg.append("g").selectAll("g").data(anosPts).join("g");
-  g5.filter((d3) => d3.lo != null).append("line").attr("x1", (d3) => x5(d3.id)).attr("x2", (d3) => x5(d3.id)).attr("y1", (d3) => y5(d3.lo)).attr("y2", (d3) => y5(d3.hi)).attr("stroke", css3("--ink")).attr("stroke-width", 2).attr("opacity", 0.8);
-  g5.filter((d3) => d3.v != null).append("circle").attr("cx", (d3) => x5(d3.id)).attr("cy", (d3) => y5(d3.v)).attr("r", 4).attr("fill", (d3) => d3.critico ? css3("--crit") : css3("--ink"));
-  ligarDica(g5, (d3) => {
-    if (d3.v == null) return htmlDica({ titulo: d3.lab, valor: "sem dado" });
-    const nota = d3.critico ? "estoque por fonte diferente \u2014 n\xE3o comparar por hex\xE1gono" : d3.semFaixaProvisoria ? "provis\xF3ria, sem faixa" : d3.lo == null ? "sem faixa de 95%" : null;
-    return htmlDica({ titulo: d3.lab, valor: formatar(d3.v, 0), faixa: d3.lo != null && !d3.semFaixaProvisoria ? `${formatar(d3.lo, 0)} a ${formatar(d3.hi, 0)}` : null, base: nota });
-  });
-  box.replaceChildren(svg.node());
+  const inteiro = eixoSerie([...anosPts, ...mediaPts], 5) ?? { dominio: [0, 1], marcas: [0, 1], naoComecaEmZero: false };
+  const limites = inteiro.dominio;
+  let vista = limites;
+  let escolhido = [...anosPts].reverse().find((p4) => p4.v != null) ?? null;
+  const barra = document.createElement("div");
+  barra.className = "zoom-barra";
+  const botao = (texto, nome, aoClicar) => {
+    const b10 = document.createElement("button");
+    b10.type = "button";
+    b10.className = "iconbtn";
+    b10.textContent = texto;
+    b10.setAttribute("aria-label", texto.length > 1 ? `${texto} (${rotulo2})` : `${nome} (${rotulo2})`);
+    b10.title = nome;
+    b10.onclick = aoClicar;
+    barra.appendChild(b10);
+    return b10;
+  };
+  const mais = botao("+", "Aproximar o eixo vertical", () => definir(aproximar(vista, 0.5, escolhido?.v, limites)));
+  const menos = botao("\u2212", "Afastar o eixo vertical", () => definir(aproximar(vista, 2, escolhido?.v, limites)));
+  const faixa = botao("Ver a faixa do ano escolhido", "Enquadrar a faixa de 95% do ano escolhido", () => escolhido && definir(enquadrar(escolhido, limites)));
+  const tudo = botao("Ver tudo", "Voltar ao eixo inteiro", () => definir(limites));
+  const estado = document.createElement("span");
+  estado.className = "zoom-estado";
+  barra.appendChild(estado);
+  const leitura = document.createElement("div");
+  leitura.className = "zoom-leitura sub";
+  leitura.setAttribute("aria-live", "polite");
+  const area = document.createElement("div");
+  area.className = "zoom-area";
+  box.replaceChildren(barra, area, leitura);
+  function definir(nova) {
+    vista = nova;
+    desenhar();
+  }
+  function desenhar() {
+    const zoom2 = temZoom(vista, limites);
+    const W4 = Math.max(220, area.clientWidth || box.clientWidth || 260);
+    const H4 = 230;
+    const m4 = { l: 52, r: 22, t: 12, b: 20 };
+    const marcas = zoom2 ? ticks(vista[0], vista[1], 6) : inteiro.marcas;
+    const passo = marcas.length > 1 ? marcas[1] - marcas[0] : 1;
+    const casas = Math.max(0, Math.ceil(-Math.log10(passo) - 1e-9));
+    const eixo = { dominio: vista, marcas, naoComecaEmZero: vista[0] > 0 || vista[1] < 0 };
+    m4.l = margemEsquerda(marcas.map((v4) => formatar(v4, casas)), m4.l);
+    const x5 = point().domain(anos.map((p4) => p4.id)).range([m4.l + 10, W4 - m4.r]);
+    const y5 = linear2().domain(vista).range([H4 - m4.b, m4.t]);
+    const svg = create5("svg").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", "100%").attr("role", "img").attr("aria-label", `S\xE9rie de ${rotulo2}${eixo.naoComecaEmZero ? ` (${NOTA_EIXO_SEM_ZERO})` : ""}`);
+    const recorte = `recorte-${box.id || componente}`;
+    svg.append("clipPath").attr("id", recorte).append("rect").attr("x", m4.l).attr("y", m4.t - 6).attr("width", W4 - m4.l).attr("height", H4 - m4.t - m4.b + 12);
+    svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).tickValues(marcas).tickFormat((v4) => formatar(v4, casas)));
+    marcarEixoSemZero(svg, eixo, m4.l, H4 - m4.b, W4 - m4.r);
+    svg.append("g").selectAll("text").data(anos).join("text").attr("x", (p4) => x5(p4.id)).attr("y", H4 - 4).attr("text-anchor", "middle").text((p4) => rotuloCurto(p4.rotulo));
+    const desenho = svg.append("g").attr("clip-path", `url(#${recorte})`);
+    desenho.append("path").attr("d", line().defined((d3) => d3.v != null).x((d3) => x5(d3.id)).y((d3) => y5(d3.v ?? 0))(anosPts)).attr("fill", "none").attr("stroke", css3("--muted")).attr("stroke-width", 1.2);
+    const linhasMedia = desenho.append("g").selectAll("line").data(mediaPts.filter((d3) => d3.v != null)).join("line").attr("x1", m4.l).attr("x2", W4 - m4.r).attr("y1", (d3) => y5(d3.v)).attr("y2", (d3) => y5(d3.v)).attr("stroke", css3("--accent")).attr("stroke-width", 1.4).attr("stroke-dasharray", "4,3");
+    ligarDica(linhasMedia, (d3) => htmlDica({ titulo: `${d3.lab} (m\xE9dia)`, valor: formatar(d3.v, 0) }));
+    marcarGrafico(svg.node(), "serie-detalhe");
+    const g5 = desenho.append("g").selectAll("g").data(anosPts).join("g").attr("class", "ano").attr("data-ano", (d3) => d3.id).style("cursor", "pointer").on("click", (_e4, d3) => {
+      if (d3.v == null) return;
+      escolhido = d3;
+      desenhar();
+    });
+    g5.append("rect").attr("x", (d3) => x5(d3.id) - 14).attr("width", 28).attr("y", m4.t).attr("height", H4 - m4.t - m4.b).attr("fill", (d3) => d3.id === escolhido?.id ? css3("--accent-soft") : "transparent").attr("opacity", 0.55);
+    const comFaixa = g5.filter((d3) => d3.lo != null);
+    const traco = (sel, x1, x22, y1, y22, largura) => sel.append("line").attr("class", "faixa").attr("x1", x1).attr("x2", x22).attr("y1", y1).attr("y2", y22).attr("stroke", css3("--ink")).attr("stroke-width", largura).attr("opacity", 0.8);
+    traco(comFaixa, (d3) => x5(d3.id), (d3) => x5(d3.id), (d3) => y5(d3.lo), (d3) => y5(d3.hi), 2);
+    traco(comFaixa, (d3) => x5(d3.id) - 6, (d3) => x5(d3.id) + 6, (d3) => y5(d3.lo), (d3) => y5(d3.lo), 2);
+    traco(comFaixa, (d3) => x5(d3.id) - 6, (d3) => x5(d3.id) + 6, (d3) => y5(d3.hi), (d3) => y5(d3.hi), 2);
+    g5.filter((d3) => d3.v != null).append("circle").attr("cx", (d3) => x5(d3.id)).attr("cy", (d3) => y5(d3.v)).attr("r", 4.5).attr("fill", (d3) => d3.critico ? css3("--crit") : css3("--ink"));
+    ligarDica(g5, (d3) => {
+      if (d3.v == null) return htmlDica({ titulo: d3.lab, valor: "sem dado" });
+      const nota = d3.critico ? "estoque por fonte diferente \u2014 n\xE3o comparar por hex\xE1gono" : d3.semFaixaProvisoria ? "provis\xF3ria, sem faixa" : d3.lo == null ? "sem faixa de 95%" : null;
+      return htmlDica({ titulo: d3.lab, valor: formatar(d3.v, 0), faixa: d3.lo != null && !d3.semFaixaProvisoria ? `${formatar(d3.lo, 0)} a ${formatar(d3.hi, 0)}` : null, base: nota });
+    });
+    if (zoom2) {
+      svg.call(
+        drag().container(() => area).clickDistance(4).on("start", (e67) => arrasto = { y: e67.y, vista }).on("drag", (e67) => {
+          if (!arrasto || !arrasto.movendo && Math.abs(e67.y - arrasto.y) <= 4) return;
+          arrasto.movendo = true;
+          const porPixel = (arrasto.vista[1] - arrasto.vista[0]) / (H4 - m4.t - m4.b) * (W4 / (area.clientWidth || W4));
+          definir(mover(arrasto.vista, (e67.y - arrasto.y) * porPixel, limites));
+        }).on("end", () => arrasto = null)
+      );
+    }
+    svg.on("wheel.zoom", (e67) => {
+      if (!e67.ctrlKey && !e67.metaKey) return;
+      e67.preventDefault();
+      const [, py2] = pointer(e67, svg.node());
+      definir(aproximar(vista, e67.deltaY > 0 ? 1.25 : 0.8, y5.invert(py2), limites));
+    }, { passive: false });
+    area.classList.toggle("com-zoom", zoom2);
+    area.replaceChildren(svg.node());
+    menos.disabled = !zoom2;
+    tudo.disabled = !zoom2;
+    faixa.disabled = !escolhido;
+    mais.disabled = false;
+    estado.textContent = zoom2 ? `Eixo de ${formatar(vista[0], casas)} a ${formatar(vista[1], casas)}; arraste para mover.` : "";
+    leitura.textContent = !escolhido ? "Sem valor para mostrar." : `${escolhido.lab}: ${formatar(escolhido.v, 0)} domic\xEDlios${escolhido.lo != null && !escolhido.semFaixaProvisoria ? ` (faixa de 95%: ${formatar(escolhido.lo, 0)} a ${formatar(escolhido.hi, 0)})` : " (sem faixa de 95%)"}.`;
+  }
+  let arrasto = null;
+  desenhar();
 }
 function renderizarCurvaConcentracao(box, linhasArr, componente, periodo) {
   const conc = curvaConcentracao(linhasArr, componente, periodo);
@@ -105258,8 +105658,7 @@ function renderizarCaixas(box, estado, manifesto, linhasArr, aoClicarPeriodo) {
     const q4 = (f4) => quantileSorted(vs9, f4);
     return { id: p4.id, lab: p4.rotulo, media: p4.tipo === "media", critico: p4.marcas?.includes("fonte_estoque_diferente"), n: vs9.length, q10: q4(0.1), q25: q4(0.25), q50: q4(0.5), q75: q4(0.75), q90: q4(0.9) };
   });
-  const W4 = Math.max(260, box.clientWidth || 300);
-  const H4 = 122;
+  const { W: W4, H: H4 } = medidasGrafico(box, 260, 300, 122);
   const m4 = { l: 40, r: 6, t: 14, b: 22 };
   const x5 = band().domain(st3.map((s4) => s4.id)).range([m4.l, W4 - m4.r]).padding(0.35);
   todosValores.sort(ascending);
@@ -105287,7 +105686,8 @@ function renderizarCorrelacao(box, estado, manifesto, linhasArr, aoClicarPeriodo
   if (box.closest(".dcard")?.classList.contains("min")) return;
   const medida = estado.medida === "relativo" ? "relativo" : "absoluto";
   const dados = correlacaoComponentes(linhasArr, manifesto.periodos, medida);
-  const W4 = Math.max(180, box.clientWidth || 200);
+  const grande = box.closest?.(".dcard.ampliado");
+  const W4 = grande ? Math.max(180, (box.clientWidth || 200) / 2.4) : Math.max(180, box.clientWidth || 200);
   const m4 = { l: 46, r: 2, t: 22, b: 2 };
   const linhaH = 16;
   const H4 = m4.t + manifesto.periodos.length * linhaH + m4.b;
@@ -105322,8 +105722,7 @@ function css4(nome) {
 function renderizarHistogramaQualidade(box, estado, linhasArr, apMap, aoClicarBarra) {
   if (box.closest(".dcard")?.classList.contains("min")) return;
   const tipo = TIPO_MEDIDA[estado.medida_qualidade];
-  const W4 = Math.max(260, box.clientWidth || 300);
-  const H4 = 104;
+  const { W: W4, H: H4 } = medidasGrafico(box, 260, 300, 104);
   const m4 = { l: 38, r: 8, t: 6, b: 28 };
   const svg = create5("svg").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", "100%").attr("role", "img").attr("aria-label", "Distribui\xE7\xE3o da medida de qualidade");
   if (tipo === "categorica") {
@@ -105405,8 +105804,7 @@ function renderizarDispersao(box, estado, linhasArr, apMap, aoSelecionar, aoClic
   const decY = ehCv ? 0 : 2;
   const qAtivo = quadranteAtivo(estado);
   const halo = (sel) => sel.attr("stroke", css4("--surface")).attr("stroke-width", 3).attr("paint-order", "stroke").attr("stroke-linejoin", "round");
-  const W4 = Math.max(260, box.clientWidth || 300);
-  const H4 = 176;
+  const { W: W4, H: H4 } = medidasGrafico(box, 260, 300, 176);
   const [y0, y1] = extent([...pontos.map((d3) => d3.y), corteY]);
   const folgaY = (y1 - y0 || Math.abs(y1) || 1) * 0.12;
   const dominioY = [y0 >= 0 ? Math.max(0, y0 - folgaY) : y0 - folgaY, y1 + folgaY];
@@ -105492,8 +105890,7 @@ function renderizarComposicao(box, manifesto, linhasArr, apMap, estado) {
     const total = somas.ok + somas.ressalva + somas.sigilo + somas.sem_dado || 1;
     return { id: p4.id, lab: p4.rotulo, fracoes: categorias.map((c3) => somas[c3] / total) };
   });
-  const W4 = Math.max(260, box.clientWidth || 300);
-  const H4 = 122;
+  const { W: W4, H: H4 } = medidasGrafico(box, 260, 300, 122);
   const m4 = { l: 10, r: 10, t: 8, b: 22 };
   const x5 = band().domain(dados.map((d3) => d3.id)).range([m4.l, W4 - m4.r]).padding(0.3);
   const y5 = linear2().domain([0, 1]).range([H4 - m4.b, m4.t]);
@@ -105517,13 +105914,14 @@ function renderizarEstoque(box, manifesto, linhasArr) {
     const q4 = (f4) => quantileSorted(vs9, f4);
     return { id: p4.id, lab: p4.rotulo, n: vs9.length, critico: p4.marcas?.includes("fonte_estoque_diferente"), q10: q4(0.1), q25: q4(0.25), q50: q4(0.5), q75: q4(0.75), q90: q4(0.9) };
   });
-  const W4 = Math.max(260, box.clientWidth || 300);
-  const H4 = 122;
+  const { W: W4, H: H4 } = medidasGrafico(box, 260, 300, 122);
   const m4 = { l: 36, r: 6, t: 8, b: 22 };
   const x5 = band().domain(st3.map((s4) => s4.id)).range([m4.l, W4 - m4.r]).padding(0.35);
-  const y5 = linear2().domain([0, max4(st3, (s4) => s4.q90 ?? 1.2) * 1.1 || 1.2]).nice().range([H4 - m4.b, m4.t]);
+  const eixo = eixoSerie([...st3.map((s4) => ({ lo: s4.q10, hi: s4.q90 })), 1], 4);
+  const y5 = linear2().domain(eixo.dominio).range([H4 - m4.b, m4.t]);
   const svg = create5("svg").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", "100%").attr("role", "img").attr("aria-label", "Estoque dividido por 2022, por per\xEDodo");
-  svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).ticks(4));
+  svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).tickValues(eixo.marcas).tickFormat((v4) => formatar(v4, 2)));
+  marcarEixoSemZero(svg, eixo, m4.l, H4 - m4.b, W4 - m4.r);
   svg.append("line").attr("x1", m4.l).attr("x2", W4 - m4.r).attr("y1", y5(1)).attr("y2", y5(1)).attr("stroke", css4("--line")).attr("stroke-dasharray", "2,3");
   svg.append("g").selectAll("text").data(st3).join("text").attr("x", (s4) => x5(s4.id) + x5.bandwidth() / 2).attr("y", (_s3, i3) => yRotuloPeriodo(i3, x5.step(), H4 - 8)).attr("text-anchor", "middle").text((s4) => rotuloCurto(s4.lab));
   const col = (s4) => s4.critico ? css4("--crit") : css4("--ink");
@@ -105770,7 +106168,15 @@ async function iniciarExplorador() {
       maisBtn.setAttribute("aria-expanded", "false");
     }
   });
+  $4("f1-link-quadro-qualidade").href = `${urlDaPaginaIrma("metodologia.html")}#medidas-de-qualidade`;
+  const ampliar = ligarAmpliar(dock, () => renderizarGraficos(loja.obter()));
+  let selecaoAnterior = loja.obter().selecionado;
+  let conjuntoAnterior = loja.obter().conjunto_graficos;
   loja.assinar((estado) => {
+    const fecharAmpliado = estado.selecionado !== selecaoAnterior || estado.conjunto_graficos !== conjuntoAnterior;
+    selecaoAnterior = estado.selecionado;
+    conjuntoAnterior = estado.conjunto_graficos;
+    if (fecharAmpliado) ampliar.fechar();
     atualizarCarrossel(estado);
     renderTudo(estado);
   });
@@ -105792,7 +106198,13 @@ var ROTULOS = Object.freeze({
   fracao_fcu: "fra\xE7\xE3o em FCU (favelas e comunidades urbanas)",
   fracao_urbanizada: "fra\xE7\xE3o urbanizada",
   luz_allangle: "luz noturna",
-  estoque: "estoque de domic\xEDlios"
+  estoque: "estoque de domic\xEDlios",
+  d0200: "esp\xE9cie do domic\xEDlio",
+  d0150: "n\xFAmero de moradores",
+  d0260: "abastecimento de \xE1gua",
+  d0270: "banheiros",
+  d0250: "esgotamento sanit\xE1rio",
+  d0310: "destino do lixo"
 });
 function rotulo(chave) {
   if (chave == null) return chave;
@@ -105865,29 +106277,29 @@ function sparkline2(c3) {
   const serie = c3.serie;
   const ok2 = serie.filter((v4) => v4 != null);
   if (!ok2.length) return null;
-  const W4 = 150;
-  const H4 = 30;
-  const m4 = { l: 40, r: 4, t: 4, b: 10 };
+  const W4 = 300;
+  const H4 = 64;
+  const m4 = { l: 48, r: 16, t: 7, b: 17 };
   const eixo = eixoSerie(serie.map((v4, i3) => ({ v: v4, lo: c3.faixas?.[i3]?.[0] ?? null, hi: c3.faixas?.[i3]?.[1] ?? null })), 2);
   const [lo2, hi2] = eixo.dominio;
-  m4.l = margemEsquerda([formatar(hi2, 0), formatar(lo2, 0)], m4.l, 7.5);
+  m4.l = margemEsquerda([formatar(hi2, 0), formatar(lo2, 0)], m4.l, 11);
   const x5 = point().domain(serie.map((_v3, i3) => i3)).range([m4.l, W4 - m4.r]);
   const y5 = linear2().domain(eixo.dominio).range([H4 - m4.b, m4.t]);
   const linha = line().defined((v4) => v4 != null).x((_v3, i3) => x5(i3)).y((v4) => y5(v4));
   const svg = create5("svg").attr("class", "spark").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", W4).attr("height", H4).attr("role", "img").attr("aria-label", `S\xE9rie de ${c3.rotulo}, ${c3.anos[0]} a ${c3.anos.at(-1)}`);
   svg.append("path").attr("d", linha(serie)).attr("fill", "none").attr("stroke", css5("--accent")).attr("stroke-width", 1.6);
-  const rot = (txt, px2, py2, anchor) => svg.append("text").attr("x", px2).attr("y", py2).attr("text-anchor", anchor).attr("font-size", 7.5).attr("fill", css5("--muted")).text(txt);
-  rot(formatar(hi2, 0), m4.l - 4, m4.t + 3, "end");
-  rot(formatar(lo2, 0), m4.l - 4, H4 - m4.b + 1, "end");
+  const rot = (txt, px2, py2, anchor) => svg.append("text").attr("x", px2).attr("y", py2).attr("text-anchor", anchor).attr("font-size", 11).attr("fill", css5("--ink")).text(txt);
+  rot(formatar(hi2, 0), m4.l - 5, m4.t + 4, "end");
+  rot(formatar(lo2, 0), m4.l - 5, H4 - m4.b + 2, "end");
   if (eixo.naoComecaEmZero) {
     svg.node().insertAdjacentHTML("beforeend", svgQuebraEixo(m4.l + 5, H4 - m4.b + 2, css5("--muted")));
     svg.attr("aria-label", `${svg.attr("aria-label")} (${NOTA_EIXO_SEM_ZERO})`);
   }
-  rot(c3.anos[0], m4.l, H4 - 1, "start");
-  rot(c3.anos.at(-1), W4 - m4.r, H4 - 1, "end");
+  rot(c3.anos[0], m4.l, H4 - 3, "middle");
+  rot(c3.anos.at(-1), W4 - m4.r, H4 - 3, "middle");
   const pts = serie.map((v4, i3) => ({ v: v4, i: i3, ano: c3.anos[i3], faixa: c3.faixas?.[i3] ?? null })).filter((d3) => d3.v != null);
-  const bolas = svg.append("g").selectAll("circle").data(pts).join("circle").attr("cx", (d3) => x5(d3.i)).attr("cy", (d3) => y5(d3.v)).attr("r", 2.4).attr("fill", css5("--accent"));
-  svg.append("g").selectAll("rect").data(pts).join("rect").attr("x", (d3) => x5(d3.i) - 9).attr("width", 18).attr("y", 0).attr("height", H4).attr("fill", "transparent");
+  const bolas = svg.append("g").selectAll("circle").data(pts).join("circle").attr("cx", (d3) => x5(d3.i)).attr("cy", (d3) => y5(d3.v)).attr("r", 3).attr("fill", css5("--accent"));
+  svg.append("g").selectAll("rect").data(pts).join("rect").attr("x", (d3) => x5(d3.i) - 14).attr("width", 28).attr("y", 0).attr("height", H4).attr("fill", "transparent");
   ligarDica(
     svg.selectAll("rect"),
     (d3) => htmlDica({ titulo: d3.ano, valor: `${formatar(d3.v, 0)} domic\xEDlios`, faixa: d3.faixa ? `${formatar(d3.faixa[0], 0)} a ${formatar(d3.faixa[1], 0)}` : null, base: d3.faixa ? null : "sem faixa de 95% para este indicador" })
@@ -105903,22 +106315,24 @@ function renderizarMensagem(el2, manifesto, totais) {
   const total = cartoes.find((c3) => c3.componente === "total");
   const maior = componenteMaior(totais, ano.id);
   const marca = marcaMaisImportante(totais, ano.id);
-  const linha1 = `O d\xE9ficit habitacional total na ${manifesto.nome} \xE9 de <b data-num="${total.absolutoAno}">${formatar(total.absolutoAno, 0)}</b> domic\xEDlios (<span data-num="${total.relativoAno}">${formatarPercentual(total.relativoAno, 2)}</span>) em ${ano.rotulo}${media ? `, e de ${formatar(total.absolutoMedia, 0)} (${formatarPercentual(total.relativoMedia, 2)}) na ${media.rotulo.toLowerCase()}` : ""}.`;
+  const linha1 = `${manifesto.nome}: o d\xE9ficit habitacional total \xE9 de <b data-num="${total.absolutoAno}">${formatar(total.absolutoAno, 0)}</b> domic\xEDlios (<span data-num="${total.relativoAno}">${formatarPercentual(total.relativoAno, 2)}</span>) em ${ano.rotulo}${media ? `, e de ${formatar(total.absolutoMedia, 0)} (${formatarPercentual(total.relativoMedia, 2)}) na ${media.rotulo.toLowerCase()}` : ""}.`;
   const linha2 = maior ? `O maior componente \xE9 ${NOME_COMPONENTE2[maior]}.` : "";
   const linha3 = marca ? `${CLAB[marca.componente]} com ${primeiraMinuscula(rotuloMarca(marca.codigo))}.` : "";
   el2.innerHTML = [linha1, linha2, linha3].filter(Boolean).join("<br>");
 }
 function renderizarCartoes(el2, manifesto, totais) {
   const cartoes = dadosCartoesBI(manifesto, totais);
+  const rotuloAno = periodoRecenteAno(manifesto).rotulo;
   el2.innerHTML = "";
   for (const c3 of cartoes) {
     const card = document.createElement("article");
     card.className = "cartao-bi";
     card.dataset.componente = c3.componente;
-    card.innerHTML = `<header><span class="k">${c3.rotulo}</span></header>
+    card.innerHTML = `<header><span class="k">${c3.rotulo} \xB7 ${rotuloAno}</span></header>
       <button type="button" class="cartao-corpo">
         <span class="cb-vr"><span class="v" data-num="${c3.absolutoAno ?? ""}">${formatar(c3.absolutoAno, 0)}</span>
         <span class="r" data-num="${c3.relativoAno ?? ""}">${formatarPercentual(c3.relativoAno, 2)}</span>
+        <span class="rl">dos domic\xEDlios</span>
         <span class="pills">${(c3.marcas ?? []).map((m4) => `<span class="pill marca-ico ${classeMarca(m4)}" role="img" aria-label="${rotuloMarca(m4)}" title="${rotuloMarca(m4)}">${classeMarca(m4) === "info" ? "i" : "!"}</span>`).join("")}</span></span>
         <span class="spark-slot"></span>
       </button>`;
@@ -106004,6 +106418,7 @@ async function iniciarVisaoGeral() {
   const anoRecente = periodoRecenteAno(manifesto);
   $5("f2-ressalva-relativo").textContent = fraseRessalvaRelativo(linhasArr, totais, "total", anoRecente.id);
   const backdrop = $5("f2-detalhes-backdrop");
+  document.body.appendChild(backdrop);
   let detalhesRenderizados = false;
   function renderizarDetalhes() {
     if (detalhesRenderizados) return;
@@ -106036,6 +106451,7 @@ async function iniciarVisaoGeral() {
 }
 
 // src/js/dados/confiabilidade.js
+var COMPONENTES_MODELO = ["coabitacao", "onus", "precariedade"];
 var CLAB5 = { coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
 var INDICADOR_FJP_POR_COMPONENTE = { coabitacao: "coabitacao", onus: "onus", precariedade: "habitacao_precaria" };
 function veredictoPergunta1(qualidade, referenciaFjp, componente) {
@@ -106096,12 +106512,41 @@ function rotuloUso(uso) {
   if (uso === "do ano") return "do pr\xF3prio ano";
   return uso;
 }
-function matrizOqueFalta(qualidade, manifesto) {
-  const fontes = qualidade.fontes ?? [];
+function variaveisUsadas(modelo) {
+  const usadas = /* @__PURE__ */ new Set();
+  for (const c3 of COMPONENTES_MODELO) {
+    const m4 = modelo?.[c3];
+    if (m4?.usado) for (const v4 of m4.importancia ?? []) usadas.add(v4.variavel);
+  }
+  return usadas;
+}
+var ehVariavelDaCasa = (v4) => /^d\d{4}$/.test(v4);
+var entraNoMapa = (variavel, usadas) => variavel.startsWith("estoque") || usadas.has(variavel);
+var periodoAncora = (manifesto) => manifesto.periodos.find((p4) => p4.tipo === "ano")?.id;
+function usoNoPeriodo(fonte, periodo, ancora) {
+  const uso = fonte.uso_por_periodo?.[periodo];
+  if (uso != null || periodo !== ancora) return uso;
+  const outros = Object.values(fonte.uso_por_periodo ?? {});
+  if (!outros.length) return uso;
+  return outros.every((u3) => u3 === "fixa do Censo") ? "fixa do Censo" : "do ano";
+}
+function matrizOqueFalta(qualidade, manifesto, modelo = null) {
+  const usadas = variaveisUsadas(modelo);
+  const fontes = (qualidade.fontes ?? []).filter((f4) => !usadas.size || entraNoMapa(f4.variavel, usadas));
+  const ancora = periodoAncora(manifesto);
   return fontes.map((f4) => ({
     variavel: f4.variavel,
-    celulas: manifesto.periodos.map((p4) => ({ periodo: p4.id, uso: rotuloUso(f4.uso_por_periodo?.[p4.id]) }))
+    celulas: manifesto.periodos.map((p4) => ({ periodo: p4.id, uso: rotuloUso(usoNoPeriodo(f4, p4.id, ancora)) }))
   }));
+}
+function variaveisNaoUsadas(qualidade, modelo) {
+  const usadas = variaveisUsadas(modelo);
+  if (!usadas.size) return [];
+  return (qualidade.fontes ?? []).map((f4) => f4.variavel).filter((v4) => !entraNoMapa(v4, usadas));
+}
+function modelosLeemSoOCenso(modelo) {
+  const usadas = [...variaveisUsadas(modelo)];
+  return usadas.length > 0 && usadas.every(ehVariavelDaCasa);
 }
 var BLOCOS_MODELO = [
   {
@@ -106132,7 +106577,7 @@ var BLOCOS_MODELO = [
   {
     chave: "confianca",
     titulo: "Quanto confiar nesses n\xFAmeros?",
-    significado: "Com poucas \xE1reas (53 no piloto), cada m\xE9trica oscila; os intervalos mostram quanto. O Moran dos res\xEDduos diz se os erros se agrupam no mapa (se sim, falta ao modelo alguma informa\xE7\xE3o espacial). A cobertura diz em quantas \xE1reas o modelo cai dentro do intervalo de 95% da amostra \u2014 um teste exigente, porque pede ao modelo a precis\xE3o da pr\xF3pria amostra."
+    significado: "Com poucas \xE1reas, cada m\xE9trica oscila; os intervalos mostram quanto. O Moran dos res\xEDduos diz se os erros se agrupam no mapa (se sim, falta ao modelo alguma informa\xE7\xE3o espacial). A cobertura diz em quantas \xE1reas o modelo cai dentro do intervalo de 95% da amostra \u2014 um teste exigente, porque pede ao modelo a precis\xE3o da pr\xF3pria amostra."
   }
 ];
 function blocoModelo(modeloComponente) {
@@ -106154,9 +106599,25 @@ function limiteEixoP99(valores) {
   return quantileSorted(vs9, 0.99) || vs9.at(-1) || 1;
 }
 var ESCALA_SPEARMAN = { min: 0.8, max: 1 };
-function posicaoSpearman(v4) {
+var SPEARMAN_QUASE_IGUAL = 0.99;
+function menorSpearman(spearman2) {
+  let menor = null;
+  for (const { matriz } of Object.values(spearman2 ?? {})) {
+    matriz.forEach(
+      (linha, i3) => linha.forEach((v4, j4) => {
+        if (i3 !== j4 && v4 != null && (menor == null || v4 < menor)) menor = v4;
+      })
+    );
+  }
+  return menor;
+}
+function escalaSpearman(spearman2) {
+  const menor = menorSpearman(spearman2);
+  return menor != null && menor >= SPEARMAN_QUASE_IGUAL ? { min: SPEARMAN_QUASE_IGUAL, max: 1 } : ESCALA_SPEARMAN;
+}
+function posicaoSpearman(v4, escala = ESCALA_SPEARMAN) {
   if (v4 == null) return null;
-  return Math.max(0, Math.min(1, (v4 - ESCALA_SPEARMAN.min) / (ESCALA_SPEARMAN.max - ESCALA_SPEARMAN.min)));
+  return Math.max(0, Math.min(1, (v4 - escala.min) / (escala.max - escala.min)));
 }
 function periodoMenosParecido(spearman2, manifesto) {
   const anos = manifesto.periodos.filter((p4) => p4.tipo === "ano");
@@ -106186,6 +106647,14 @@ function fraseAnoMenosParecido(spearman2, manifesto) {
   const r3 = periodoMenosParecido(spearman2, manifesto);
   if (!r3) return "";
   return `${r3.periodo.rotulo} \xE9 o ano que menos se parece com os outros: a ordem dos hex\xE1gonos muda${r3.fonteDiferente ? " porque o estoque vem de outra fonte" : ""}.`;
+}
+var tresCasas = (v4) => v4.toLocaleString("pt-BR", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+function fraseSerie(spearman2, manifesto, modelo = null) {
+  const menor = menorSpearman(spearman2);
+  if (menor == null || menor < SPEARMAN_QUASE_IGUAL) return fraseAnoMenosParecido(spearman2, manifesto);
+  const frase = `A ordem dos hex\xE1gonos quase n\xE3o muda entre os per\xEDodos: o menor valor \xE9 ${tresCasas(menor)} (1 = mesma ordem).`;
+  if (!modelosLeemSoOCenso(modelo)) return frase;
+  return `${frase} Neste dom\xEDnio, os modelos em uso leem s\xF3 dados da casa no Censo 2022; de um per\xEDodo para outro, o que muda de um hex\xE1gono para outro \xE9 o n\xFAmero de domic\xEDlios.`;
 }
 function spearmanContraBase(spearman2, manifesto) {
   const anos = manifesto.periodos.filter((p4) => p4.tipo === "ano");
@@ -106255,13 +106724,15 @@ function renderizarCnefe(el2, cnefe) {
     <div class="cartao-f3" ${dica("Correla\xE7\xE3o com o hex\xE1gono", formatar(cnefe.correlacao_hex, 2), "correla\xE7\xE3o entre endere\xE7os e domic\xEDlios por hex\xE1gono")}><div class="k">Correla\xE7\xE3o com o hex\xE1gono</div><div class="v" data-num="${cnefe.correlacao_hex}">${formatar(cnefe.correlacao_hex, 2)}</div></div>`;
   marcarGrafico(el2, "cartoes-cnefe");
 }
-function renderizarOqueFalta(el2, qualidade, manifesto) {
-  const matriz = matrizOqueFalta(qualidade, manifesto);
+function renderizarOqueFalta(el2, qualidade, manifesto, modelo) {
+  const matriz = matrizOqueFalta(qualidade, manifesto, modelo);
   if (!matriz.length) {
     el2.innerHTML = `<p class="empty">Sem lacunas registradas neste pacote.</p>`;
     return;
   }
-  el2.innerHTML = `<table class="grade-oquefalta"><thead><tr><th>Vari\xE1vel</th>${manifesto.periodos.map((p4) => `<th>${p4.rotulo}</th>`).join("")}</tr></thead><tbody>${matriz.map((linha) => `<tr><td>${rotulo(linha.variavel)}</td>${linha.celulas.map((c3, i3) => `<td ${dica(`${rotulo(linha.variavel)} \xB7 ${manifesto.periodos[i3]?.rotulo ?? ""}`, c3.uso)}>${c3.uso}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  const fora = variaveisNaoUsadas(qualidade, modelo);
+  const nota = fora.length ? `<p class="sub" id="f3-nao-usadas">Coletadas, mas n\xE3o usadas por nenhum modelo em uso neste dom\xEDnio: ${fora.map((v4) => rotulo(v4)).join(", ")}.</p>` : "";
+  el2.innerHTML = `<table class="grade-oquefalta"><thead><tr><th>Vari\xE1vel</th>${manifesto.periodos.map((p4) => `<th>${p4.rotulo}</th>`).join("")}</tr></thead><tbody>${matriz.map((linha) => `<tr><td>${rotulo(linha.variavel)}</td>${linha.celulas.map((c3, i3) => `<td ${dica(`${rotulo(linha.variavel)} \xB7 ${manifesto.periodos[i3]?.rotulo ?? ""}`, c3.uso)}>${c3.uso}</td>`).join("")}</tr>`).join("")}</tbody></table>${nota}`;
   marcarGrafico(el2, "tabela-oquefalta");
 }
 var SECOES_VEREDITOS = ["f3-secao-dados", "f3-secao-modelo", "f3-secao-consistencia", "f3-secao-achados"];
@@ -106446,24 +106917,26 @@ function formatarListaImportancia(importancia) {
   const soma = lista.reduce((s4, i3) => s4 + (i3.valor ?? 0), 0);
   return lista.map((i3) => `${i3.rotulo} (${formatarImportancia(i3.valor, soma)})`).join(" \xB7 ");
 }
-function renderizarHeatmap(el2, spearman2, manifesto) {
+function renderizarHeatmap(el2, spearman2, manifesto, modelo) {
   const rotuloPeriodo2 = (id3) => manifesto.periodos.find((p4) => p4.id === id3)?.rotulo ?? id3;
   const destaque = new Set(manifesto.periodos.filter((p4) => p4.marcas?.includes("fonte_estoque_diferente")).map((p4) => p4.id));
-  const cor = (v4) => v4 == null ? css6("--line") : rgb2(css6("--warn-soft"), css6("--accent"))(posicaoSpearman(v4));
+  const escala = escalaSpearman(spearman2);
+  const minimo = formatar(escala.min, escala.min === 0.8 ? 1 : 2);
+  const cor = (v4) => v4 == null ? css6("--line") : rgb2(css6("--warn-soft"), css6("--accent"))(posicaoSpearman(v4, escala));
   const matrizes = Object.entries(spearman2).map(([comp, { periodos, matriz }]) => {
     const cel = (i3, j4) => {
       const v4 = matriz[i3][j4];
       const dest = destaque.has(periodos[i3]) || destaque.has(periodos[j4]) ? " destaque-periodo" : "";
-      return `<td class="hm-cel${dest}" style="background:${cor(v4)} !important;color:var(--ink) !important" data-num="${v4 ?? ""}" data-dica-titulo="${attr(CLAB5[comp] ?? comp)}: ${attr(rotuloPeriodo2(periodos[i3]))} \xD7 ${attr(rotuloPeriodo2(periodos[j4]))}" data-dica-valor="Spearman ${v4 == null ? "sem dado" : attr(formatar(v4, 3))}" ${v4 != null && v4 < ESCALA_SPEARMAN.min ? 'data-dica-base="abaixo de 0,8 (fora da escala de cor)"' : ""}>${v4 == null ? "\u2014" : formatar(v4, 2)}</td>`;
+      return `<td class="hm-cel${dest}" style="background:${cor(v4)} !important;color:var(--ink) !important" data-num="${v4 ?? ""}" data-dica-titulo="${attr(CLAB5[comp] ?? comp)}: ${attr(rotuloPeriodo2(periodos[i3]))} \xD7 ${attr(rotuloPeriodo2(periodos[j4]))}" data-dica-valor="Spearman ${v4 == null ? "sem dado" : attr(formatar(v4, 3))}" ${v4 != null && v4 < escala.min ? `data-dica-base="abaixo de ${minimo} (fora da escala de cor)"` : ""}>${v4 == null ? "\u2014" : formatar(v4, 3)}</td>`;
     };
     const th2 = (p4) => `<th class="${destaque.has(p4) ? "destaque-periodo" : ""}">${rotuloCurto(rotuloPeriodo2(p4))}</th>`;
     return `<div class="hm-bloco"><header class="graf-cab"><h4>${CLAB5[comp] ?? comp}</h4></header>
-        <div class="grafico-dica">Cada c\xE9lula compara dois per\xEDodos: o quanto a ordem dos hex\xE1gonos (quem tem mais ou menos d\xE9ficit) se mant\xE9m entre eles. 1 = mesma ordem; cor mais forte = mais parecida. A escala de cor vai de 0,8 a 1,0. Os per\xEDodos com estoque de outra fonte est\xE3o destacados.</div>
+        <div class="grafico-dica">Cada c\xE9lula compara dois per\xEDodos: o quanto a ordem dos hex\xE1gonos (quem tem mais ou menos d\xE9ficit) se mant\xE9m entre eles. 1 = mesma ordem; cor mais forte = mais parecida. A escala de cor vai de ${minimo} a 1,0. Os per\xEDodos com estoque de outra fonte est\xE3o destacados.</div>
         <table class="ponte hm" data-grafico="heatmap"><thead><tr><th></th>${periodos.map(th2).join("")}</tr></thead>
         <tbody>${periodos.map((p4, i3) => `<tr>${th2(p4)}${periodos.map((_p3, j4) => cel(i3, j4)).join("")}</tr>`).join("")}</tbody></table></div>`;
   }).join("");
-  const legenda = `<div class="hm-legenda" aria-label="Escala de cor do Spearman, de 0,8 a 1,0"><span>0,8 ou menos</span><span class="hm-rampa" style="background:linear-gradient(to right, ${css6("--warn-soft")}, ${css6("--accent")})"></span><span>1,0</span></div>`;
-  const frase = fraseAnoMenosParecido(spearman2, manifesto);
+  const legenda = `<div class="hm-legenda" aria-label="Escala de cor do Spearman, de ${minimo} a 1,0"><span>${minimo} ou menos</span><span class="hm-rampa" style="background:linear-gradient(to right, ${css6("--warn-soft")}, ${css6("--accent")})"></span><span>1,0</span></div>`;
+  const frase = fraseSerie(spearman2, manifesto, modelo);
   el2.innerHTML = `${frase ? `<p class="sub" id="f3-frase-spearman">${frase}</p>` : ""}${legenda}
     <div class="spearman-layout"><div class="hm-matrizes">${matrizes}</div><div class="hm-linhas" id="f3-spearman-linhas"></div></div>`;
   renderizarSpearmanLinhas($6("f3-spearman-linhas"), spearman2, manifesto);
@@ -106484,8 +106957,11 @@ function renderizarSpearmanLinhas(el2, spearman2, manifesto) {
   const H4 = 190;
   const m4 = { l: 38, r: 10, t: 10, b: 24 };
   const x5 = point().domain(anos.map((p4) => p4.id)).range([m4.l + 8, W4 - m4.r - 8]);
-  const y5 = linear2().domain([Math.min(ESCALA_SPEARMAN.min, Math.floor((min4(todos) - 0.01) * 20) / 20), 1]).range([H4 - m4.b, m4.t]);
-  const eixoY = ticks(y5.domain()[0], 1, 4).map((t4) => `<line x1="${m4.l}" x2="${W4 - m4.r}" y1="${y5(t4)}" y2="${y5(t4)}" stroke="${css6("--line")}" stroke-width="0.5"/><text x="${m4.l - 4}" y="${y5(t4)}" text-anchor="end" dominant-baseline="middle" font-size="9" fill="${css6("--muted")}">${formatar(t4, 2)}</text>`).join("");
+  const escala = escalaSpearman(spearman2);
+  const piso = escala.min === 0.8 ? Math.min(escala.min, Math.floor((min4(todos) - 0.01) * 20) / 20) : escala.min;
+  const casas = escala.min === 0.8 ? 2 : 3;
+  const y5 = linear2().domain([piso, 1]).range([H4 - m4.b, m4.t]);
+  const eixoY = ticks(y5.domain()[0], 1, 4).map((t4) => `<line x1="${m4.l}" x2="${W4 - m4.r}" y1="${y5(t4)}" y2="${y5(t4)}" stroke="${css6("--line")}" stroke-width="0.5"/><text x="${m4.l - 4}" y="${y5(t4)}" text-anchor="end" dominant-baseline="middle" font-size="9" fill="${css6("--muted")}">${formatar(t4, casas)}</text>`).join("");
   const eixoX = anos.map((p4) => `<text x="${x5(p4.id)}" y="${H4 - 8}" text-anchor="middle" font-size="9" fill="${css6("--muted")}">${p4.rotulo}</text>`).join("");
   const linhas = series.map((sr2) => {
     const cor = css6(COR_COMPONENTE[sr2.componente] ?? "--accent");
@@ -106551,10 +107027,10 @@ async function iniciarConfiabilidade() {
   renderizarSigilo($6("f3-sigilo-cartoes"), qualidade.sigilo);
   renderizarCnefe($6("f3-cnefe-cartoes"), qualidade.cnefe);
   renderizarAps($6("f3-aps-cartoes"), qualidade.aps);
-  renderizarHeatmap($6("f3-heatmap"), consistencia.spearman, manifesto);
+  renderizarHeatmap($6("f3-heatmap"), consistencia.spearman, manifesto, modelo);
   renderizarRazoes($6("f3-razoes"), consistencia.razoes, manifesto);
   renderizarAchados($6("f3-achados"), achados);
-  renderizarOqueFalta($6("f3-oquefalta"), qualidade, manifesto);
+  renderizarOqueFalta($6("f3-oquefalta"), qualidade, manifesto, modelo);
   const { veredictoPergunta1Cels, veredictoPergunta2Cels, veredictoPergunta3Cels } = renderizarVereditos($6("f3-grade-vereditos"), {
     qualidade,
     referenciaFjp,
@@ -106580,7 +107056,7 @@ async function iniciarConfiabilidade() {
 }
 
 // src/js/dados/metodologia.js
-var COMPONENTES_MODELO = ["coabitacao", "onus", "precariedade"];
+var COMPONENTES_MODELO2 = ["coabitacao", "onus", "precariedade"];
 var CLAB6 = { coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
 function resolverEtapa(etapas, chave) {
   if (etapas.some((e67) => e67.id === chave)) return [chave];
@@ -106828,6 +107304,69 @@ async function sha256Hex(buffer) {
   return [...new Uint8Array(digest)].map((b10) => b10.toString(16).padStart(2, "0")).join("");
 }
 
+// src/js/util/rotulosTabelas.js
+var ROTULO_TABELA = Object.freeze({
+  "mor_alocacao.calibracao": "Ajuste ao total",
+  "mor_alocacao.composicao_setor": "Composi\xE7\xE3o dos setores",
+  "mor_alocacao.estimativa_hex": "Estimativa por hex\xE1gono (2022)",
+  "mor_alocacao.estimativa_hex_t": "Estimativa por hex\xE1gono (anos seguintes)",
+  "mor_alocacao.estoque_pedaco_t": "Domic\xEDlios por ano",
+  "mor_alocacao.faixa_hex": "Faixa de 95% (2022)",
+  "mor_alocacao.faixa_hex_t": "Faixa de 95% (anos seguintes)",
+  "mor_alocacao.fator_ap": "Fator por \xE1rea de pondera\xE7\xE3o",
+  "mor_alocacao.media_movel_hex_t": "M\xE9dia de 3 anos por hex\xE1gono",
+  "mor_alocacao.taxa_pedaco": "Taxa de cada peda\xE7o",
+  "mor_classif.pnadc_dom": "D\xE9ficit por domic\xEDlio (PNADc)",
+  "mor_classif.pnadc_totais": "Totais da PNADc",
+  "mor_classif.ponte_2022": "Compara\xE7\xE3o Censo \xD7 PNADc",
+  "mor_coleta.cnefe_2022": "Endere\xE7os (CNEFE)",
+  "mor_coleta.equipamentos_coordenadas_escolas": "Localiza\xE7\xE3o das escolas",
+  "mor_coleta.equipamentos_h3": "Escolas e sa\xFAde por hex\xE1gono",
+  "mor_coleta.fcu_h3": "Favelas e comunidades por hex\xE1gono",
+  "mor_coleta.grade_estatistica_2022": "Grade estat\xEDstica do IBGE",
+  "mor_coleta.luz_noturna_h3": "Luz noturna por hex\xE1gono",
+  "mor_coleta.mapbiomas_h3": "\xC1rea urbanizada (MapBiomas)",
+  "mor_coleta.mds_controle": "Cadastro \xDAnico: registro da coleta",
+  "mor_coleta.mds_setores": "Cadastro \xDAnico por setor",
+  "mor_coleta.open_buildings_h3": "Edifica\xE7\xF5es (Open Buildings)",
+  "mor_coleta.pnadc_agregados": "PNADc: resumo da cidade",
+  "mor_coleta.pnadc_domicilios": "PNADc: domic\xEDlios",
+  "mor_coleta.setores_2022": "Malha de setores censit\xE1rios",
+  "mor_coleta.setores_unidos": "Setores repetidos unidos",
+  "mor_coleta.universo_cor_raca": "Censo: cor ou ra\xE7a",
+  "mor_coleta.universo_demografia": "Censo: sexo e idade",
+  "mor_coleta.universo_domicilio1": "Censo: domic\xEDlios (parte 1)",
+  "mor_coleta.universo_domicilio2": "Censo: domic\xEDlios (parte 2)",
+  "mor_coleta.universo_entorno_domicilios": "Censo: entorno dos domic\xEDlios",
+  "mor_coleta.universo_entorno_faces": "Censo: entorno das faces de quadra",
+  "mor_coleta.universo_parentesco": "Censo: parentesco",
+  "mor_coleta.universo_renda_responsavel": "Censo: renda do respons\xE1vel",
+  "mor_diag.distancia_pre_calibracao": "Dist\xE2ncia antes do ajuste (2022)",
+  "mor_diag.distancia_pre_calibracao_t": "Dist\xE2ncia antes do ajuste (anos seguintes)",
+  "mor_diag.mudanca_entre_anos": "Mudan\xE7a entre anos",
+  "mor_diag.totais_media_movel": "Totais da m\xE9dia de 3 anos",
+  "mor_diag.totais_regimes_anos": "Totais por ano",
+  "mor_modelo.termos_coabitacao": "Modelo da coabita\xE7\xE3o",
+  "mor_modelo.termos_onus": "Modelo do \xF4nus",
+  "mor_modelo.termos_precariedade": "Modelo da precariedade",
+  "mor_modelo.validacao_coabitacao": "Teste do modelo: coabita\xE7\xE3o",
+  "mor_modelo.validacao_onus": "Teste do modelo: \xF4nus",
+  "mor_modelo.validacao_precariedade": "Teste do modelo: precariedade",
+  "mor_ref.areas_ponderacao": "\xC1reas de pondera\xE7\xE3o",
+  "mor_ref.composicao_referencia": "Munic\xEDpios do dom\xEDnio",
+  "mor_ref.composicao_setor_ap": "Setor \u2192 \xE1rea de pondera\xE7\xE3o",
+  "mor_ref.cv_amostra": "Precis\xE3o da amostra do Censo",
+  "mor_ref.grade_h3": "Grade de hex\xE1gonos",
+  "mor_ref.pedacos": "Peda\xE7os setor \xD7 hex\xE1gono",
+  "mor_ref.territorio_ap": "Territ\xF3rio por \xE1rea (2022)",
+  "mor_ref.territorio_ap_t": "Territ\xF3rio por \xE1rea (anos seguintes)"
+});
+
+// src/js/util/escapar.js
+function escapar(texto) {
+  return String(texto ?? "").replace(/[&<>"']/g, (c3) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c3]);
+}
+
 // src/js/metodologia.js
 var GRUPO_PARA_TEXTO_ID = {
   Coleta: "coleta",
@@ -106869,6 +107408,7 @@ function quebrarNomeDuasLinhas(nome, maxCharsPorLinha) {
   if (linha2.length > maxCharsPorLinha) linha2 = `${linha2.slice(0, maxCharsPorLinha - 1)}\u2026`;
   return [linha1, linha2];
 }
+var rotuloEtapa = (etapa) => ROTULO_TABELA[etapa.saidas?.[0]] ?? etapa.nome;
 function desenharLigacoes(nos, arestas, larguraNo, alturaNo) {
   const porId = new Map(nos.map((n3) => [n3.id, n3]));
   const xy2 = (n3) => ({ x: n3.camada * (larguraNo + ESPACO_X), y: n3.posicao * (alturaNo + ESPACO_Y) });
@@ -106938,7 +107478,8 @@ function renderizarPipeline(el2, pipeline, manifesto, config2) {
   }
   function desenharPainelTabela(grupo, no2) {
     painel.innerHTML = `<div class="met-painel-cab"><h4>Tabela</h4>${setas()}</div>
-      <div class="met-tabela-nome">${no2.nome}</div>
+      <div class="met-tabela-nome">${escapar(rotuloEtapa(no2))}</div>
+      ${no2.saidas?.[0] ? `<div class="sub">Tabela <code>${escapar(no2.saidas[0])}</code></div>` : ""}
       <div class="sub">Etapa do m\xE9todo: ${grupo.nome}</div>
       <p><button type="button" class="iconbtn" id="met-voltar-grupo">Ver o texto da etapa ${grupo.nome}</button></p>`;
     $7("met-voltar-grupo").onclick = () => selecionarGrupo(nomesPresentes.indexOf(grupo.nome));
@@ -106984,11 +107525,12 @@ function renderizarPipeline(el2, pipeline, manifesto, config2) {
       const caixasE = nosTabela.map((n3) => {
         const x5 = n3.camada * (LARGURA_NO_SUB + ESPACO_X);
         const y5 = n3.posicao * (ALTURA_NO_SUB + ESPACO_Y);
-        const linhasNome = quebrarNomeDuasLinhas(n3.nome, MAX_CHARS_LINHA_SUB);
-        const textoNome = linhasNome.map((l3, i4) => `<text x="8" y="${18 + i4 * 13}" font-size="11" fill="${css7("--ink")}">${l3}</text>`).join("");
-        return `<g class="no-tabela" tabindex="0" role="button" data-id="${n3.id}" transform="translate(${x5},${y5})" aria-label="Tabela ${n3.nome}">
+        const rotulo2 = rotuloEtapa(n3);
+        const linhasNome = quebrarNomeDuasLinhas(rotulo2, MAX_CHARS_LINHA_SUB);
+        const textoNome = linhasNome.map((l3, i4) => `<text x="8" y="${18 + i4 * 13}" font-size="11" fill="${css7("--ink")}">${escapar(l3)}</text>`).join("");
+        return `<g class="no-tabela" tabindex="0" role="button" data-id="${n3.id}" transform="translate(${x5},${y5})" aria-label="Tabela ${escapar(rotulo2)}">
             <rect width="${LARGURA_NO_SUB}" height="${ALTURA_NO_SUB}" rx="8" fill="${css7("--surface")}" stroke="${css7("--line")}" stroke-width="1.2"/>
-            <title>${n3.nome}</title>
+            <title>${escapar(rotulo2)}</title>
             ${textoNome}
           </g>`;
       }).join("");
@@ -107072,7 +107614,7 @@ async function renderizarRastreio(el2, manifesto, edicaoOrigem, versaoSite) {
   if (falhas) el2.querySelector("#met-rastreio-dobra").open = true;
 }
 function montarInternaHtml(modelo) {
-  const cartoes = COMPONENTES_MODELO.map((c3) => {
+  const cartoes = COMPONENTES_MODELO2.map((c3) => {
     const interno = modelo[c3]?.interno;
     if (!interno) return `<div class="cartao-f3"><div class="k">${CLAB6[c3]}</div><div class="sub">sem dados internos registrados</div></div>`;
     const itens = Object.entries(interno).map(([k5, v4]) => `<span class="pill info">${k5}: ${typeof v4 === "number" ? formatar(v4, 2) : v4}</span>`).join("");
@@ -107098,7 +107640,8 @@ async function iniciarMetodologia() {
   const config2 = analisarYamlSimples(configTexto);
   renderizarPipeline(painel, pipeline, manifesto, config2);
   renderizarParametros($7("met-parametros"), manifesto);
-  await renderizarRastreio($7("met-rastreio"), manifesto, edicao.origem, "be8222cff78444c613b9c9a8f8e7d70964fcb69d");
+  if (window.location.hash === "#medidas-de-qualidade") $7("medidas-de-qualidade")?.scrollIntoView();
+  await renderizarRastreio($7("met-rastreio"), manifesto, edicao.origem, "32d6d8b15e163f61621605b40be7ecf9a6451caa");
   renderizarInterna($7("met-interna"), modelo);
 }
 
@@ -107106,7 +107649,7 @@ async function iniciarMetodologia() {
 var LARGURA = 320;
 var ALTURA = 200;
 var MARGEM = 6;
-function escapar(texto) {
+function escapar2(texto) {
   return String(texto).replace(/[&<>"]/g, (c3) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c3]);
 }
 function dataBR(iso) {
@@ -107156,15 +107699,15 @@ function svgMiniMapa(hexagonos, nome) {
     caminhos.set(k5, (caminhos.get(k5) ?? "") + `M${c3.pts.map(proj).join("L")}Z`);
   }
   const paths = [...caminhos.entries()].sort((a5, b10) => a5[0] - b10[0]).map(([k5, d3]) => `<path d="${d3}" fill="${k5 < 0 ? "var(--line)" : RAMPA_DEFICIT[k5]}"/>`).join("");
-  return `<svg class="mini-svg" viewBox="0 0 ${LARGURA} ${ALTURA}" role="img" aria-label="${escapar(`Mapa do d\xE9ficit relativo de ${nome}`)}">${paths}</svg>`;
+  return `<svg class="mini-svg" viewBox="0 0 ${LARGURA} ${ALTURA}" role="img" aria-label="${escapar2(`Mapa do d\xE9ficit relativo de ${nome}`)}">${paths}</svg>`;
 }
 function htmlCartao(dominio, edicao, manifesto, periodoRotulo, outras) {
   const alvo = caminhoDaPagina(dominio.conjunto_id, null, "visao-geral.html");
-  const links = outras.map((e67) => `<a href="${caminhoDaPagina(dominio.conjunto_id, e67.edicao, "visao-geral.html")}">${escapar(e67.edicao)}</a>`).join(", ");
+  const links = outras.map((e67) => `<a href="${caminhoDaPagina(dominio.conjunto_id, e67.edicao, "visao-geral.html")}">${escapar2(e67.edicao)}</a>`).join(", ");
   return `
     <a class="mini" href="${alvo}" tabindex="-1" aria-hidden="true"><div class="mini-slot" data-mini></div></a>
-    <h2>${escapar(manifesto.nome ?? dominio.nome)}</h2>
-    <p class="sub">Edi\xE7\xE3o ${escapar(edicao.edicao)} \xB7 gerada em ${dataBR(manifesto.data_execucao)}${periodoRotulo ? ` \xB7 cores: d\xE9ficit relativo total, ${escapar(periodoRotulo)}` : ""}</p>
+    <h2>${escapar2(manifesto.nome ?? dominio.nome)}</h2>
+    <p class="sub">Edi\xE7\xE3o ${escapar2(edicao.edicao)} \xB7 gerada em ${dataBR(manifesto.data_execucao)}${periodoRotulo ? ` \xB7 cores: d\xE9ficit relativo total, ${escapar2(periodoRotulo)}` : ""}</p>
     ${manifesto.ficticio ? '<span class="chip ficticio">dados fict\xEDcios</span>' : ""}
     <p><a class="iconbtn" href="${alvo}">Abrir os resultados \u2192</a></p>
     ${outras.length ? `<p class="sub">Outras edi\xE7\xF5es: ${links}</p>` : ""}`;

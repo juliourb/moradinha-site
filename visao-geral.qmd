@@ -16,12 +16,12 @@ title: ""
 <p class="nota-fixa" id="f2-ressalva-relativo"></p>
 
 <div class="dlg-backdrop" id="f2-detalhes-backdrop" hidden>
-  <div class="dlg" id="f2-detalhes-dialog" role="dialog" aria-modal="true" aria-labelledby="f2-detalhes-titulo">
+  <div class="dlg dlg-largo" id="f2-detalhes-dialog" role="dialog" aria-modal="true" aria-labelledby="f2-detalhes-titulo">
     <div class="dlg-head">
       <h2 id="f2-detalhes-titulo">Detalhes</h2>
       <button type="button" class="iconbtn" id="f2-detalhes-fechar" aria-label="Fechar">✕</button>
     </div>
-    <div class="como-ler">Cada painel mostra o total do domínio por ano, com a faixa de 95% quando houver; a linha tracejada é a média de 3 anos.</div>
+    <div class="como-ler">Cada painel mostra o total do domínio por ano, com a faixa de 95% quando houver; a linha tracejada é a média de 3 anos. Para ver a faixa de perto: clique num ano e use "Ver a faixa do ano escolhido" ou os botões + e −; com o eixo aproximado, arraste o gráfico para cima ou para baixo. No teclado do computador, Ctrl (ou ⌘) com a roda do mouse também aproxima.</div>
     <div class="grid-detalhes">
       <div class="dpanel"><h3>Total</h3><div class="grafico-dica">Total do domínio por ano, com a faixa de 95% quando houver; a linha tracejada é a média de 3 anos. Passe o mouse num ponto para ver o valor.</div><div id="f2-det-total"></div></div>
       <div class="dpanel"><h3>Coabitação</h3><div class="grafico-dica">Total do domínio por ano, com a faixa de 95% quando houver; a linha tracejada é a média de 3 anos. Passe o mouse num ponto para ver o valor.</div><div id="f2-det-coabitacao"></div></div>

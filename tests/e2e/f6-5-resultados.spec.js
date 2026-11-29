@@ -103,8 +103,9 @@ for (const tema of ["light", "dark"]) {
   });
 }
 
-// F6.5-3: cartões da Visão geral com no máximo metade da altura anterior (251 px em 1440×900).
-test("F6.5-3: cartões da faixa de totais ≤ 50% da altura anterior; marcas seguem no DOM", async ({ page }) => {
+// Faixa geral (pedido de Julio, 28/11, substitui o cartão de meia altura da F6.5-3): letra maior
+// e mini-série da largura do cartão, sem passar da altura anterior à F6.5 (251 px em 1440×900).
+test("faixa geral legível: números grandes, mini-série larga; marcas seguem no DOM", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/visao-geral.html?dominio=al_rm_maceio&edicao=bd10cbd");
   await page.waitForLoadState("networkidle");
@@ -113,18 +114,21 @@ test("F6.5-3: cartões da faixa de totais ≤ 50% da altura anterior; marcas seg
   expect(await cartoes.count()).toBe(4);
   for (let i = 0; i < 4; i++) {
     const h = (await cartoes.nth(i).boundingBox()).height;
-    expect(h).toBeLessThanOrEqual(251 * 0.5);
+    expect(h).toBeLessThanOrEqual(190);
   }
-  // número e porcentagem na mesma linha; mini-série à direita do número
+  // número e porcentagem na mesma linha; mini-série abaixo do número, larga e legível
   const g = await page.evaluate(() => {
     const c = document.querySelector('.cartao-bi[data-componente="total"]');
     const r = (s) => c.querySelector(s).getBoundingClientRect();
-    return { v: r(".v"), pct: r(".r"), spark: r(".spark"), esp: getComputedStyle(c.querySelector(".cb-vr")).opacity };
+    const px = (s) => parseFloat(getComputedStyle(c.querySelector(s)).fontSize);
+    return { v: r(".v"), pct: r(".r"), spark: r(".spark"), letra: { v: px(".v"), pct: px(".r"), titulo: px(".k") } };
   });
   expect(Math.abs(g.v.bottom - g.pct.bottom)).toBeLessThan(8);
-  expect(g.spark.left).toBeGreaterThan(g.v.right);
-  expect(g.spark.height).toBeLessThanOrEqual(32);
-  expect(g.esp).toBe("1");
+  expect(g.spark.top).toBeGreaterThan(g.v.bottom - 1);
+  expect(g.spark.width).toBeGreaterThan(220);
+  expect(g.letra.v).toBeGreaterThanOrEqual(28);
+  expect(g.letra.pct).toBeGreaterThanOrEqual(14);
+  expect(g.letra.titulo).toBeGreaterThanOrEqual(13);
   // marcas: ícones no DOM, com o texto completo na dica e no nome acessível
   const marcas = page.locator(".cartao-bi .marca-ico");
   expect(await marcas.count()).toBeGreaterThan(0);

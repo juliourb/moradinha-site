@@ -1,0 +1,62 @@
+### Medidas de qualidade {#medidas-de-qualidade}
+
+<div class="como-ler">São as sete opções do tema "Qualidade" na página Resultados. Nenhuma delas diz se o número de um hexágono está certo: cada uma mostra um cuidado diferente na hora de ler o mapa.</div>
+
+```{=html}
+<div class="tabela-rolavel">
+<table class="ponte quadro-qualidade" id="met-quadro-qualidade">
+<thead><tr><th>Medida</th><th>Pergunta que responde</th><th>Como é calculada</th><th>Como ler</th><th>O que ela não diz</th></tr></thead>
+<tbody>
+<tr data-medida="incerteza">
+  <th scope="row">Incerteza</th>
+  <td>Quanto o número pode variar por causa da amostra do IBGE (Instituto Brasileiro de Geografia e Estatística)?</td>
+  <td>Largura da faixa de 95% (máximo menos mínimo) dividida pelo valor. A faixa vem de repetir a conta com 200 versões da amostra da PNADc (Pesquisa Nacional por Amostra de Domicílios contínua); na precariedade de 2022, vem da precisão publicada para a amostra do Censo.</td>
+  <td>0,5: a faixa tem metade do tamanho do valor. Não há faixa para o total nem para a precariedade depois de 2022.</td>
+  <td>Não compara hexágonos: em um ano isolado o resultado é o mesmo em todos os hexágonos do componente, porque a incerteza é a do total da cidade, repartida. Só nas médias de 3 anos ele varia um pouco. Não inclui o erro do modelo.</td>
+</tr>
+<tr data-medida="qualidade_dado">
+  <th scope="row">Qualidade do dado</th>
+  <td>Falta alguma informação do Censo neste hexágono?</td>
+  <td>Três categorias. <b>ok</b>: sem falta. <b>Parte em sigilo</b>: o IBGE esconde os dados de parte dos setores do hexágono (setores com poucos domicílios). <b>Sem dado</b>: não sobrou informação para estimar.</td>
+  <td>Com sigilo, o número do hexágono é parcial (só soma a parte conhecida). Sem dado, não há número.</td>
+  <td>"ok" não quer dizer estimativa precisa.</td>
+</tr>
+<tr data-medida="ressalva_ap">
+  <th scope="row">Ressalva da AP</th>
+  <td>A área de ponderação (AP, a menor área em que a amostra do Censo permite estimar) do hexágono é frágil?</td>
+  <td>A AP recebe ressalva quando o coeficiente de variação (CV) passa de 30% ou quando a amostra não encontrou nenhum caso. Vale a AP onde está a maior parte dos domicílios do hexágono.</td>
+  <td>Com ressalva: o nível do déficit naquela vizinhança é pouco seguro. "Sem direta": a AP não tem estimativa própria publicada.</td>
+  <td>Vale para a AP inteira: todos os hexágonos dela recebem a mesma marca.</td>
+</tr>
+<tr data-medida="cv_ap">
+  <th scope="row">CV da AP</th>
+  <td>Quão precisa é a estimativa da amostra do Censo nessa área?</td>
+  <td>Coeficiente de variação (CV): o erro esperado da amostra como porcentagem da própria estimativa, pela curva que o IBGE publica na documentação da amostra. Com "Total" escolhido, o mapa mostra o CV da coabitação.</td>
+  <td>10%: bem precisa. Acima de 30%: passa do limite adotado. Fica sem valor quando a AP tem menos de 30 domicílios na amostra ou nenhum caso encontrado.</td>
+  <td>É de 2022 e igual em todos os períodos. Não mede o erro dentro da AP, de um hexágono para outro.</td>
+</tr>
+<tr data-medida="imputacao">
+  <th scope="row">Parte imputada</th>
+  <td>Quanto do perfil das casas do hexágono veio de fora da própria vizinhança?</td>
+  <td>Parte dos domicílios de 2022 em que alguma tabela do setor estava escondida e foi reconstruída com dados do município, da região ou por divisão igual (média das tabelas usadas). Reconstrução dentro da própria AP não conta.</td>
+  <td>De 0 a 1. 0,3: cerca de 30% do perfil veio de fora da AP.</td>
+  <td>Não diz quanto a reconstrução errou. É igual em todos os períodos.</td>
+</tr>
+<tr data-medida="estoque">
+  <th scope="row">Mudança do estoque</th>
+  <td>Quanto mudou o número de domicílios desde 2022?</td>
+  <td>Domicílios do período divididos pelos de 2022. A mudança é medida por imagens de satélite (edificações ou área urbanizada).</td>
+  <td>1: igual a 2022. 1,2: 20% a mais. 0,9: 10% a menos. Fica sem valor quando o hexágono não tinha domicílio em 2022.</td>
+  <td>Não é contagem de domicílios no campo: é uma projeção a partir do Censo.</td>
+</tr>
+<tr data-medida="hex_novo">
+  <th scope="row">Hexágono novo</th>
+  <td>Apareceu moradia onde o Censo 2022 não tinha nenhuma?</td>
+  <td>Marca o hexágono sem domicílio em 2022 que passa a ter nos anos seguintes.</td>
+  <td>Não há 2022 para comparar. Se nenhum hexágono do domínio tem a marca, o mapa fica de uma cor só.</td>
+  <td>Não confirma que a construção é moradia.</td>
+</tr>
+</tbody>
+</table>
+</div>
+```

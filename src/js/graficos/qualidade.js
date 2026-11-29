@@ -6,6 +6,8 @@ import { formatar, rotuloCurto, yRotuloPeriodo } from "../util/formato.js";
 import { valorHex, incertezaHex, domiciliosTotal } from "../dados/calculo.js";
 import { valorMedidaQualidade, TIPO_MEDIDA, dadosDeficitIncerteza, NOME_QUADRANTE, CORTE_CV_PROTOCOLO } from "../dados/qualidade.js";
 import { ligarDica, marcarGrafico, htmlDica } from "../ui/ajuda.js";
+import { eixoSerie } from "../util/eixoSerie.js";
+import { marcarEixoSemZero, medidasGrafico } from "./deficit.js";
 
 function css(nome) {
   return getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
@@ -14,8 +16,7 @@ function css(nome) {
 export function renderizarHistogramaQualidade(box, estado, linhasArr, apMap, aoClicarBarra) {
   if (box.closest(".dcard")?.classList.contains("min")) return;
   const tipo = TIPO_MEDIDA[estado.medida_qualidade];
-  const W = Math.max(260, box.clientWidth || 300);
-  const H = 104;
+  const { W, H } = medidasGrafico(box, 260, 300, 104);
   const m = { l: 38, r: 8, t: 6, b: 28 };
   const svg = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("width", "100%").attr("role", "img").attr("aria-label", "Distribuição da medida de qualidade");
 
@@ -149,8 +150,7 @@ export function renderizarDispersao(box, estado, linhasArr, apMap, aoSelecionar,
   const qAtivo = quadranteAtivo(estado);
   const halo = (sel) => sel.attr("stroke", css("--surface")).attr("stroke-width", 3).attr("paint-order", "stroke").attr("stroke-linejoin", "round");
 
-  const W = Math.max(260, box.clientWidth || 300);
-  const H = 176;
+  const { W, H } = medidasGrafico(box, 260, 300, 176);
   const [y0, y1] = d3.extent([...pontos.map((d) => d.y), corteY]);
   const folgaY = (y1 - y0 || Math.abs(y1) || 1) * 0.12;
   const dominioY = [y0 >= 0 ? Math.max(0, y0 - folgaY) : y0 - folgaY, y1 + folgaY];
@@ -278,8 +278,7 @@ export function renderizarComposicao(box, manifesto, linhasArr, apMap, estado) {
     return { id: p.id, lab: p.rotulo, fracoes: categorias.map((c) => somas[c] / total) };
   });
 
-  const W = Math.max(260, box.clientWidth || 300);
-  const H = 122;
+  const { W, H } = medidasGrafico(box, 260, 300, 122);
   const m = { l: 10, r: 10, t: 8, b: 22 };
   const x = d3.scaleBand().domain(dados.map((d) => d.id)).range([m.l, W - m.r]).padding(0.3);
   const y = d3.scaleLinear().domain([0, 1]).range([H - m.b, m.t]);
@@ -312,13 +311,16 @@ export function renderizarEstoque(box, manifesto, linhasArr) {
     const q = (f) => d3.quantileSorted(vs, f);
     return { id: p.id, lab: p.rotulo, n: vs.length, critico: p.marcas?.includes("fonte_estoque_diferente"), q10: q(0.1), q25: q(0.25), q50: q(0.5), q75: q(0.75), q90: q(0.9) };
   });
-  const W = Math.max(260, box.clientWidth || 300);
-  const H = 122;
+  const { W, H } = medidasGrafico(box, 260, 300, 122);
   const m = { l: 36, r: 6, t: 8, b: 22 };
   const x = d3.scaleBand().domain(st.map((s) => s.id)).range([m.l, W - m.r]).padding(0.35);
-  const y = d3.scaleLinear().domain([0, d3.max(st, (s) => s.q90 ?? 1.2) * 1.1 || 1.2]).nice().range([H - m.b, m.t]);
+  // Os valores ficam perto de 1: o eixo vai da menor à maior haste (sempre com o 1),
+  // não precisa começar em zero, e marca a quebra quando não começa.
+  const eixo = eixoSerie([...st.map((s) => ({ lo: s.q10, hi: s.q90 })), 1], 4);
+  const y = d3.scaleLinear().domain(eixo.dominio).range([H - m.b, m.t]);
   const svg = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("width", "100%").attr("role", "img").attr("aria-label", "Estoque dividido por 2022, por período");
-  svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4));
+  svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues(eixo.marcas).tickFormat((v) => formatar(v, 2)));
+  marcarEixoSemZero(svg, eixo, m.l, H - m.b, W - m.r);
   svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(1)).attr("y2", y(1)).attr("stroke", css("--line")).attr("stroke-dasharray", "2,3");
   svg.append("g").selectAll("text").data(st).join("text").attr("x", (s) => x(s.id) + x.bandwidth() / 2).attr("y", (_s, i) => yRotuloPeriodo(i, x.step(), H - 8)).attr("text-anchor", "middle").text((s) => rotuloCurto(s.lab));
   const col = (s) => (s.critico ? css("--crit") : css("--ink"));

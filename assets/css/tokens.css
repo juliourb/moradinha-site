@@ -333,7 +333,7 @@ svg .axis path, svg .axis line { stroke: var(--line); }
 .rank .b { height: 8px; background: var(--accent); border-radius: 3px; }
 .note { font-size: 12px; color: var(--muted); margin-top: 6px; }
 
-.dlg-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.dlg-backdrop { position: fixed; inset: 0; z-index: 1040; background: rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; padding: 20px; }
 .dlg-backdrop[hidden] { display: none; }
 .dlg { background: var(--surface); border-radius: 14px; padding: 16px 20px; max-width: min(900px, 100%); max-height: 90vh; overflow: auto; box-shadow: 0 10px 40px rgba(0, 0, 0, .3); }
 .dlg-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
@@ -342,6 +342,27 @@ svg .axis path, svg .axis line { stroke: var(--line); }
 @media (max-width: 720px) { .grid-detalhes { grid-template-columns: 1fr; } }
 .dpanel { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
 .dpanel h3 { margin: 0 0 4px; font-size: 13px; }
+.dlg.dlg-largo { width: min(1240px, 100%); max-width: min(1240px, 100%); max-height: 94vh; }
+.zoom-barra { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 2px 0 4px; }
+.zoom-barra .iconbtn { min-width: 30px; font-size: 14px; color: var(--ink); }
+.zoom-barra .iconbtn:disabled { color: var(--muted); border-color: var(--line); cursor: default; }
+.zoom-estado { font-size: 11px; color: var(--muted); }
+.zoom-area svg { display: block; }
+.zoom-area.com-zoom svg { cursor: ns-resize; touch-action: none; }
+
+/* Botão "Ampliar" dos gráficos dos Resultados: o cartão vira uma janela grande. */
+.dcard header .botoes-card { display: inline-flex; gap: 4px; flex: 0 0 auto; }
+.ampliado-fundo { position: fixed; inset: 0; z-index: 1040; background: rgba(0, 0, 0, .45); }
+.ampliado-fundo[hidden] { display: none; }
+/* O conteúdo da página fica numa camada abaixo da barra do topo; com um gráfico ampliado, sobe. */
+body.com-ampliado #quarto-content.page-columns main.content { z-index: 1035; }
+.dock .dcard.ampliado { position: fixed; z-index: 1041; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(1200px, 94vw); max-width: none; max-height: 92vh; overflow: auto; background: var(--surface); box-shadow: 0 10px 40px rgba(0, 0, 0, .3); padding: 14px 18px; }
+.dcard.ampliado h3 { font-size: 18px; }
+.dcard.ampliado .grafico-dica { font-size: 14px; }
+.dcard.ampliado .body { flex: 0 0 auto; }
+.dcard.ampliado .body svg { width: 100%; height: auto; }
+.dcard.ampliado table.rank { font-size: 16px; }
+.dcard.ampliado .faixa-dupla { max-width: 480px; }
 
 .dock { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px 8px; margin-top: 12px; }
 .dock-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -498,7 +519,7 @@ table.ponte th, table.ponte td { text-align: left; padding: 6px 8px; border-bott
 }
 .ajuda:hover, .ajuda:focus-visible { border-color: var(--accent); color: var(--accent) !important; }
 .dica-flutuante, .ajuda-pop {
-  position: fixed; z-index: 1000; pointer-events: none; max-width: 280px; background: var(--surface);
+  position: fixed; z-index: 1100; pointer-events: none; max-width: 280px; background: var(--surface);
   color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: 12px;
   line-height: 1.35; box-shadow: 0 4px 14px rgba(0,0,0,.18);
 }
@@ -574,16 +595,19 @@ table.hm .destaque-periodo { outline: 2px solid var(--crit); outline-offset: -2p
 .side .card .v { font-size: 14px; }
 .side .detail dl { margin: 4px 0; }
 
-/* F6.5 3: cartões da faixa de totais, metade da altura. */
-.cartao-bi { padding: 6px 10px; gap: 2px; }
-.cartao-bi .cartao-corpo { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 6px; }
-.cartao-bi .cb-vr { display: flex; align-items: baseline; flex-wrap: nowrap; white-space: nowrap; gap: 0 6px; min-width: 0; width: auto; }
-.cartao-bi .v { font-size: 20px; line-height: 1.15; }
-.cartao-bi .r { font-size: 11px; }
-.cartao-bi .pills { margin: 0; gap: 3px; display: inline-flex; }
-.cartao-bi .marca-ico { width: 15px; height: 15px; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; line-height: 1; cursor: help; }
-.cartao-bi .spark-slot { justify-self: end; line-height: 0; }
-.cartao-bi .spark { margin: 0; display: block; }
+/* Faixa geral da Visão geral (pedido de Julio, 28/11; substitui o cartão baixo da F6.5 3):
+   título e número grandes, porcentagem com a unidade escrita e mini-série da largura do cartão. */
+.cartao-bi { padding: 10px 14px; gap: 6px; align-content: start; }
+.cartao-bi .k { font-size: 13px; font-weight: 700; color: var(--ink); }
+.cartao-bi .cartao-corpo { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.cartao-bi .cb-vr { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; min-width: 0; }
+.cartao-bi .v { font-size: 30px; line-height: 1.1; }
+.cartao-bi .r { font-size: 15px; font-weight: 600; color: var(--ink); }
+.cartao-bi .rl { font-size: 12px; color: var(--muted); }
+.cartao-bi .pills { margin: 0; gap: 4px; display: inline-flex; align-self: center; }
+.cartao-bi .marca-ico { width: 18px; height: 18px; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; line-height: 1; cursor: help; }
+.cartao-bi .spark-slot { display: block; line-height: 0; }
+.cartao-bi .spark { margin: 0; display: block; width: 100%; max-width: 380px; height: auto; }
 
 /* F6.5 5: destaque da seleção — borda de 2 px na cor de destaque e fundo levemente mais claro. */
 .vereditocel[aria-current="true"],
@@ -628,3 +652,11 @@ table.hm .destaque-periodo { outline: 2px solid var(--crit); outline-offset: -2p
 .cartao-dominio .mini-slot { aspect-ratio: 320 / 200; }
 .cartao-dominio .mini-svg { display: block; width: 100%; height: 100%; }
 .cartao-dominio .chip.ficticio { align-self: flex-start; }
+
+/* Quadro das medidas de qualidade (Metodologia, pedido de Julio, 28/11). */
+.tabela-rolavel { overflow-x: auto; margin: 0 0 18px; }
+table.ponte.quadro-qualidade { min-width: 860px; font-size: 13px; }
+table.ponte.quadro-qualidade th, table.ponte.quadro-qualidade td { vertical-align: top; line-height: 1.4; }
+table.ponte.quadro-qualidade thead th { font-size: 12px; color: var(--muted) !important; }
+table.ponte.quadro-qualidade tbody th { font-weight: 700; white-space: nowrap; }
+table.ponte.quadro-qualidade td:nth-child(3) { width: 30%; }

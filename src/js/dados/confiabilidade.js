@@ -86,16 +86,65 @@ export function rotuloUso(uso) {
   return uso;
 }
 
+/** Variáveis que algum modelo em uso no domínio lê (modelo.json: usado = true). */
+export function variaveisUsadas(modelo) {
+  const usadas = new Set();
+  for (const c of COMPONENTES_MODELO) {
+    const m = modelo?.[c];
+    if (m?.usado) for (const v of m.importancia ?? []) usadas.add(v.variavel);
+  }
+  return usadas;
+}
+
+/** Variável do Censo na casa (códigos d0150, d0200…), fixa em todos os períodos. */
+const ehVariavelDaCasa = (v) => /^d\d{4}$/.test(v);
+
+/** O estoque de domicílios entra no mapa de todo domínio, com ou sem modelo. */
+const entraNoMapa = (variavel, usadas) => variavel.startsWith("estoque") || usadas.has(variavel);
+
+/** Período do Censo (âncora): o primeiro ano da série. */
+const periodoAncora = (manifesto) => manifesto.periodos.find((p) => p.tipo === "ano")?.id;
+
 /**
- * Matriz "o que falta" (N12): variável × período, SPEC_F6 seção 4.
- * Lê `qualidade.fontes[].uso_por_periodo`.
+ * Uso no período. O pacote não traz o ano do Censo para as variáveis de território
+ * (a tabela delas só tem os anos seguintes); o modelo aprende com os valores desse
+ * ano, então a célula é "fixa do Censo" quando a variável é fixa em todos os outros
+ * períodos, e "do próprio ano" nos demais casos.
  */
-export function matrizOqueFalta(qualidade, manifesto) {
-  const fontes = qualidade.fontes ?? [];
+function usoNoPeriodo(fonte, periodo, ancora) {
+  const uso = fonte.uso_por_periodo?.[periodo];
+  if (uso != null || periodo !== ancora) return uso;
+  const outros = Object.values(fonte.uso_por_periodo ?? {});
+  if (!outros.length) return uso;
+  return outros.every((u) => u === "fixa do Censo") ? "fixa do Censo" : "do ano";
+}
+
+/**
+ * Matriz "o que falta" (N12): variável × período, SPEC_F6 seção 4. Lê
+ * `qualidade.fontes[].uso_por_periodo`. Com `modelo`, só entram as variáveis que
+ * os modelos em uso leem e o estoque (pedido de Julio, 28/11).
+ */
+export function matrizOqueFalta(qualidade, manifesto, modelo = null) {
+  const usadas = variaveisUsadas(modelo);
+  const fontes = (qualidade.fontes ?? []).filter((f) => !usadas.size || entraNoMapa(f.variavel, usadas));
+  const ancora = periodoAncora(manifesto);
   return fontes.map((f) => ({
     variavel: f.variavel,
-    celulas: manifesto.periodos.map((p) => ({ periodo: p.id, uso: rotuloUso(f.uso_por_periodo?.[p.id]) })),
+    celulas: manifesto.periodos.map((p) => ({ periodo: p.id, uso: rotuloUso(usoNoPeriodo(f, p.id, ancora)) })),
   }));
+}
+
+/** Variáveis que o pacote lista e nenhum modelo em uso no domínio lê. */
+export function variaveisNaoUsadas(qualidade, modelo) {
+  const usadas = variaveisUsadas(modelo);
+  if (!usadas.size) return [];
+  return (qualidade.fontes ?? []).map((f) => f.variavel).filter((v) => !entraNoMapa(v, usadas));
+}
+
+/** Verdadeiro quando os modelos em uso só leem variáveis da casa, do Censo. */
+export function modelosLeemSoOCenso(modelo) {
+  const usadas = [...variaveisUsadas(modelo)];
+  return usadas.length > 0 && usadas.every(ehVariavelDaCasa);
 }
 
 export const BLOCOS_MODELO = [
@@ -171,13 +220,35 @@ export function limiteEixoP99(valores) {
   return quantileSorted(vs, 0.99) || vs.at(-1) || 1;
 }
 
-/** Escala fixa dos mapas de calor de Spearman (F6.4 3b): 0,8 a 1,0. */
+/** Escala dos mapas de calor de Spearman (F6.4 3b): 0,8 a 1,0. */
 export const ESCALA_SPEARMAN = { min: 0.8, max: 1 };
 
-/** Posição (0–1) de um Spearman na escala fixa; abaixo de 0,8 fica no extremo baixo. */
-export function posicaoSpearman(v) {
+/** A partir deste menor valor, a ordem quase não muda e a escala se estreita. */
+export const SPEARMAN_QUASE_IGUAL = 0.99;
+
+/** Menor Spearman entre dois períodos diferentes, somando os componentes. */
+export function menorSpearman(spearman) {
+  let menor = null;
+  for (const { matriz } of Object.values(spearman ?? {})) {
+    matriz.forEach((linha, i) =>
+      linha.forEach((v, j) => {
+        if (i !== j && v != null && (menor == null || v < menor)) menor = v;
+      })
+    );
+  }
+  return menor;
+}
+
+/** Escala de cor do domínio: 0,8 a 1,0, ou 0,99 a 1,0 quando todos os pares passam de 0,99. */
+export function escalaSpearman(spearman) {
+  const menor = menorSpearman(spearman);
+  return menor != null && menor >= SPEARMAN_QUASE_IGUAL ? { min: SPEARMAN_QUASE_IGUAL, max: 1 } : ESCALA_SPEARMAN;
+}
+
+/** Posição (0–1) de um Spearman na escala; abaixo do mínimo fica no extremo baixo. */
+export function posicaoSpearman(v, escala = ESCALA_SPEARMAN) {
   if (v == null) return null;
-  return Math.max(0, Math.min(1, (v - ESCALA_SPEARMAN.min) / (ESCALA_SPEARMAN.max - ESCALA_SPEARMAN.min)));
+  return Math.max(0, Math.min(1, (v - escala.min) / (escala.max - escala.min)));
 }
 
 /**
@@ -217,6 +288,21 @@ export function fraseAnoMenosParecido(spearman, manifesto) {
   return `${r.periodo.rotulo} é o ano que menos se parece com os outros: a ordem dos hexágonos muda${
     r.fonteDiferente ? " porque o estoque vem de outra fonte" : ""
   }.`;
+}
+
+const tresCasas = (v) => v.toLocaleString("pt-BR", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+
+/**
+ * Frase da Série comparável: quando todos os pares passam de 0,99, diz que a ordem
+ * quase não muda (e por quê, se os modelos em uso só leem o Censo); senão, aponta
+ * o ano que menos se parece com os outros.
+ */
+export function fraseSerie(spearman, manifesto, modelo = null) {
+  const menor = menorSpearman(spearman);
+  if (menor == null || menor < SPEARMAN_QUASE_IGUAL) return fraseAnoMenosParecido(spearman, manifesto);
+  const frase = `A ordem dos hexágonos quase não muda entre os períodos: o menor valor é ${tresCasas(menor)} (1 = mesma ordem).`;
+  if (!modelosLeemSoOCenso(modelo)) return frase;
+  return `${frase} Neste domínio, os modelos em uso leem só dados da casa no Censo 2022; de um período para outro, o que muda de um hexágono para outro é o número de domicílios.`;
 }
 
 /** Spearman de cada ano contra o primeiro ano da série, por componente (F6.4 3b). */
