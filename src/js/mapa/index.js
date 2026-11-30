@@ -21,6 +21,8 @@ import { CLASSES, COR_CLASSE, NOME_CLASSE, CLASSES_DE_GRUPO, grupoEmFoco, textoC
 import { CLASSES_DIFERENCA, COR_DIFERENCA, nomeClasseDiferenca } from "../dados/diferenca.js";
 import { textoDelta, textoClasseHex, ASSUNTO } from "../ui/diferenca.js";
 import { escapar } from "../util/escapar.js";
+import { FAIXAS_AJUSTE, SEM_AJUSTE, indiceFaixaAjuste, resumoAjuste } from "../dados/qualidade.js";
+import { urlDaPaginaIrma } from "../util/endereco.js";
 
 // deck.gl v9/luma.gl v9: precisa de um adaptador de GPU registrado antes de
 // criar qualquer Device (aqui, WebGL — sem isso o MapboxOverlay falha ao
@@ -208,7 +210,7 @@ export function criarMapa({ elementos, manifesto, linhas, ap, totais, contornosA
   };
 
   function computarEscala(periodo, periodoComparar, obterValor, tipoMedida, estado, obterValorB = obterValor) {
-    if (tipoMedida === "categorica" || tipoMedida === "diferenca" || estado?.tema === "deficit") {
+    if (tipoMedida === "categorica" || tipoMedida === "diferenca" || tipoMedida === "faixas_ajuste" || estado?.tema === "deficit") {
       // Déficit: escala vem de escalasAbsolutas/escalasRelativas (calculadas
       // uma vez por componente, SPEC_F6 C4). Qualidade/categórica seguem abaixo.
       if (estado?.tema !== "deficit") faixaEscala = [];
@@ -290,12 +292,22 @@ export function criarMapa({ elementos, manifesto, linhas, ap, totais, contornosA
       return [...rgb(css(varName)), 215];
     }
     if (estado.tema === "deficit") return corHexDeficit(l, periodo, estado, v, contexto);
+    if (tipoMedida === "faixas_ajuste") return corHexAjuste(v, estado);
     const c = corPara(v, qualidade);
     if (!c) return [...rgb(css("--line")), 70];
     const { base, apagado } = alfasPara(estado);
     let alfa = base;
     if (!valorDentroFaixas(v, estado.faixa_hist)) alfa = apagado;
     return [...rgb(c), alfa];
+  }
+
+  /** Ajuste da área: cinco faixas fixas, duas cores opostas com neutro no meio; cinza = sem ajuste. */
+  function corHexAjuste(v, estado) {
+    const i = indiceFaixaAjuste(v);
+    if (i == null) return [...rgb(css("--muted")), 110];
+    const { base, apagado } = alfasPara(estado);
+    const alfa = valorDentroFaixas(v, estado.faixa_hist) ? base : apagado;
+    return [...rgb(FAIXAS_AJUSTE[i].cor), alfa];
   }
 
   function corHexDiferenca(l, estado, classe) {
@@ -363,6 +375,11 @@ export function criarMapa({ elementos, manifesto, linhas, ap, totais, contornosA
       }
       const marcas = marcasHex(l, estado.componente, periodo);
       if (marcas.length) linhas.push(`<div class="linha">${marcas.map((m) => rotuloMarca(m)).join("; ")}</div>`);
+    } else if (estado.tema === "qualidade" && estado.medida_qualidade === "ajuste_area") {
+      const v = obterValor(l, periodo);
+      const i = indiceFaixaAjuste(v);
+      linhas.push(`<div class="linha">Ajuste da área: ${i == null ? SEM_AJUSTE.rotulo : `${formatar(v, 2)} (${FAIXAS_AJUSTE[i].leitura})`}</div>`);
+      if (estado.componente === "total") linhas.push(`<div class="linha">Com Total, mostra a coabitação</div>`);
     } else {
       const v = obterValor(l, periodo);
       linhas.push(`<div class="linha">Valor: ${v == null ? "—" : formatar(v, 2)}</div>`);
@@ -750,6 +767,25 @@ export function criarMapa({ elementos, manifesto, linhas, ap, totais, contornosA
       }</div>`;
   }
 
+  /** Legenda do ajuste da área: faixas com hexágonos e áreas de cada uma, e os avisos de leitura. */
+  function renderizarLegendaAjuste(estado, rotuloMedida) {
+    const r = resumoAjuste(linhasArr, ap ?? new Map(), estado.componente);
+    const linha = (f, cor) =>
+      `<div class="legend-row" data-faixa-ajuste="${f.id}" title="${f.rotulo}: ${f.leitura}"><span class="sw" style="background:${cor}"></span><span class="faixa">${f.curto}${f.id !== SEM_AJUSTE.id ? ` <span class="sub">· ${f.leitura}</span>` : ""}</span><span class="n">${formatar(f.hex, 0)} hex.</span><span class="n">${formatar(f.areas, 0)} AP</span></div>`;
+    if (!r.comModelo) {
+      elementos.legend.innerHTML = `<b>${rotuloMedida}</b><div class="legend-classes legend-ajuste">${linha(r.sem, css("--muted"))}</div><div class="note">Este componente não usa modelo: vale uma taxa única, sem ajuste da área.</div>`;
+      return;
+    }
+    const linhasHtml = [...r.faixas.map((f) => linha(f, f.cor)), linha(r.sem, css("--muted"))].join("");
+    const notas = ["Amostra do Censo ÷ previsão do modelo na área de ponderação (AP) do hexágono, em 2022 (igual em todos os períodos)."];
+    if (estado.componente === "total") notas.push("Com Total, o mapa mostra a coabitação.");
+    if (r.componente === "onus") notas.push("No ônus, modelo e amostra contam quem pode ter ônus.");
+    notas.push(
+      `Cuidado: o modelo do mapa aprendeu também com a própria área; numa área nova o erro tende a ser maior (ver <a href="${escapar(urlDaPaginaIrma("confiabilidade.html"))}#f3-secao-modelo">Confiabilidade</a>). Longe de 1 também pode ser imprecisão da amostra (CV da AP).`
+    );
+    elementos.legend.innerHTML = `<b>${rotuloMedida}</b><div class="legend-classes legend-ajuste">${linhasHtml}</div>${notas.map((n) => `<div class="note">${n}</div>`).join("")}`;
+  }
+
   function renderizarLegenda(estado, obterValor, rotuloMedida, tipoMedida, contexto) {
     if (estado.tema === "diferenca") {
       renderizarLegendaDiferenca(estado, rotuloMedida);
@@ -757,6 +793,10 @@ export function criarMapa({ elementos, manifesto, linhas, ap, totais, contornosA
     }
     if (estado.tema === "agrupamentos") {
       renderizarLegendaAgrupamentos(estado, rotuloMedida);
+      return;
+    }
+    if (tipoMedida === "faixas_ajuste") {
+      renderizarLegendaAjuste(estado, rotuloMedida);
       return;
     }
     if (tipoMedida === "categorica") {

@@ -9,7 +9,7 @@ const CLAB = { coabitacao: "Coabitação", onus: "Ônus", precariedade: "Precari
 /** Ordem e nome curto de cada comparação. */
 export const ASSUNTO = { onus: "Aluguel", coabitacao: "Dormitório", precariedade: "Parede" };
 const ORDEM = ["onus", "coabitacao", "precariedade"];
-const NOME_DOMINIO = { al_rm_maceio: "Grande Maceió", sp_capital: "São Paulo" };
+export const NOME_DOMINIO = { al_rm_maceio: "Grande Maceió", sp_capital: "São Paulo" };
 
 export const nomeDominio = (manifesto) => NOME_DOMINIO[manifesto.conjunto_id] ?? "Domínio";
 

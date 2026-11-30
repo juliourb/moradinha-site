@@ -1,6 +1,6 @@
 ### Medidas de qualidade {#medidas-de-qualidade}
 
-<div class="como-ler">São as sete opções do tema "Qualidade" na página Resultados. Nenhuma delas diz se o número de um hexágono está certo: cada uma mostra um cuidado diferente na hora de ler o mapa.</div>
+<div class="como-ler">São as <span id="met-n-medidas">oito</span> opções do tema "Qualidade" na página Resultados. Nenhuma delas diz se o número de um hexágono está certo: cada uma mostra um cuidado diferente na hora de ler o mapa.</div>
 
 ```{=html}
 <div class="tabela-rolavel">
@@ -34,6 +34,13 @@
   <td>Coeficiente de variação (CV): o erro esperado da amostra como porcentagem da própria estimativa, pela curva que o IBGE publica na documentação da amostra. Com "Total" escolhido, o mapa mostra o CV da coabitação.</td>
   <td>10%: bem precisa. Acima de 30%: passa do limite adotado. Fica sem valor quando a AP tem menos de 30 domicílios na amostra ou nenhum caso encontrado.</td>
   <td>É de 2022 e igual em todos os períodos. Não mede o erro dentro da AP, de um hexágono para outro.</td>
+</tr>
+<tr data-medida="ajuste_area" data-contrato-min="1.4">
+  <th scope="row">Ajuste da área</th>
+  <td>Na área de ponderação do hexágono, o modelo previu mais ou menos déficit do que a amostra do Censo 2022 mediu?</td>
+  <td>Domicílios em déficit medidos pela amostra divididos pelos previstos pelo modelo, na AP onde está a maior parte dos domicílios do hexágono. Todos os hexágonos da AP são multiplicados por esse número. Só existe nos componentes que usam modelo; com "Total" escolhido, o mapa mostra a coabitação. No ônus, modelo e amostra contam quem pode ter ônus (inquilino urbano com renda até 3 salários mínimos).</td>
+  <td>1: o modelo previu o mesmo que a amostra. 0,85: a amostra mediu 85% do que o modelo previu (o modelo previu a mais). 1,20: a amostra mediu 20% a mais (o modelo previu a menos). Cinco faixas: menor que 0,80; de 0,80 a menos de 0,90; de 0,90 a 1,10 (perto da amostra); acima de 1,10 até 1,25; acima de 1,25. Cinza: sem ajuste.</td>
+  <td>Não é o erro do modelo numa área nova: o modelo do mapa aprendeu também com a própria área, então numa área nova o erro tende a ser maior (ver Confiabilidade). Ajuste longe de 1 também pode ser imprecisão da amostra (ver o CV da AP). Vale para a AP inteira; é de 2022 e igual em todos os períodos.</td>
 </tr>
 <tr data-medida="imputacao">
   <th scope="row">Parte imputada</th>

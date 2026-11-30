@@ -7,6 +7,7 @@ export const TIPO_MEDIDA = {
   qualidade_dado: "categorica",
   ressalva_ap: "categorica",
   cv_ap: "sequencial",
+  ajuste_area: "faixas_ajuste",
   imputacao: "sequencial",
   estoque: "divergente",
   hex_novo: "categorica",
@@ -38,6 +39,11 @@ export function valorMedidaQualidade(linha, periodo, medidaId, componente, apMap
       const comp = componente === "total" ? ap?.componentes?.coabitacao : ap?.componentes?.[componente];
       return comp?.direta_cv ?? null;
     }
+    case "ajuste_area": {
+      const comp = componenteDoAjuste(componente);
+      if (!componentesComModelo(apMap).has(comp)) return null;
+      return apMap.get(linha.apCod)?.componentes?.[comp]?.fator_ap ?? null;
+    }
     case "imputacao":
       return linha.qualidade[periodo]?.fracaoImputada ?? null;
     case "estoque":
@@ -47,6 +53,86 @@ export function valorMedidaQualidade(linha, periodo, medidaId, componente, apMap
     default:
       return null;
   }
+}
+
+// ---------------------------------------------------------------------------
+// Ajuste da área (contrato 1.4): fator_ap = amostra do Censo ÷ previsão do
+// modelo, por AP e componente, em 2022 (igual em todos os períodos). Só nos
+// componentes que usam modelo (modelo.json, usado = true); com "Total", vale a
+// coabitação (como no CV da AP).
+
+/** Componente cujo ajuste o mapa mostra: com "Total", a coabitação. */
+export function componenteDoAjuste(componente) {
+  return componente === "total" ? "coabitacao" : componente;
+}
+
+/**
+ * Componentes com modelo no pacote, guardados no mapa das APs pelo explorador
+ * (lidos do modelo.json). Sem essa informação, nenhum: o site não supõe modelo.
+ * @returns {Set<string>}
+ */
+export function componentesComModelo(apMap) {
+  return apMap?.componentesComModelo ?? new Set();
+}
+
+/** Lê do modelo.json os componentes que usam modelo (usado = true). */
+export function lerComponentesComModelo(modelo) {
+  return new Set(Object.entries(modelo ?? {}).filter(([, m]) => m?.usado === true).map(([c]) => c));
+}
+
+/** O pacote traz o ajuste da área em algum componente com modelo? */
+export function temAjusteArea(apMap) {
+  const comModelo = componentesComModelo(apMap);
+  for (const ap of apMap?.values?.() ?? []) {
+    for (const c of comModelo) if (ap.componentes?.[c]?.fator_ap != null) return true;
+  }
+  return false;
+}
+
+/**
+ * Faixas fixas do ajuste (pedido de Julio, 30/11). Zero cai na primeira. Cada
+ * faixa diz de que lado o modelo errou em relação à amostra.
+ */
+export const FAIXAS_AJUSTE = Object.freeze([
+  { id: "muito_a_mais", rotulo: "menor que 0,80", curto: "< 0,80", leitura: "previu bem a mais", cor: "#5e3c99" },
+  { id: "a_mais", rotulo: "de 0,80 a menos de 0,90", curto: "0,80 a < 0,90", leitura: "previu a mais", cor: "#b2abd2" },
+  { id: "perto", rotulo: "de 0,90 a 1,10", curto: "0,90 a 1,10", leitura: "perto da amostra", cor: "#e9e4d8" },
+  { id: "a_menos", rotulo: "acima de 1,10 até 1,25", curto: "> 1,10 a 1,25", leitura: "previu a menos", cor: "#fdb863" },
+  { id: "muito_a_menos", rotulo: "acima de 1,25", curto: "> 1,25", leitura: "previu bem a menos", cor: "#e66101" },
+]);
+export const SEM_AJUSTE = Object.freeze({ id: "sem_ajuste", rotulo: "sem ajuste", curto: "sem ajuste", leitura: "a área não tem ajuste" });
+
+/** Faixa de um ajuste (índice em FAIXAS_AJUSTE), ou null sem valor. */
+export function indiceFaixaAjuste(v) {
+  if (v == null || !Number.isFinite(v)) return null;
+  if (v < 0.8) return 0;
+  if (v < 0.9) return 1;
+  if (v <= 1.1) return 2;
+  if (v <= 1.25) return 3;
+  return 4;
+}
+
+/**
+ * Contagem por faixa: hexágonos (pela AP dominante) e áreas de ponderação
+ * (todas as APs do pacote), mais os "sem ajuste".
+ */
+export function resumoAjuste(linhasArr, apMap, componente) {
+  const comp = componenteDoAjuste(componente);
+  const comModelo = componentesComModelo(apMap).has(comp);
+  const faixas = FAIXAS_AJUSTE.map((f) => ({ ...f, hex: 0, areas: 0 }));
+  const sem = { ...SEM_AJUSTE, hex: 0, areas: 0 };
+  for (const l of linhasArr) {
+    const i = comModelo ? indiceFaixaAjuste(apMap.get(l.apCod)?.componentes?.[comp]?.fator_ap) : null;
+    if (i == null) sem.hex++;
+    else faixas[i].hex++;
+  }
+  for (const ap of apMap?.values?.() ?? []) {
+    if (!ap.componentes?.[comp]) continue;
+    const i = comModelo ? indiceFaixaAjuste(ap.componentes[comp].fator_ap) : null;
+    if (i == null) sem.areas++;
+    else faixas[i].areas++;
+  }
+  return { componente: comp, comModelo, faixas, sem };
 }
 
 /** Medida é constante quando todo hexágono com valor não-nulo tem o mesmo valor. */

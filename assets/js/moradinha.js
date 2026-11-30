@@ -13370,6 +13370,15 @@ async function carregarPacoteCompleto(origem) {
   ]);
   return { manifesto, totais, qualidade, linhas, ap: ap2, contornosAp, contornosMunicipios, contornosFcu, contornosRecortes };
 }
+function contratoAoMenos(manifesto, minimo) {
+  const a5 = String(manifesto?.contrato ?? "0").split(".").map(Number);
+  const b12 = String(minimo).split(".").map(Number);
+  for (let i3 = 0; i3 < Math.max(a5.length, b12.length); i3++) {
+    const d3 = (a5[i3] ?? 0) - (b12[i3] ?? 0);
+    if (d3 !== 0) return d3 > 0;
+  }
+  return true;
+}
 function temAnalises(manifesto) {
   const arquivos = manifesto?.arquivos ?? {};
   return "lisa.json" in arquivos && "cadunico.json" in arquivos;
@@ -13430,6 +13439,7 @@ var MEDIDAS_QUALIDADE = [
   "qualidade_dado",
   "ressalva_ap",
   "cv_ap",
+  "ajuste_area",
   "imputacao",
   "estoque",
   "hex_novo"
@@ -34456,6 +34466,7 @@ var TIPO_MEDIDA = {
   qualidade_dado: "categorica",
   ressalva_ap: "categorica",
   cv_ap: "sequencial",
+  ajuste_area: "faixas_ajuste",
   imputacao: "sequencial",
   estoque: "divergente",
   hex_novo: "categorica"
@@ -34482,6 +34493,11 @@ function valorMedidaQualidade(linha, periodo, medidaId, componente, apMap) {
       const comp = componente === "total" ? ap2?.componentes?.coabitacao : ap2?.componentes?.[componente];
       return comp?.direta_cv ?? null;
     }
+    case "ajuste_area": {
+      const comp = componenteDoAjuste(componente);
+      if (!componentesComModelo(apMap).has(comp)) return null;
+      return apMap.get(linha.apCod)?.componentes?.[comp]?.fator_ap ?? null;
+    }
     case "imputacao":
       return linha.qualidade[periodo]?.fracaoImputada ?? null;
     case "estoque":
@@ -34491,6 +34507,56 @@ function valorMedidaQualidade(linha, periodo, medidaId, componente, apMap) {
     default:
       return null;
   }
+}
+function componenteDoAjuste(componente) {
+  return componente === "total" ? "coabitacao" : componente;
+}
+function componentesComModelo(apMap) {
+  return apMap?.componentesComModelo ?? /* @__PURE__ */ new Set();
+}
+function lerComponentesComModelo(modelo) {
+  return new Set(Object.entries(modelo ?? {}).filter(([, m4]) => m4?.usado === true).map(([c3]) => c3));
+}
+function temAjusteArea(apMap) {
+  const comModelo = componentesComModelo(apMap);
+  for (const ap2 of apMap?.values?.() ?? []) {
+    for (const c3 of comModelo) if (ap2.componentes?.[c3]?.fator_ap != null) return true;
+  }
+  return false;
+}
+var FAIXAS_AJUSTE = Object.freeze([
+  { id: "muito_a_mais", rotulo: "menor que 0,80", curto: "< 0,80", leitura: "previu bem a mais", cor: "#5e3c99" },
+  { id: "a_mais", rotulo: "de 0,80 a menos de 0,90", curto: "0,80 a < 0,90", leitura: "previu a mais", cor: "#b2abd2" },
+  { id: "perto", rotulo: "de 0,90 a 1,10", curto: "0,90 a 1,10", leitura: "perto da amostra", cor: "#e9e4d8" },
+  { id: "a_menos", rotulo: "acima de 1,10 at\xE9 1,25", curto: "> 1,10 a 1,25", leitura: "previu a menos", cor: "#fdb863" },
+  { id: "muito_a_menos", rotulo: "acima de 1,25", curto: "> 1,25", leitura: "previu bem a menos", cor: "#e66101" }
+]);
+var SEM_AJUSTE = Object.freeze({ id: "sem_ajuste", rotulo: "sem ajuste", curto: "sem ajuste", leitura: "a \xE1rea n\xE3o tem ajuste" });
+function indiceFaixaAjuste(v4) {
+  if (v4 == null || !Number.isFinite(v4)) return null;
+  if (v4 < 0.8) return 0;
+  if (v4 < 0.9) return 1;
+  if (v4 <= 1.1) return 2;
+  if (v4 <= 1.25) return 3;
+  return 4;
+}
+function resumoAjuste(linhasArr, apMap, componente) {
+  const comp = componenteDoAjuste(componente);
+  const comModelo = componentesComModelo(apMap).has(comp);
+  const faixas = FAIXAS_AJUSTE.map((f4) => ({ ...f4, hex: 0, areas: 0 }));
+  const sem = { ...SEM_AJUSTE, hex: 0, areas: 0 };
+  for (const l3 of linhasArr) {
+    const i3 = comModelo ? indiceFaixaAjuste(apMap.get(l3.apCod)?.componentes?.[comp]?.fator_ap) : null;
+    if (i3 == null) sem.hex++;
+    else faixas[i3].hex++;
+  }
+  for (const ap2 of apMap?.values?.() ?? []) {
+    if (!ap2.componentes?.[comp]) continue;
+    const i3 = comModelo ? indiceFaixaAjuste(ap2.componentes[comp].fator_ap) : null;
+    if (i3 == null) sem.areas++;
+    else faixas[i3].areas++;
+  }
+  return { componente: comp, comModelo, faixas, sem };
 }
 function medidaConstante(linhasArr, periodo, medidaId, componente, apMap) {
   let referencia;
@@ -105552,7 +105618,7 @@ function criarMapa({ elementos, manifesto, linhas, ap: ap2, totais, contornosAp,
     existente: "--ok"
   };
   function computarEscala(periodo, periodoComparar, obterValor, tipoMedida, estado, obterValorB = obterValor) {
-    if (tipoMedida === "categorica" || tipoMedida === "diferenca" || estado?.tema === "deficit") {
+    if (tipoMedida === "categorica" || tipoMedida === "diferenca" || tipoMedida === "faixas_ajuste" || estado?.tema === "deficit") {
       if (estado?.tema !== "deficit") faixaEscala = [];
       return;
     }
@@ -105624,12 +105690,20 @@ function criarMapa({ elementos, manifesto, linhas, ap: ap2, totais, contornosAp,
       return [...rgb3(css3(varName)), 215];
     }
     if (estado.tema === "deficit") return corHexDeficit(l3, periodo, estado, v4, contexto);
+    if (tipoMedida === "faixas_ajuste") return corHexAjuste(v4, estado);
     const c3 = corPara(v4, qualidade);
     if (!c3) return [...rgb3(css3("--line")), 70];
     const { base, apagado } = alfasPara(estado);
     let alfa = base;
     if (!valorDentroFaixas(v4, estado.faixa_hist)) alfa = apagado;
     return [...rgb3(c3), alfa];
+  }
+  function corHexAjuste(v4, estado) {
+    const i3 = indiceFaixaAjuste(v4);
+    if (i3 == null) return [...rgb3(css3("--muted")), 110];
+    const { base, apagado } = alfasPara(estado);
+    const alfa = valorDentroFaixas(v4, estado.faixa_hist) ? base : apagado;
+    return [...rgb3(FAIXAS_AJUSTE[i3].cor), alfa];
   }
   function corHexDiferenca(l3, estado, classe) {
     const { base } = alfasPara(estado);
@@ -105691,6 +105765,11 @@ function criarMapa({ elementos, manifesto, linhas, ap: ap2, totais, contornosAp,
       }
       const marcas = marcasHex(l3, estado.componente, periodo);
       if (marcas.length) linhas2.push(`<div class="linha">${marcas.map((m4) => rotuloMarca(m4)).join("; ")}</div>`);
+    } else if (estado.tema === "qualidade" && estado.medida_qualidade === "ajuste_area") {
+      const v4 = obterValor(l3, periodo);
+      const i3 = indiceFaixaAjuste(v4);
+      linhas2.push(`<div class="linha">Ajuste da \xE1rea: ${i3 == null ? SEM_AJUSTE.rotulo : `${formatar(v4, 2)} (${FAIXAS_AJUSTE[i3].leitura})`}</div>`);
+      if (estado.componente === "total") linhas2.push(`<div class="linha">Com Total, mostra a coabita\xE7\xE3o</div>`);
     } else {
       const v4 = obterValor(l3, periodo);
       linhas2.push(`<div class="linha">Valor: ${v4 == null ? "\u2014" : formatar(v4, 2)}</div>`);
@@ -106050,6 +106129,22 @@ function criarMapa({ elementos, manifesto, linhas, ap: ap2, totais, contornosAp,
     elementos.legend.innerHTML = `<b>${rotuloMedida}</b><div class="legend-classes">${linhasHtml}</div>
       <div class="note">${ASSUNTO[estado.componente]}, ${manifesto.periodos.find((p4) => p4.id === dif.periodo)?.rotulo ?? dif.periodo}. Parecidos: at\xE9 ${formatar(dif.faixa, 0)} pontos, para um lado ou outro.${semDomicilios ? ` Tamb\xE9m em cinza: ${formatar(semDomicilios, 0)} hex. sem domic\xEDlios para comparar.` : ""}</div>`;
   }
+  function renderizarLegendaAjuste(estado, rotuloMedida) {
+    const r3 = resumoAjuste(linhasArr, ap2 ?? /* @__PURE__ */ new Map(), estado.componente);
+    const linha = (f4, cor) => `<div class="legend-row" data-faixa-ajuste="${f4.id}" title="${f4.rotulo}: ${f4.leitura}"><span class="sw" style="background:${cor}"></span><span class="faixa">${f4.curto}${f4.id !== SEM_AJUSTE.id ? ` <span class="sub">\xB7 ${f4.leitura}</span>` : ""}</span><span class="n">${formatar(f4.hex, 0)} hex.</span><span class="n">${formatar(f4.areas, 0)} AP</span></div>`;
+    if (!r3.comModelo) {
+      elementos.legend.innerHTML = `<b>${rotuloMedida}</b><div class="legend-classes legend-ajuste">${linha(r3.sem, css3("--muted"))}</div><div class="note">Este componente n\xE3o usa modelo: vale uma taxa \xFAnica, sem ajuste da \xE1rea.</div>`;
+      return;
+    }
+    const linhasHtml = [...r3.faixas.map((f4) => linha(f4, f4.cor)), linha(r3.sem, css3("--muted"))].join("");
+    const notas = ["Amostra do Censo \xF7 previs\xE3o do modelo na \xE1rea de pondera\xE7\xE3o (AP) do hex\xE1gono, em 2022 (igual em todos os per\xEDodos)."];
+    if (estado.componente === "total") notas.push("Com Total, o mapa mostra a coabita\xE7\xE3o.");
+    if (r3.componente === "onus") notas.push("No \xF4nus, modelo e amostra contam quem pode ter \xF4nus.");
+    notas.push(
+      `Cuidado: o modelo do mapa aprendeu tamb\xE9m com a pr\xF3pria \xE1rea; numa \xE1rea nova o erro tende a ser maior (ver <a href="${escapar(urlDaPaginaIrma("confiabilidade.html"))}#f3-secao-modelo">Confiabilidade</a>). Longe de 1 tamb\xE9m pode ser imprecis\xE3o da amostra (CV da AP).`
+    );
+    elementos.legend.innerHTML = `<b>${rotuloMedida}</b><div class="legend-classes legend-ajuste">${linhasHtml}</div>${notas.map((n3) => `<div class="note">${n3}</div>`).join("")}`;
+  }
   function renderizarLegenda(estado, obterValor, rotuloMedida, tipoMedida, contexto) {
     if (estado.tema === "diferenca") {
       renderizarLegendaDiferenca(estado, rotuloMedida);
@@ -106057,6 +106152,10 @@ function criarMapa({ elementos, manifesto, linhas, ap: ap2, totais, contornosAp,
     }
     if (estado.tema === "agrupamentos") {
       renderizarLegendaAgrupamentos(estado, rotuloMedida);
+      return;
+    }
+    if (tipoMedida === "faixas_ajuste") {
+      renderizarLegendaAjuste(estado, rotuloMedida);
       return;
     }
     if (tipoMedida === "categorica") {
@@ -106315,6 +106414,7 @@ var AJUDA_MEDIDA_QUALIDADE = Object.freeze({
   qualidade_dado: "O que mede: se o hex\xE1gono tem dado completo. Como se calcula: marca do pacote que separa estimativa plena, parte em sigilo do IBGE (Instituto Brasileiro de Geografia e Estat\xEDstica) e sem dado. Quando desconfiar: com sigilo ou sem dado, o n\xFAmero do hex\xE1gono \xE9 parcial ou n\xE3o existe.",
   ressalva_ap: "O que mede: se a \xE1rea de pondera\xE7\xE3o (AP, a menor \xE1rea com amostra pr\xF3pria no Censo) do hex\xE1gono tem estimativa fr\xE1gil. Como se calcula: a AP ganha ressalva quando o coeficiente de varia\xE7\xE3o (CV, o erro da amostra dividido pela estimativa) passa de 30% ou quando a amostra n\xE3o encontrou nenhum caso. Quando desconfiar: sempre que houver ressalva, o hex\xE1gono herda essa fragilidade.",
   cv_ap: "O que mede: a precis\xE3o da amostra do Censo na \xE1rea de pondera\xE7\xE3o (AP) do hex\xE1gono. Como se calcula: coeficiente de varia\xE7\xE3o (CV), o erro-padr\xE3o da estimativa direta da AP dividido pela pr\xF3pria estimativa, em %. Quando desconfiar: acima de 30%, o limiar do protocolo.",
+  ajuste_area: "O que mede: se, na \xE1rea de pondera\xE7\xE3o (AP) do hex\xE1gono, o modelo previu mais ou menos d\xE9ficit do que a amostra do Censo 2022 mediu. Como se calcula: domic\xEDlios em d\xE9ficit medidos pela amostra \xF7 domic\xEDlios previstos pelo modelo na AP; todos os hex\xE1gonos da AP s\xE3o multiplicados por esse n\xFAmero. 0,85 quer dizer que a amostra mediu 85% do que o modelo previu. Abaixo de 1, o modelo previu a mais; acima, a menos. S\xF3 existe nos componentes que usam modelo (com Total, mostra a coabita\xE7\xE3o). No \xF4nus, modelo e amostra contam quem pode ter \xF4nus. Quando desconfiar: o modelo do mapa aprendeu tamb\xE9m com a pr\xF3pria \xE1rea, ent\xE3o numa \xE1rea nova o erro tende a ser maior; e ajuste longe de 1 tamb\xE9m pode ser imprecis\xE3o da amostra (veja o CV, coeficiente de varia\xE7\xE3o, da AP).",
   imputacao: "O que mede: quanto do hex\xE1gono foi preenchido com informa\xE7\xE3o de fora da sua \xE1rea de pondera\xE7\xE3o (AP). Como se calcula: a parte dos domic\xEDlios de 2022 cujo bloco veio da reconstru\xE7\xE3o al\xE9m da AP (munic\xEDpio, conjunto ou divis\xE3o igual). Quando desconfiar: acima de 30% (0,3), boa parte do n\xFAmero n\xE3o vem da pr\xF3pria \xE1rea.",
   estoque: "O que mede: quanto o n\xFAmero de domic\xEDlios do hex\xE1gono mudou desde 2022. Como se calcula: o estoque do per\xEDodo dividido pelo de 2022 (1 = igual; 1,2 = 20% a mais). Quando desconfiar: em valores muito longe de 1 e nos per\xEDodos marcados com estoque vindo de outra fonte.",
   hex_novo: "O que mede: se o hex\xE1gono n\xE3o tinha domic\xEDlio em 2022 e passou a ter depois. Como se calcula: marca do pacote para hex\xE1gonos sem domic\xEDlio no Censo 2022 que aparecem em per\xEDodos seguintes. Quando desconfiar: n\xE3o h\xE1 valor de 2022 para comparar; leia a evolu\xE7\xE3o desses hex\xE1gonos com cuidado."
@@ -106324,6 +106424,7 @@ var NOME_COMPLETO_MEDIDA = {
   qualidade_dado: "Qualidade do dado",
   ressalva_ap: "Ressalva da \xE1rea de pondera\xE7\xE3o",
   cv_ap: "Precis\xE3o da amostra na AP (CV)",
+  ajuste_area: "Ajuste da \xE1rea (amostra \xF7 modelo)",
   imputacao: "Parte imputada",
   estoque: "Mudan\xE7a do estoque desde 2022",
   hex_novo: "Hex\xE1gono novo"
@@ -106333,6 +106434,7 @@ var ROTULO_MEDIDA_QUALIDADE = {
   qualidade_dado: "Qualidade do dado \u2014 se o hex\xE1gono tem estimativa plena, parcialmente em sigilo ou sem dado.",
   ressalva_ap: "Ressalva da \xE1rea de pondera\xE7\xE3o \u2014 a AP do hex\xE1gono tem CV acima de 30% ou n\xE3o tem estimativa direta.",
   cv_ap: "Precis\xE3o da amostra na AP \u2014 coeficiente de varia\xE7\xE3o da estimativa direta da AP.",
+  ajuste_area: "Ajuste da \xE1rea \u2014 amostra do Censo \xF7 previs\xE3o do modelo na AP, em 2022; abaixo de 1 o modelo previu a mais, acima, a menos.",
   imputacao: "Parte imputada pela cascata \u2014 fra\xE7\xE3o dos domic\xEDlios de 2022 cujo bloco veio da reconstru\xE7\xE3o al\xE9m da AP.",
   estoque: "Mudan\xE7a do estoque desde 2022 \u2014 raz\xE3o do estoque do per\xEDodo sobre o de 2022.",
   hex_novo: "Hex\xE1gono novo no per\xEDodo \u2014 hex\xE1gono sem domic\xEDlio em 2022, absorvido depois."
@@ -106342,6 +106444,7 @@ var NOME_MEDIDA_QUALIDADE = {
   qualidade_dado: "Dado",
   ressalva_ap: "Ressalva AP",
   cv_ap: "CV da AP",
+  ajuste_area: "Ajuste",
   imputacao: "Imputada",
   estoque: "Estoque",
   hex_novo: "Novo"
@@ -106355,7 +106458,7 @@ function ajustesDaDiferenca(estado, periodo) {
     faixa_hist: []
   };
 }
-function ligarPergunta(elementos, manifesto, loja, medidaConstante2, periodoDiferenca = () => void 0) {
+function ligarPergunta(elementos, manifesto, loja, medidaConstante2, periodoDiferenca = () => void 0, medidaDisponivel = () => true) {
   elementos.selPeriodo.innerHTML = manifesto.periodos.map((p4) => `<option value="${p4.id}">${p4.rotulo}</option>`).join("");
   elementos.selComparar.innerHTML = `<option value="">sem compara\xE7\xE3o</option><optgroup label="Outro per\xEDodo">${manifesto.periodos.map((p4) => `<option value="${p4.id}">${p4.rotulo}</option>`).join("")}</optgroup><optgroup label="Outro componente, mesmo per\xEDodo">${Object.entries(NOME_COMPONENTE_CORTINA).map(([id3, nome]) => `<option value="${PREFIXO_COMPARAR_COMPONENTE}${id3}">${nome}</option>`).join("")}</optgroup>`;
   const seletorMedida = montarSeletorMedida(elementos.selMedidaQualidade, (id3) => loja.definir({ medida_qualidade: id3 }));
@@ -106409,7 +106512,7 @@ function ligarPergunta(elementos, manifesto, loja, medidaConstante2, periodoDife
     elementos.ctlMedidaQualidade.hidden = !qualidade;
     const expl = qualidade ? ROTULO_MEDIDA_QUALIDADE[estado.medida_qualidade] ?? "" : "";
     elementos.explicacaoMedidaQualidade.textContent = expl;
-    seletorMedida.sincronizar(estado.medida_qualidade, (id3) => medidaConstante2 ? medidaConstante2(id3) : false);
+    seletorMedida.sincronizar(estado.medida_qualidade, (id3) => medidaConstante2 ? medidaConstante2(id3) : false, medidaDisponivel);
     elementos.question.textContent = textoPergunta(estado, manifesto);
   }
   return { sincronizar };
@@ -106481,12 +106584,13 @@ function montarSeletorMedida(botao, aoEscolher) {
   document.addEventListener("click", (e70) => {
     if (!lista.hidden && !ctl.contains(e70.target)) fechar();
   });
-  function sincronizar(atual, ehConstante) {
+  function sincronizar(atual, ehConstante, disponivel = () => true) {
     botao.innerHTML = `<span class="mq-rot">${NOME_MEDIDA_QUALIDADE[atual] ?? atual}</span><span aria-hidden="true"> \u25BE</span>`;
     botao.dataset.v = atual;
     botao.title = `${NOME_COMPLETO_MEDIDA[atual] ?? ""} \u2014 ${ROTULO_MEDIDA_QUALIDADE[atual] ?? ""}`;
     botao.setAttribute("aria-label", `Medida de qualidade: ${NOME_COMPLETO_MEDIDA[atual] ?? atual}`);
     lista.querySelectorAll(".mq-opcao").forEach((op2) => {
+      op2.parentElement.hidden = !disponivel(op2.dataset.v);
       const constante = ehConstante(op2.dataset.v);
       op2.disabled = constante;
       op2.title = constante ? "igual em todos os hex\xE1gonos neste per\xEDodo" : "";
@@ -106872,6 +106976,14 @@ function renderizarHistogramaQualidade(box, estado, linhasArr, apMap, aoClicarBa
     return;
   }
   const vs9 = linhasArr.map((l3) => valorMedidaQualidade(l3, estado.periodo, estado.medida_qualidade, estado.componente, apMap)).filter((v4) => v4 != null);
+  if (tipo === "faixas_ajuste") {
+    if (!vs9.length) {
+      box.innerHTML = `<p class="empty">Sem ajuste da \xE1rea: este componente n\xE3o usa modelo.</p>`;
+      return;
+    }
+    renderizarHistogramaAjuste(box, svg, vs9, estado, W4, H4, m4, aoClicarBarra);
+    return;
+  }
   if (!vs9.length) {
     box.innerHTML = `<p class="empty">Sem faixa para esta combina\xE7\xE3o (total ou precariedade provis\xF3ria n\xE3o t\xEAm incerteza).</p>`;
     return;
@@ -106909,6 +107021,37 @@ function renderizarHistogramaQualidade(box, estado, linhasArr, apMap, aoClicarBa
   svg.on("click", () => aoClicarBarra([]));
   svg.append("g").selectAll("rect").data(bins).join("rect").attr("x", (b12) => x5(b12.x0) + 0.5).attr("width", (b12) => Math.max(0, x5(b12.x1) - x5(b12.x0) - 1)).attr("y", (b12) => y5(b12.length)).attr("height", (b12) => y5(0) - y5(b12.length)).attr("fill", css5("--accent")).attr("stroke", (b12) => faixaSelecionada(b12) && faixaAtual ? css5("--ink") : "none").attr("stroke-width", 2).attr("opacity", (b12) => faixaSelecionada(b12) ? 1 : 0.35).style("pointer-events", "none");
   svg.append("text").attr("x", W4 - m4.r).attr("y", m4.t + 8).attr("text-anchor", "end").attr("font-size", 9).attr("fill", css5("--muted")).text(constante ? "" : "p99 ou mais \u2192");
+  box.replaceChildren(svg.node());
+}
+function renderizarHistogramaAjuste(box, svg, vs9, estado, W4, H4, m4, aoClicarBarra) {
+  const passo = 0.05;
+  const ordenados = vs9.slice().sort(ascending);
+  const p99 = quantileSorted(ordenados, 0.99) ?? ordenados.at(-1);
+  const topo = Math.max(1.3, Math.ceil((p99 + 1e-9) / passo) * passo);
+  const limiares = range(0, topo + 1e-9, passo).map((v4) => Math.round(v4 * 100) / 100);
+  const x5 = linear2().domain([0, topo]).range([m4.l, W4 - m4.r]);
+  const bins = bin().domain([0, topo]).thresholds(limiares)(vs9.map((v4) => Math.min(Math.max(v4, 0), topo - 1e-9)));
+  const ultimoBin = bins.at(-1);
+  const y5 = linear2().domain([0, max(bins, (b12) => b12.length) || 1]).nice().range([H4 - m4.b, m4.t]);
+  const faixaAtual = estado.faixa_hist?.[0] ?? null;
+  const selecionada = (b12) => !faixaAtual || b12.x0 < (faixaAtual[1] ?? Infinity) && b12.x1 > faixaAtual[0];
+  const corBin = (b12) => FAIXAS_AJUSTE[indiceFaixaAjuste((b12.x0 + b12.x1) / 2)].cor;
+  svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H4 - m4.b})`).call(axisBottom(x5).tickValues([0, 0.5, 0.8, 1, 1.25, ...topo >= 2 ? [2] : []].filter((v4) => v4 <= topo)).tickFormat((v4) => formatar(v4, 2)));
+  svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).ticks(4).tickFormat((v4) => formatar(v4, 0)));
+  svg.append("g").selectAll("rect").data(bins).join("rect").attr("x", (b12) => x5(b12.x0) + 0.5).attr("width", (b12) => Math.max(0, x5(b12.x1) - x5(b12.x0) - 1)).attr("y", m4.t).attr("height", H4 - m4.b - m4.t).attr("fill", "transparent").style("cursor", "pointer").on("click", (e70, b12) => {
+    e70.stopPropagation();
+    aoClicarBarra([[b12.x0, b12 === ultimoBin ? null : b12.x1]]);
+  }).call((sel) => ligarDica(sel, (b12) => htmlDica({
+    titulo: b12 === ultimoBin ? `${formatar(b12.x0, 2)} ou mais` : `${formatar(b12.x0, 2)} a ${formatar(b12.x1, 2)}`,
+    valor: `${formatar(b12.length, 0)} hex\xE1gonos`,
+    base: FAIXAS_AJUSTE[indiceFaixaAjuste((b12.x0 + b12.x1) / 2)].leitura
+  })));
+  marcarGrafico(svg.node(), "histograma-qualidade");
+  svg.on("click", () => aoClicarBarra([]));
+  svg.append("g").selectAll("rect").data(bins).join("rect").attr("x", (b12) => x5(b12.x0) + 0.5).attr("width", (b12) => Math.max(0, x5(b12.x1) - x5(b12.x0) - 1)).attr("y", (b12) => y5(b12.length)).attr("height", (b12) => y5(0) - y5(b12.length)).attr("fill", corBin).attr("stroke", (b12) => selecionada(b12) && faixaAtual ? css5("--ink") : css5("--muted")).attr("stroke-width", (b12) => selecionada(b12) && faixaAtual ? 2 : 0.4).attr("opacity", (b12) => selecionada(b12) ? 1 : 0.35).style("pointer-events", "none");
+  svg.append("line").attr("class", "linha-um").attr("x1", x5(1)).attr("x2", x5(1)).attr("y1", m4.t).attr("y2", H4 - m4.b).attr("stroke", css5("--ink")).attr("stroke-dasharray", "3,3");
+  const aDireita = x5(1) < (W4 - m4.r) * 0.55;
+  svg.append("text").attr("x", x5(1) + (aDireita ? 3 : -3)).attr("y", m4.t + 8).attr("text-anchor", aDireita ? "start" : "end").attr("font-size", 9).attr("fill", css5("--muted")).text("1 = igual \xE0 amostra");
   box.replaceChildren(svg.node());
 }
 function quadranteAtivo(estado) {
@@ -107076,6 +107219,7 @@ var NOME_MEDIDA_QUALIDADE2 = {
   qualidade_dado: "Qualidade do dado",
   ressalva_ap: "Ressalva da AP",
   cv_ap: "Precis\xE3o da amostra (CV)",
+  ajuste_area: "Ajuste da \xE1rea",
   imputacao: "Parte imputada",
   estoque: "Mudan\xE7a do estoque",
   hex_novo: "Hex\xE1gono novo"
@@ -107092,11 +107236,16 @@ async function iniciarExplorador() {
   const dados = await carregarPacoteCompleto(edicao.origem);
   const { manifesto, totais, linhas, ap: ap2 } = dados;
   const linhasArr = [...linhas.values()];
+  const modelo = await carregarJSON(edicao.origem, "modelo.json").catch(() => null);
+  ap2.componentesComModelo = lerComponentesComModelo(modelo);
+  const comAjuste = temAjusteArea(ap2);
   const comAnalises = temAnalises(manifesto);
   let analises = null;
   const comunidades = dados.contornosFcu ? indexarComunidades(dados.contornosFcu) : null;
   const dock = $4("f1-dock");
-  const loja = criarLoja(estadoInicial(manifesto));
+  const inicial = estadoInicial(manifesto);
+  if (inicial.medida_qualidade === "ajuste_area" && !comAjuste) inicial.medida_qualidade = "incerteza";
+  const loja = criarLoja(inicial);
   window.__moradinhaSelecionarHex = (h32) => loja.definir({ selecionado: h32 });
   window.__moradinhaEstado = () => loja.obter();
   const elementosPergunta = {
@@ -107115,7 +107264,14 @@ async function iniciarExplorador() {
   function ehMedidaConstante(id3) {
     return medidaConstante(linhasArr, loja.obter().periodo, id3, loja.obter().componente, ap2);
   }
-  const { sincronizar: sincronizarPergunta } = ligarPergunta(elementosPergunta, manifesto, loja, ehMedidaConstante, () => analises?.diferenca?.periodo);
+  const { sincronizar: sincronizarPergunta } = ligarPergunta(
+    elementosPergunta,
+    manifesto,
+    loja,
+    ehMedidaConstante,
+    () => analises?.diferenca?.periodo,
+    (id3) => id3 !== "ajuste_area" || comAjuste
+  );
   const elementosMapa = {
     deckA: $4("f1-deckA"),
     deckB: $4("f1-deckB"),
@@ -107160,6 +107316,7 @@ async function iniciarExplorador() {
     return { fn: (l3, periodo) => valorHex(l3, estado.componente, periodo, estado.medida), tipo: "deficit" };
   }
   function rotuloLegenda(estado) {
+    if (estado.tema === "qualidade" && estado.medida_qualidade === "ajuste_area" && estado.componente === "total") return `${NOME_MEDIDA_QUALIDADE2.ajuste_area} \xB7 Total (mostra a coabita\xE7\xE3o)`;
     if (estado.tema === "qualidade") return `${NOME_MEDIDA_QUALIDADE2[estado.medida_qualidade]} \xB7 ${CLAB6[estado.componente]}`;
     const unidade = estado.medida === "relativo" ? "relativo (% dos domic\xEDlios)" : "absoluto (domic\xEDlios)";
     if (estado.tema === "agrupamentos") return `Agrupamentos \xB7 ${CLAB6[estado.componente]} \xB7 ${estado.medida}`;
@@ -107230,8 +107387,9 @@ async function iniciarExplorador() {
       el2.setAttribute("hidden", "");
       return;
     }
-    const isRel = estado.medida === "relativo";
-    const dec = isRel ? 1 : 0;
+    const ehAjuste = estado.tema === "qualidade" && estado.medida_qualidade === "ajuste_area";
+    const isRel = !ehAjuste && estado.medida === "relativo";
+    const dec = ehAjuste ? 2 : isRel ? 1 : 0;
     const unidade = isRel ? " %" : "";
     const [lo2, hi2] = faixa;
     el2.textContent = `Filtro ativo: hex\xE1gonos entre ${lo2.toLocaleString("pt-BR", { minimumFractionDigits: dec, maximumFractionDigits: dec })}${unidade} e ${hi2 == null ? "ou mais" : `${hi2.toLocaleString("pt-BR", { minimumFractionDigits: dec, maximumFractionDigits: dec })}${unidade}`}. Clique fora das barras do histograma ou em "Limpar" para remover.`;
@@ -107239,6 +107397,20 @@ async function iniciarExplorador() {
   }
   function renderizarAvisoMapa(estado) {
     const el2 = $4("f1-aviso-mapa");
+    const semModelo = estado.tema === "qualidade" && estado.medida_qualidade === "ajuste_area" && !ap2.componentesComModelo.has(componenteDoAjuste(estado.componente));
+    if (semModelo) {
+      const alvo2 = ["onus", "coabitacao"].find((c3) => ap2.componentesComModelo.has(c3));
+      el2.hidden = false;
+      $4("f1-aviso-mapa-txt").textContent = `${CLAB6[componenteDoAjuste(estado.componente)]} n\xE3o usa modelo nesta cidade: vale uma taxa \xFAnica, sem ajuste da \xE1rea.`;
+      const btn2 = $4("f1-aviso-mapa-btn");
+      btn2.hidden = !alvo2;
+      if (alvo2) {
+        btn2.textContent = `Ver ${CLAB6[alvo2]}`;
+        btn2.onclick = () => loja.definir({ componente: alvo2, faixa_hist: [] });
+      }
+      return;
+    }
+    $4("f1-aviso-mapa-btn").hidden = false;
     const semFaixa = estado.tema === "qualidade" && estado.medida_qualidade === "incerteza" && estado.componente === "total";
     el2.hidden = !semFaixa;
     if (!semFaixa) return;
@@ -108247,7 +108419,7 @@ function graficoDobras(dobras) {
   const sps = dobras.map((d3) => d3.spearman);
   return `<header class="graf-cab"><span class="sub">Erro e Spearman por dobra</span></header><div class="grafico-dica">Cada ponto \xE9 uma dobra da valida\xE7\xE3o (uma parte das \xE1reas deixada de fora do treino). \xC0 esquerda, a raz\xE3o do erro do modelo contra a linha de base (abaixo de 1, o modelo erra menos); \xE0 direita, o Spearman entre o previsto e o observado (quanto mais perto de 1, melhor a ordem). Passe o mouse num ponto.</div><div class="dobras-graficos" data-grafico="dobras">${painel("Raz\xE3o do erro", "razao_erro", [Math.min(0, ...erros), Math.max(1, ...erros)], (v4) => formatar(v4, 1))}${painel("Spearman", "spearman", [Math.min(...sps), 1], (v4) => formatar(v4, 2))}</div>`;
 }
-function montarModeloHtml(modeloComponenteBruto) {
+function montarModeloHtml(modeloComponenteBruto, enderecoModeloCidades = null) {
   const m4 = blocoModelo(modeloComponenteBruto);
   if (!m4.usado) {
     return `<div class="pergunta-bloco"><div class="significado">${m4.motivo || "Nesta \xE1rea, o modelo n\xE3o superou a reparti\xE7\xE3o pela taxa m\xE9dia; o mapa usa a reparti\xE7\xE3o simples."}</div></div>`;
@@ -108256,13 +108428,14 @@ function montarModeloHtml(modeloComponenteBruto) {
   const ordemResp = `Spearman modelo ${formatar(m4.ordem.spearman_modelo, 2)} \xB7 linha de base ${formatar(m4.ordem.spearman_base, 2)} \xB7 top 20% ${formatarPercentual(m4.ordem.top20_modelo * 100, 0)}`;
   const calibResp = `inclina\xE7\xE3o ${formatar(m4.calibracao.inclinacao, 2)} (IC ${formatar(m4.calibracao.ic_inclinacao?.[0], 2)}\u2013${formatar(m4.calibracao.ic_inclinacao?.[1], 2)})${renderizarCalibracaoDecis(m4.calibracao.decis)}`;
   const viesResp = renderizarViesComDestaque(m4.vies);
-  const curvasResp = `<div class="sub">Os nomes das categorias entram na pr\xF3xima edi\xE7\xE3o (pend\xEAncia F7).</div><div class="sub" style="margin-top:6px">Import\xE2ncia: ${formatarListaImportancia(m4.importancia)}</div>`;
+  const linkCidades = enderecoModeloCidades ? `<div class="sub" style="margin-top:6px"><a class="link-modelo-cidades" href="${attr(enderecoModeloCidades)}">O modelo em cada cidade: treino e peso das vari\xE1veis, Macei\xF3 e S\xE3o Paulo lado a lado (Metodologia)</a></div>` : "";
+  const curvasResp = `<div class="sub">Os nomes das categorias entram na pr\xF3xima edi\xE7\xE3o (pend\xEAncia F7).</div><div class="sub" style="margin-top:6px">Import\xE2ncia: ${formatarListaImportancia(m4.importancia)}</div>${linkCidades}`;
   const confiancaResp = `${graficoDobras(m4.confianca.dobras)}Moran dos res\xEDduos I=${formatar(m4.confianca.moran_residuos?.I, 2)} (p=${formatar(m4.confianca.moran_residuos?.p, 2)}) \xB7 cobertura (d): modelo ${formatarPercentual(m4.confianca.cobertura_d?.modelo * 100, 0)}, base ${formatarPercentual(m4.confianca.cobertura_d?.base * 100, 0)}`;
   const respostas = { ganho: ganhoResp, ordem: ordemResp, calibracao: calibResp, vies: viesResp, curvas: curvasResp, confianca: confiancaResp };
   return BLOCOS_MODELO.map((b12) => linhaPergunta(b12.titulo, respostas[b12.chave], b12.significado, { recolhido: b12.recolhido })).join("");
 }
 function renderizarModelo(el2, modeloComponenteBruto) {
-  el2.innerHTML = montarModeloHtml(modeloComponenteBruto);
+  el2.innerHTML = montarModeloHtml(modeloComponenteBruto, `${urlDaPaginaIrma("metodologia.html")}#modelo-em-cada-cidade`);
   instalarAjudas(el2);
   ligarDicaPorAtributos(el2);
 }
@@ -108294,9 +108467,9 @@ function renderizarHeatmap(el2, spearman2, manifesto, modelo) {
         <table class="ponte hm" data-grafico="heatmap"><thead><tr><th></th>${periodos.map(th2).join("")}</tr></thead>
         <tbody>${periodos.map((p4, i3) => `<tr>${th2(p4)}${periodos.map((_p3, j4) => cel(i3, j4)).join("")}</tr>`).join("")}</tbody></table></div>`;
   }).join("");
-  const legenda = `<div class="hm-legenda" aria-label="Escala de cor do Spearman, de ${minimo} a 1,0"><span>${minimo} ou menos</span><span class="hm-rampa" style="background:linear-gradient(to right, ${css8("--warn-soft")}, ${css8("--accent")})"></span><span>1,0</span></div>`;
+  const legenda2 = `<div class="hm-legenda" aria-label="Escala de cor do Spearman, de ${minimo} a 1,0"><span>${minimo} ou menos</span><span class="hm-rampa" style="background:linear-gradient(to right, ${css8("--warn-soft")}, ${css8("--accent")})"></span><span>1,0</span></div>`;
   const frase = fraseSerie(spearman2, manifesto, modelo);
-  el2.innerHTML = `${frase ? `<p class="sub" id="f3-frase-spearman">${frase}</p>` : ""}${legenda}
+  el2.innerHTML = `${frase ? `<p class="sub" id="f3-frase-spearman">${frase}</p>` : ""}${legenda2}
     <div class="spearman-layout"><div class="hm-matrizes">${matrizes}</div><div class="hm-linhas" id="f3-spearman-linhas"></div></div>`;
   renderizarSpearmanLinhas($6("f3-spearman-linhas"), spearman2, manifesto);
   instalarAjudas(el2);
@@ -108609,6 +108782,182 @@ function linhasRastreio(manifesto) {
     arquivos: Object.entries(manifesto.arquivos).map(([nome, hashEsperado]) => ({ nome, hashEsperado }))
   };
 }
+var NOME_DESENHO = Object.freeze({ e3: "casa", e4: "casa + entorno" });
+function nomeDesenho(configuracao) {
+  const prefixo = String(configuracao ?? "").split("_")[0];
+  return NOME_DESENHO[prefixo] ?? String(configuracao ?? "\u2014");
+}
+function variaveisContinuas(curvas) {
+  const s4 = /* @__PURE__ */ new Set();
+  for (const c3 of curvas ?? []) if (/^[([]/.test(String(c3.rotulo ?? "").trim())) s4.add(c3.variavel);
+  return s4;
+}
+function resumoModeloCidades(cidades, componentes = COMPONENTES_MODELO2) {
+  const treino = [];
+  for (const componente of componentes) {
+    for (const cidade of cidades) {
+      const m4 = cidade.modelo?.[componente];
+      if (!m4) continue;
+      const continuas = variaveisContinuas(m4.curvas);
+      const variaveis = (m4.importancia ?? []).map((i3) => i3.variavel);
+      treino.push({
+        componente,
+        cidade: cidade.nome,
+        cidadeId: cidade.id,
+        edicao: cidade.edicao,
+        usado: m4.usado === true,
+        motivo: m4.motivo ?? "",
+        desenho: nomeDesenho(m4.configuracao),
+        configuracao: m4.configuracao,
+        nVariaveis: variaveis.length,
+        nContinuas: variaveis.filter((v4) => continuas.has(v4)).length,
+        domicilios: m4.treino?.n_domicilios ?? null,
+        areas: m4.treino?.n_aps ?? null,
+        dobras: m4.treino?.dobras ?? null,
+        motor: m4.treino?.motor ?? null,
+        versao: m4.treino?.versao ?? null
+      });
+    }
+  }
+  const colunas = [];
+  const linhas = /* @__PURE__ */ new Map();
+  for (const componente of componentes) {
+    for (const cidade of cidades) {
+      const m4 = cidade.modelo?.[componente];
+      if (!m4?.usado || !m4.importancia?.length) continue;
+      const col = `${componente}|${cidade.id}`;
+      colunas.push({ id: col, componente, cidade: cidade.nome, cidadeId: cidade.id });
+      const soma = m4.importancia.reduce((s4, i3) => s4 + (i3.valor ?? 0), 0);
+      const continuas = variaveisContinuas(m4.curvas);
+      for (const i3 of m4.importancia) {
+        if (!linhas.has(i3.variavel)) linhas.set(i3.variavel, { variavel: i3.variavel, rotulo: i3.rotulo, territorio: false, pesos: {} });
+        const l3 = linhas.get(i3.variavel);
+        l3.territorio ||= continuas.has(i3.variavel);
+        l3.pesos[col] = soma > 0 ? 100 * (i3.valor ?? 0) / soma : null;
+      }
+    }
+  }
+  const maior = (l3) => Math.max(...Object.values(l3.pesos).filter((v4) => v4 != null), 0);
+  const ordenadas = [...linhas.values()].sort((a5, b12) => Number(a5.territorio) - Number(b12.territorio) || maior(b12) - maior(a5));
+  const curvasLiberadas = cidades.length > 0 && cidades.every((c3) => curvasComMascaraPorDomicilios(c3.modelo));
+  return { treino, colunas, variaveis: ordenadas, curvasLiberadas };
+}
+function curvasComMascaraPorDomicilios(modelo) {
+  return modelo?.mascara_d17 === "domicilios";
+}
+function limitesFaixa(rotulo2) {
+  const m4 = String(rotulo2 ?? "").trim().match(/^[([]\s*([^,]+?)\s*,\s*([^)\]]+?)\s*[)\]]$/);
+  if (!m4) return null;
+  const num = (t5) => /^-inf$/i.test(t5) ? -Infinity : /^\+?inf$/i.test(t5) ? Infinity : Number(t5);
+  const a5 = num(m4[1]);
+  const b12 = num(m4[2]);
+  return Number.isNaN(a5) || Number.isNaN(b12) ? null : { a: a5, b: b12 };
+}
+function dadosCurva(cidades, componente, variavel) {
+  const series = [];
+  let continua = false;
+  let rotulo2 = variavel;
+  for (const c3 of cidades) {
+    const m4 = c3.modelo?.[componente];
+    if (!m4?.usado) continue;
+    const pts = (m4.curvas ?? []).filter((p4) => p4.variavel === variavel);
+    if (!pts.length) continue;
+    rotulo2 = (m4.importancia ?? []).find((i3) => i3.variavel === variavel)?.rotulo ?? rotulo2;
+    const cont = variaveisContinuas(pts).has(variavel);
+    continua ||= cont;
+    series.push({
+      id: c3.id,
+      cidade: c3.nome,
+      pontos: pts.slice().sort((a5, b12) => Number(a5.nivel) - Number(b12.nivel)).map((p4) => ({ rotulo: p4.rotulo, nivel: Number(p4.nivel), pontos: 100 * p4.escore, ...cont ? limitesFaixa(p4.rotulo) : {} }))
+    });
+  }
+  const categorias = [];
+  if (!continua) {
+    const ordem = /* @__PURE__ */ new Map();
+    for (const s4 of series) for (const p4 of s4.pontos) if (!ordem.has(p4.rotulo) || p4.nivel < ordem.get(p4.rotulo)) ordem.set(p4.rotulo, p4.nivel);
+    categorias.push(...[...ordem.entries()].sort((a5, b12) => a5[1] - b12[1]).map(([r3]) => r3));
+  }
+  return { componente, variavel, rotulo: rotulo2, continua, series, categorias };
+}
+
+// src/js/graficos/curvaModelo.js
+var CORES_CIDADE = Object.freeze(["#1f7a72", "#c2560d", "#5e3c99", "#8a6d00", "#2f6aa8", "#a2361f"]);
+var css9 = (v4) => getComputedStyle(document.documentElement).getPropertyValue(v4).trim() || "#888";
+var sinal = (v4) => `${v4 > 0 ? "+" : v4 < 0 ? "\u2212" : ""}${formatar(Math.abs(v4), 2)}`;
+var fmtLimite = (v4) => Number.isFinite(v4) ? formatar(v4, Math.abs(v4) >= 100 ? 0 : Math.abs(v4) >= 1 ? 2 : 4) : v4 > 0 ? "+\u221E" : "\u2212\u221E";
+var rotuloFaixa = (p4) => `${fmtLimite(p4.a)} a ${fmtLimite(p4.b)}`;
+function legenda(dados) {
+  return `<div class="curva-legenda">${dados.series.map((s4, i3) => `<span><span class="sw" style="background:${CORES_CIDADE[i3 % CORES_CIDADE.length]}"></span>${s4.cidade}</span>`).join("")}</div>`;
+}
+function desenharCurva(el2, dados) {
+  if (!dados.series.length) {
+    el2.innerHTML = `<p class="empty">Nenhuma cidade usa esta vari\xE1vel neste componente.</p>`;
+    return;
+  }
+  el2.innerHTML = legenda(dados);
+  const W4 = Math.max(320, Math.min(el2.clientWidth || 760, 900));
+  if (dados.continua) desenharContinua(el2, dados, W4);
+  else desenharCategorias(el2, dados, W4);
+}
+function desenharCategorias(el2, dados, W4) {
+  const n3 = dados.series.length;
+  const alturaLinha = n3 * 12 + 10;
+  const m4 = { t: 8, r: 56, b: 28, l: 150 };
+  const H4 = m4.t + m4.b + dados.categorias.length * alturaLinha;
+  const todos = dados.series.flatMap((s4) => s4.pontos.map((p4) => p4.pontos));
+  const lim = Math.max(0.01, max(todos, (v4) => Math.abs(v4)));
+  const x5 = linear2().domain([-lim, lim]).nice().range([m4.l, W4 - m4.r]);
+  const y5 = band().domain(dados.categorias).range([m4.t, H4 - m4.b]).paddingInner(0.15);
+  const yi2 = band().domain(dados.series.map((s4) => s4.id)).range([0, y5.bandwidth()]).padding(0.08);
+  const svg = create("svg").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", "100%").attr("role", "img").attr("aria-label", `Curva de ${dados.rotulo}: pontos por 100 domic\xEDlios por categoria e cidade`);
+  svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H4 - m4.b})`).call(axisBottom(x5).ticks(6).tickFormat((v4) => sinal(v4)));
+  svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).tickSize(0)).call((g6) => g6.select(".domain").remove());
+  svg.append("line").attr("x1", x5(0)).attr("x2", x5(0)).attr("y1", m4.t).attr("y2", H4 - m4.b).attr("stroke", css9("--ink")).attr("stroke-width", 1);
+  const linhas = dados.categorias.flatMap(
+    (cat) => dados.series.map((s4, i3) => ({ cat, s: s4, i: i3, p: s4.pontos.find((q4) => q4.rotulo === cat) ?? null }))
+  );
+  const g5 = svg.append("g");
+  g5.selectAll("rect").data(linhas.filter((d3) => d3.p)).join("rect").attr("x", (d3) => Math.min(x5(0), x5(d3.p.pontos))).attr("width", (d3) => Math.abs(x5(d3.p.pontos) - x5(0))).attr("y", (d3) => y5(d3.cat) + yi2(d3.s.id)).attr("height", yi2.bandwidth()).attr("fill", (d3) => CORES_CIDADE[d3.i % CORES_CIDADE.length]);
+  g5.selectAll("text.sem").data(linhas.filter((d3) => !d3.p)).join("text").attr("class", "sem").attr("x", x5(0) + 4).attr("y", (d3) => y5(d3.cat) + yi2(d3.s.id) + yi2.bandwidth() * 0.8).attr("font-size", 9).attr("fill", css9("--muted")).text((d3) => `${d3.s.cidade}: sem curva`);
+  svg.append("g").selectAll("rect").data(dados.categorias).join("rect").attr("x", m4.l).attr("width", W4 - m4.l - m4.r).attr("y", (c3) => y5(c3)).attr("height", y5.bandwidth()).attr("fill", "transparent").call((sel) => ligarDica(sel, (c3) => htmlDica({
+    titulo: c3,
+    valor: dados.series.map((s4) => {
+      const p4 = s4.pontos.find((q4) => q4.rotulo === c3);
+      return `${s4.cidade}: ${p4 ? sinal(p4.pontos) : "sem curva"}`;
+    }).join(" \xB7 "),
+    base: "pontos por 100 domic\xEDlios"
+  })));
+  marcarGrafico(svg.node(), "curva-modelo");
+  el2.appendChild(svg.node());
+}
+function desenharContinua(el2, dados, W4) {
+  const m4 = { t: 10, r: 20, b: 36, l: 52 };
+  const H4 = 300;
+  const finitos = dados.series.flatMap((s4) => s4.pontos.flatMap((p4) => [p4.a, p4.b])).filter(Number.isFinite);
+  let [x0, x1] = extent(finitos);
+  if (x0 === x1) x1 = x0 + 1;
+  const folga = (x1 - x0) * 0.04;
+  x0 -= folga;
+  x1 += folga;
+  const todos = dados.series.flatMap((s4) => s4.pontos.map((p4) => p4.pontos));
+  const lim = Math.max(0.01, max(todos, (v4) => Math.abs(v4)));
+  const x5 = linear2().domain([x0, x1]).range([m4.l, W4 - m4.r]);
+  const y5 = linear2().domain([-lim, lim]).nice().range([H4 - m4.b, m4.t]);
+  const svg = create("svg").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", "100%").attr("role", "img").attr("aria-label", `Curva de ${dados.rotulo}: pontos por 100 domic\xEDlios por faixa de valor`);
+  svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H4 - m4.b})`).call(axisBottom(x5).ticks(6).tickFormat((v4) => formatar(v4, Math.abs(x1 - x0) < 5 ? 2 : 0)));
+  svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).ticks(5).tickFormat((v4) => sinal(v4)));
+  svg.append("line").attr("x1", m4.l).attr("x2", W4 - m4.r).attr("y1", y5(0)).attr("y2", y5(0)).attr("stroke", css9("--ink"));
+  svg.append("text").attr("x", (m4.l + W4 - m4.r) / 2).attr("y", H4 - 4).attr("text-anchor", "middle").attr("font-size", 11).attr("fill", css9("--muted")).text(`${dados.rotulo} (m\xE9dia da \xE1rea de pondera\xE7\xE3o)`);
+  dados.series.forEach((s4, i3) => {
+    const cor = CORES_CIDADE[i3 % CORES_CIDADE.length];
+    const segs = s4.pontos.map((p4) => ({ ...p4, xa: x5(Math.max(p4.a, x0)), xb: x5(Math.min(p4.b, x1)), cidade: s4.cidade }));
+    const gs2 = svg.append("g");
+    gs2.selectAll("line").data(segs).join("line").attr("x1", (d3) => d3.xa).attr("x2", (d3) => d3.xb).attr("y1", (d3) => y5(d3.pontos)).attr("y2", (d3) => y5(d3.pontos)).attr("stroke", cor).attr("stroke-width", 2.5);
+    gs2.selectAll("rect").data(segs).join("rect").attr("x", (d3) => d3.xa).attr("width", (d3) => Math.max(1, d3.xb - d3.xa)).attr("y", m4.t).attr("height", H4 - m4.t - m4.b).attr("fill", "transparent").call((sel) => ligarDica(sel, (d3) => htmlDica({ titulo: `${d3.cidade}: ${rotuloFaixa(d3)}`, valor: sinal(d3.pontos), base: "pontos por 100 domic\xEDlios" })));
+  });
+  marcarGrafico(svg.node(), "curva-modelo");
+  el2.appendChild(svg.node());
+}
 
 // src/js/util/yamlSimples.js
 function desaspar(valor) {
@@ -108751,7 +109100,7 @@ var GRUPO_PARA_TEXTO_ID = {
 function $7(id3) {
   return document.getElementById(id3);
 }
-function css9(nome) {
+function css10(nome) {
   return getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
 }
 var ESPACO_X = 44;
@@ -108794,7 +109143,7 @@ function desenharLigacoes(nos, arestas, larguraNo, alturaNo) {
     const x22 = p22.x;
     const y22 = p22.y + alturaNo / 2;
     const dx2 = Math.max(ESPACO_X / 2, (x22 - x1) / 2);
-    return `<path d="M${x1},${y1} C${x1 + dx2},${y1} ${x22 - dx2},${y22} ${x22},${y22}" fill="none" stroke="${css9("--muted")}" stroke-width="1.4" opacity="0.7" marker-end="url(#met-seta)"/>`;
+    return `<path d="M${x1},${y1} C${x1 + dx2},${y1} ${x22 - dx2},${y22} ${x22},${y22}" fill="none" stroke="${css10("--muted")}" stroke-width="1.4" opacity="0.7" marker-end="url(#met-seta)"/>`;
   }).join("");
 }
 var DEFS_SETA = `<defs><marker id="met-seta" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="${"currentColor"}"/></marker></defs>`;
@@ -108819,21 +109168,21 @@ function renderizarPipeline(el2, pipeline, manifesto, config2) {
     const x1 = xGrupo(i3) + LARG_GRUPO;
     const x22 = xGrupo(i3 + 1);
     const y5 = ALT_GRUPO / 2;
-    return `<path d="M${x1},${y5} L${x22},${y5}" stroke="${css9("--muted")}" stroke-width="1.4" marker-end="url(#met-seta)"/>`;
+    return `<path d="M${x1},${y5} L${x22},${y5}" stroke="${css10("--muted")}" stroke-width="1.4" marker-end="url(#met-seta)"/>`;
   }).join("");
   const caixas = nosGrupo.map((n3) => {
     const g5 = n3.grupo;
     const nEtapas = g5.etapas.filter((e70) => e70.id !== ID_NO_EXPORTACAO).length;
     const sub5 = g5.nome === "Exporta\xE7\xE3o" ? "pacote" : `${nEtapas} tabela${nEtapas === 1 ? "" : "s"}`;
     return `<g class="no-pipeline" tabindex="0" role="button" aria-expanded="false" data-grupo="${g5.nome}" transform="translate(${xGrupo(n3.camada)},0)" aria-label="${g5.nome}: ${sub5} \u2014 abrir o texto da etapa">
-        <rect width="${LARG_GRUPO}" height="${ALT_GRUPO}" rx="8" fill="${css9("--surface")}" stroke="${css9("--accent")}" stroke-width="1.5"/>
-        <text x="10" y="21" font-size="13" font-weight="650" fill="${css9("--ink")}">${g5.nome}</text>
-        <text x="10" y="38" font-size="10" fill="${css9("--muted")}">${sub5}</text>
+        <rect width="${LARG_GRUPO}" height="${ALT_GRUPO}" rx="8" fill="${css10("--surface")}" stroke="${css10("--accent")}" stroke-width="1.5"/>
+        <text x="10" y="21" font-size="13" font-weight="650" fill="${css10("--ink")}">${g5.nome}</text>
+        <text x="10" y="38" font-size="10" fill="${css10("--muted")}">${sub5}</text>
       </g>`;
   }).join("");
   el2.innerHTML = `<div class="met-layout">
       <div class="met-grafo">
-        <svg viewBox="0 0 ${WG} ${ALT_GRUPO}" width="100%" role="group" aria-label="Pipeline do moradinha por etapa do m\xE9todo, da coleta \xE0 exporta\xE7\xE3o" style="color:${css9("--muted")}">${DEFS_SETA}${ligacoesGrupos}${caixas}</svg>
+        <svg viewBox="0 0 ${WG} ${ALT_GRUPO}" width="100%" role="group" aria-label="Pipeline do moradinha por etapa do m\xE9todo, da coleta \xE0 exporta\xE7\xE3o" style="color:${css10("--muted")}">${DEFS_SETA}${ligacoesGrupos}${caixas}</svg>
         <div id="met-pipeline-expandido"></div>
       </div>
       <div class="met-painel" id="met-painel" role="region" aria-label="Texto da etapa" aria-live="polite"><p class="sub">Clique numa etapa do m\xE9todo para ler o texto dela; depois, numa tabela, para ver o nome.</p></div>
@@ -108898,9 +109247,9 @@ function renderizarPipeline(el2, pipeline, manifesto, config2) {
         const y5 = n3.posicao * (ALTURA_NO_SUB + ESPACO_Y);
         const rotulo2 = rotuloEtapa(n3);
         const linhasNome = quebrarNomeDuasLinhas(rotulo2, MAX_CHARS_LINHA_SUB);
-        const textoNome = linhasNome.map((l3, i4) => `<text x="8" y="${18 + i4 * 13}" font-size="11" fill="${css9("--ink")}">${escapar(l3)}</text>`).join("");
+        const textoNome = linhasNome.map((l3, i4) => `<text x="8" y="${18 + i4 * 13}" font-size="11" fill="${css10("--ink")}">${escapar(l3)}</text>`).join("");
         return `<g class="no-tabela" tabindex="0" role="button" data-id="${n3.id}" transform="translate(${x5},${y5})" aria-label="Tabela ${escapar(rotulo2)}">
-            <rect width="${LARGURA_NO_SUB}" height="${ALTURA_NO_SUB}" rx="8" fill="${css9("--surface")}" stroke="${css9("--line")}" stroke-width="1.2"/>
+            <rect width="${LARGURA_NO_SUB}" height="${ALTURA_NO_SUB}" rx="8" fill="${css10("--surface")}" stroke="${css10("--line")}" stroke-width="1.2"/>
             <title>${escapar(rotulo2)}</title>
             ${textoNome}
           </g>`;
@@ -109038,6 +109387,114 @@ async function renderizarTextosAnalises(manifesto, origem) {
   renderizarTextoDiferenca(caixa.querySelector("#met-cadunico-diferenca"), manifesto, cad);
   caixa.dataset.pronto = "true";
 }
+function componentesComPeso(resumo) {
+  return [...new Set(resumo.colunas.map((c3) => c3.componente))];
+}
+function montarModeloCidadesHtml(resumo, componenteAtivo = componentesComPeso(resumo)[0]) {
+  const { treino } = resumo;
+  const colunas = resumo.colunas.filter((c3) => c3.componente === componenteAtivo);
+  const variaveis = resumo.variaveis.filter((v4) => colunas.some((c3) => v4.pesos[c3.id] != null));
+  if (!treino.length) return `<p class="empty">Nenhuma cidade com modelo publicado.</p>`;
+  const fmtInt = (v4) => v4 == null ? "\u2014" : formatar(v4, 0);
+  const linhasTreino = treino.map((t5) => {
+    const desenho = t5.usado ? `${escapar(t5.desenho)}: ${fmtInt(t5.nVariaveis)} vari\xE1veis${t5.nContinuas ? `, ${fmtInt(t5.nContinuas)} delas do territ\xF3rio` : ""}` : `<b>sem modelo</b> (vale a taxa \xFAnica). Testado: ${escapar(t5.desenho)}. Motivo: ${escapar(t5.motivo)}`;
+    const motor = t5.motor ? `${escapar(String(t5.motor).toUpperCase())}${t5.versao ? ` ${escapar(t5.versao)}` : ""}` : "\u2014";
+    return `<tr data-componente="${t5.componente}" data-cidade="${escapar(t5.cidadeId)}"><th scope="row">${CLAB9[t5.componente]}</th><td>${escapar(t5.cidade)}</td><td>${desenho}</td><td class="num">${fmtInt(t5.domicilios)}</td><td class="num">${fmtInt(t5.areas)}</td><td class="num">${fmtInt(t5.dobras)}</td><td>${motor}</td></tr>`;
+  }).join("");
+  const tabelaTreino = `<div class="tabela-rolavel"><table class="ponte" id="met-modelo-treino"><thead><tr><th>Componente</th><th>Cidade</th><th>Desenho usado</th><th>Domic\xEDlios da amostra no treino</th><th>\xC1reas de pondera\xE7\xE3o</th><th>Partes da valida\xE7\xE3o</th><th>Motor e vers\xE3o</th></tr></thead><tbody>${linhasTreino}</tbody></table></div>`;
+  const celula = (v4) => v4 == null ? `<td class="num vazio">\u2014</td>` : `<td class="num"><span class="peso-barra" style="--w:${Math.max(0, Math.min(100, v4)).toFixed(1)}%"></span>${v4 < 0.1 ? "< 0,1" : formatar(v4, 1)}%</td>`;
+  const somaTerritorio = {};
+  for (const c3 of colunas) {
+    const t5 = variaveis.filter((v4) => v4.territorio && v4.pesos[c3.id] != null);
+    somaTerritorio[c3.id] = t5.length ? t5.reduce((s4, v4) => s4 + v4.pesos[c3.id], 0) : null;
+  }
+  const temTerritorio = Object.values(somaTerritorio).some((v4) => v4 != null);
+  const linhasPeso = variaveis.map((v4) => `<tr data-variavel="${escapar(v4.variavel)}"${v4.territorio ? ' class="territorio"' : ""}><th scope="row">${resumo.curvasLiberadas ? `<button type="button" class="link-curva" data-variavel="${escapar(v4.variavel)}" aria-haspopup="dialog" title="Ver a curva">${escapar(v4.rotulo)}</button>` : escapar(v4.rotulo)}${v4.territorio ? ` <span class="sub">(territ\xF3rio)</span>` : ""}</th>${colunas.map((c3) => celula(v4.pesos[c3.id])).join("")}</tr>`).join("");
+  const linhaSoma = temTerritorio ? `<tr class="soma-territorio"><th scope="row">territ\xF3rio, soma</th>${colunas.map((c3) => celula(somaTerritorio[c3.id])).join("")}</tr>` : "";
+  const comps = componentesComPeso(resumo);
+  const seletor = `<div class="seg" role="group" aria-label="Componente do peso das vari\xE1veis" id="met-modelo-comp">${comps.map((c3) => `<button type="button" data-v="${c3}" aria-pressed="${c3 === componenteAtivo}">${CLAB9[c3]}</button>`).join("")}</div>`;
+  const tabelaPesos = colunas.length ? `<div class="tabela-rolavel"><table class="ponte tabela-pesos" id="met-modelo-pesos" data-componente="${componenteAtivo}"><thead><tr><th scope="col">Vari\xE1vel${resumo.curvasLiberadas ? ' <span class="sub">(clique para ver a curva)</span>' : ""}</th>${colunas.map((c3) => `<th scope="col">${escapar(c3.cidade)}</th>`).join("")}</tr></thead><tbody>${linhasPeso}${linhaSoma}</tbody></table></div>` : `<p class="empty">Nenhum componente usa modelo.</p>`;
+  const avisos = [];
+  if (componenteAtivo === "onus") avisos.push(
+    "No \xF4nus, o modelo prev\xEA quem <b>pode ter</b> \xF4nus (inquilino em \xE1rea urbana, com renda do domic\xEDlio at\xE9 3 sal\xE1rios m\xEDnimos), n\xE3o quem gasta mais de 30% da renda com aluguel: essa parte \xE9 feita depois, pela parte com \xF4nus de cada \xE1rea."
+  );
+  for (const componente of [componenteAtivo]) {
+    const usados = treino.filter((t5) => t5.componente === componente && t5.usado);
+    if (usados.length > 1 && new Set(usados.map((t5) => t5.nVariaveis)).size > 1) {
+      avisos.push(`Os pesos n\xE3o se comparam direto entre cidades quando as vari\xE1veis diferem: ${CLAB9[componente].toLowerCase()} usa ${usados.map((t5) => `${fmtInt(t5.nVariaveis)} em ${escapar(t5.cidade)}`).join(" e ")}. Uma vari\xE1vel a mais divide o peso com as outras.`);
+    }
+  }
+  avisos.push("Peso n\xE3o \xE9 causa: diz quanto o modelo usa a vari\xE1vel para separar os domic\xEDlios com d\xE9ficit dos sem d\xE9ficit, n\xE3o que ela provoque o d\xE9ficit.");
+  if (componenteAtivo === "coabitacao") avisos.push("Na coabita\xE7\xE3o, a esp\xE9cie do domic\xEDlio inclui o c\xF4modo, que faz parte da pr\xF3pria defini\xE7\xE3o do d\xE9ficit; parte do peso dessa vari\xE1vel vem da\xED.");
+  if (variaveis.some((v4) => /\bFCU\b/.test(v4.rotulo))) avisos.push("FCU: favelas e comunidades urbanas, na delimita\xE7\xE3o do IBGE (Instituto Brasileiro de Geografia e Estat\xEDstica).");
+  return `<h4>Treino</h4><div class="como-ler">Partes da valida\xE7\xE3o: as \xE1reas de pondera\xE7\xE3o s\xE3o divididas em grupos; cada grupo fica uma vez de fora do treino e serve de prova. Os n\xFAmeros da prova est\xE3o em Confiabilidade.</div>${tabelaTreino}<h4 style="margin-top:14px">Peso das vari\xE1veis</h4><div class="como-ler">Quanto cada vari\xE1vel pesa dentro do modelo de cada cidade, em % da soma dos pesos do modelo (cada coluna soma 100%). "\u2014": a vari\xE1vel n\xE3o entra naquele modelo.${resumo.curvasLiberadas ? " Clique no nome de uma vari\xE1vel para ver a curva: quanto cada categoria soma ou tira." : ""}</div>${seletor}${tabelaPesos}${resumo.curvasLiberadas ? "" : '<p class="sub" id="met-curvas-aviso">As curvas (quanto cada categoria soma ou tira) aparecem quando as edi\xE7\xF5es de todas as cidades esconderem as categorias com menos de 30 domic\xEDlios da amostra.</p>'}<ul class="avisos-modelo">${avisos.map((a5) => `<li>${a5}</li>`).join("")}</ul>`;
+}
+function ajustarQuadroQualidade(manifesto) {
+  const quadro = $7("met-quadro-qualidade");
+  if (!quadro) return;
+  quadro.querySelectorAll("tr[data-contrato-min]").forEach((tr2) => {
+    if (!contratoAoMenos(manifesto, tr2.dataset.contratoMin)) tr2.remove();
+  });
+  const n3 = quadro.querySelectorAll("tbody tr").length;
+  const PALAVRA = { 6: "seis", 7: "sete", 8: "oito", 9: "nove", 10: "dez" };
+  const el2 = $7("met-n-medidas");
+  if (el2) el2.textContent = PALAVRA[n3] ?? String(n3);
+}
+async function renderizarModeloCidades(el2, catalogo) {
+  if (!el2) return;
+  const cidades = (await Promise.all(
+    dominiosPublicos(catalogo).map(async (d3) => {
+      const edicao = d3.edicoes.find((e70) => e70.padrao) ?? d3.edicoes[0];
+      if (!edicao) return null;
+      const modelo = await carregarJSON(edicao.origem, "modelo.json").catch(() => null);
+      return modelo ? { id: d3.conjunto_id, nome: NOME_DOMINIO[d3.conjunto_id] ?? d3.nome, edicao: edicao.edicao, modelo } : null;
+    })
+  )).filter(Boolean);
+  const resumo = resumoModeloCidades(cidades);
+  let ativo = componentesComPeso(resumo)[0];
+  const desenhar = () => {
+    el2.innerHTML = montarModeloCidadesHtml(resumo, ativo);
+  };
+  desenhar();
+  el2.addEventListener("click", (e70) => {
+    const botaoComp = e70.target.closest("#met-modelo-comp button[data-v]");
+    if (botaoComp) {
+      ativo = botaoComp.dataset.v;
+      desenhar();
+      el2.querySelector(`#met-modelo-comp button[data-v="${ativo}"]`)?.focus();
+      return;
+    }
+    const botaoCurva = e70.target.closest("button.link-curva");
+    if (botaoCurva) abrirCurva(dadosCurva(cidades, ativo, botaoCurva.dataset.variavel), botaoCurva);
+  });
+  el2.dataset.pronto = "true";
+}
+function abrirCurva(dados, origem) {
+  const fundo = $7("met-curva-backdrop");
+  if (!fundo) return;
+  $7("met-curva-titulo").textContent = `${dados.rotulo}: ${CLAB9[dados.componente].toLowerCase()}`;
+  const notas = [
+    dados.continua ? "No territ\xF3rio, o valor \xE9 a m\xE9dia da \xE1rea de pondera\xE7\xE3o (AP); todos os hex\xE1gonos da AP recebem o mesmo ponto da curva." : 'Categoria com "sem curva" numa cidade: pouca amostra ali (escondida por sigilo) ou categoria que n\xE3o existe naquele modelo.',
+    "Por enquanto as categorias aparecem com o c\xF3digo do dicion\xE1rio do IBGE; os nomes entram na pr\xF3xima edi\xE7\xE3o do pacote."
+  ];
+  $7("met-curva-nota").innerHTML = notas.map((n3) => `<span>${n3}</span>`).join(" ");
+  fundo.removeAttribute("hidden");
+  desenharCurva($7("met-curva-grafico"), dados);
+  const fechar = () => {
+    fundo.setAttribute("hidden", "");
+    document.removeEventListener("keydown", tecla);
+    origem?.focus();
+  };
+  const tecla = (e70) => {
+    if (e70.key === "Escape") fechar();
+  };
+  $7("met-curva-fechar").onclick = fechar;
+  fundo.onclick = (e70) => {
+    if (e70.target === fundo) fechar();
+  };
+  document.addEventListener("keydown", tecla);
+  $7("met-curva-fechar").focus();
+}
 async function iniciarMetodologia() {
   const painel = $7("met-pipeline");
   if (!painel) return;
@@ -109052,9 +109509,10 @@ async function iniciarMetodologia() {
   const config2 = analisarYamlSimples(configTexto);
   renderizarPipeline(painel, pipeline, manifesto, config2);
   renderizarParametros($7("met-parametros"), manifesto);
-  await renderizarTextosAnalises(manifesto, edicao.origem);
-  if (["#medidas-de-qualidade", "#agrupamentos", "#cadastro-unico"].includes(window.location.hash)) $7(window.location.hash.slice(1))?.scrollIntoView();
-  await renderizarRastreio($7("met-rastreio"), manifesto, edicao.origem, "6beceb22bbe14fefaf6fa641196ffbaaf345b862");
+  ajustarQuadroQualidade(manifesto);
+  await Promise.all([renderizarTextosAnalises(manifesto, edicao.origem), renderizarModeloCidades($7("met-modelo-cidades"), catalogo)]);
+  if (["#medidas-de-qualidade", "#agrupamentos", "#cadastro-unico", "#modelo-em-cada-cidade"].includes(window.location.hash)) $7(window.location.hash.slice(1))?.scrollIntoView();
+  await renderizarRastreio($7("met-rastreio"), manifesto, edicao.origem, "6cac2d96da7b6aefb43e5ff5e0dd23f77b6e9155");
   renderizarInterna($7("met-interna"), modelo);
 }
 

@@ -56,6 +56,26 @@ incerteza declarada. Quanto déficit há só se diz para o domínio; o mapa diz 
 </section>
 </div>
 
+### O modelo em cada cidade {#modelo-em-cada-cidade}
+
+<div class="como-ler">O modelo usado em 2022 por cidade, lido da edição padrão de cada uma: com quantos domicílios da amostra do Censo ele aprendeu, que desenho foi usado em cada componente e quanto pesa cada variável. O EBM (Explainable Boosting Machine) é um modelo que soma uma contribuição por característica do domicílio ou do território; o peso diz quanto cada característica conta nessa soma. Como cada modelo se saiu nos testes está em Confiabilidade.</div>
+<div id="met-modelo-cidades"><p class="empty">Carregando os modelos…</p></div>
+
+```{=html}
+<div class="dlg-backdrop" id="met-curva-backdrop" hidden>
+  <div class="dlg dlg-curva" id="met-curva-dialog" role="dialog" aria-modal="true" aria-labelledby="met-curva-titulo">
+    <div class="dlg-head">
+      <h2 id="met-curva-titulo">Curva</h2>
+      <button type="button" class="iconbtn" id="met-curva-fechar" aria-label="Fechar">✕</button>
+    </div>
+    <h3>Quanto cada categoria ou faixa soma ou tira</h3>
+    <div class="grafico-dica">Cada barra (ou degrau, nas variáveis do território) é quanto a categoria soma ou tira da taxa prevista pelo modelo, em pontos por 100 domicílios, a partir do ponto de partida do modelo e com o resto igual. Uma cor por cidade. Passe o mouse numa linha para ler os valores.</div>
+    <div id="met-curva-grafico"></div>
+    <p class="sub" id="met-curva-nota"></p>
+  </div>
+</div>
+```
+
 {{< include textos/metodologia/qualidade.qmd >}}
 
 ::: {#met-analises}

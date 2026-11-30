@@ -4,7 +4,9 @@
 import * as d3 from "d3";
 import { formatar, rotuloCurto, yRotuloPeriodo } from "../util/formato.js";
 import { valorHex, incertezaHex, domiciliosTotal } from "../dados/calculo.js";
-import { valorMedidaQualidade, TIPO_MEDIDA, dadosDeficitIncerteza, NOME_QUADRANTE, CORTE_CV_PROTOCOLO } from "../dados/qualidade.js";
+import {
+  valorMedidaQualidade, TIPO_MEDIDA, dadosDeficitIncerteza, NOME_QUADRANTE, CORTE_CV_PROTOCOLO, FAIXAS_AJUSTE, indiceFaixaAjuste,
+} from "../dados/qualidade.js";
 import { ligarDica, marcarGrafico, htmlDica } from "../ui/ajuda.js";
 import { eixoSerie } from "../util/eixoSerie.js";
 import { marcarEixoSemZero, medidasGrafico } from "./deficit.js";
@@ -48,6 +50,14 @@ export function renderizarHistogramaQualidade(box, estado, linhasArr, apMap, aoC
   }
 
   const vs = linhasArr.map((l) => valorMedidaQualidade(l, estado.periodo, estado.medida_qualidade, estado.componente, apMap)).filter((v) => v != null);
+  if (tipo === "faixas_ajuste") {
+    if (!vs.length) {
+      box.innerHTML = `<p class="empty">Sem ajuste da área: este componente não usa modelo.</p>`;
+      return;
+    }
+    renderizarHistogramaAjuste(box, svg, vs, estado, W, H, m, aoClicarBarra);
+    return;
+  }
   if (!vs.length) {
     box.innerHTML = `<p class="empty">Sem faixa para esta combinação (total ou precariedade provisória não têm incerteza).</p>`;
     return;
@@ -115,6 +125,54 @@ export function renderizarHistogramaQualidade(box, estado, linhasArr, apMap, aoC
     .attr("opacity", (b) => (faixaSelecionada(b) ? 1 : 0.35))
     .style("pointer-events", "none");
   svg.append("text").attr("x", W - m.r).attr("y", m.t + 8).attr("text-anchor", "end").attr("font-size", 9).attr("fill", css("--muted")).text(constante ? "" : "p99 ou mais →");
+  box.replaceChildren(svg.node());
+}
+
+/**
+ * Histograma do ajuste da área: barras de 0,05, pintadas pela faixa fixa do mapa,
+ * com a linha do 1 (modelo igual à amostra). Os valores acima do p99 entram na
+ * última barra, como nas outras medidas. Clicar numa barra filtra o mapa.
+ */
+function renderizarHistogramaAjuste(box, svg, vs, estado, W, H, m, aoClicarBarra) {
+  const passo = 0.05;
+  const ordenados = vs.slice().sort(d3.ascending);
+  const p99 = d3.quantileSorted(ordenados, 0.99) ?? ordenados.at(-1);
+  const topo = Math.max(1.3, Math.ceil((p99 + 1e-9) / passo) * passo);
+  const limiares = d3.range(0, topo + 1e-9, passo).map((v) => Math.round(v * 100) / 100);
+  const x = d3.scaleLinear().domain([0, topo]).range([m.l, W - m.r]);
+  const bins = d3.bin().domain([0, topo]).thresholds(limiares)(vs.map((v) => Math.min(Math.max(v, 0), topo - 1e-9)));
+  const ultimoBin = bins.at(-1);
+  const y = d3.scaleLinear().domain([0, d3.max(bins, (b) => b.length) || 1]).nice().range([H - m.b, m.t]);
+  const faixaAtual = estado.faixa_hist?.[0] ?? null;
+  const selecionada = (b) => !faixaAtual || (b.x0 < (faixaAtual[1] ?? Infinity) && b.x1 > faixaAtual[0]);
+  const corBin = (b) => FAIXAS_AJUSTE[indiceFaixaAjuste((b.x0 + b.x1) / 2)].cor;
+  svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`)
+    .call(d3.axisBottom(x).tickValues([0, 0.5, 0.8, 1, 1.25, ...(topo >= 2 ? [2] : [])].filter((v) => v <= topo)).tickFormat((v) => formatar(v, 2)));
+  svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat((v) => formatar(v, 0)));
+  svg.append("g").selectAll("rect").data(bins).join("rect")
+    .attr("x", (b) => x(b.x0) + 0.5).attr("width", (b) => Math.max(0, x(b.x1) - x(b.x0) - 1))
+    .attr("y", m.t).attr("height", H - m.b - m.t).attr("fill", "transparent").style("cursor", "pointer")
+    .on("click", (e, b) => {
+      e.stopPropagation();
+      aoClicarBarra([[b.x0, b === ultimoBin ? null : b.x1]]);
+    })
+    .call((sel) => ligarDica(sel, (b) => htmlDica({
+      titulo: b === ultimoBin ? `${formatar(b.x0, 2)} ou mais` : `${formatar(b.x0, 2)} a ${formatar(b.x1, 2)}`,
+      valor: `${formatar(b.length, 0)} hexágonos`,
+      base: FAIXAS_AJUSTE[indiceFaixaAjuste((b.x0 + b.x1) / 2)].leitura,
+    })));
+  marcarGrafico(svg.node(), "histograma-qualidade");
+  svg.on("click", () => aoClicarBarra([]));
+  svg.append("g").selectAll("rect").data(bins).join("rect")
+    .attr("x", (b) => x(b.x0) + 0.5).attr("width", (b) => Math.max(0, x(b.x1) - x(b.x0) - 1))
+    .attr("y", (b) => y(b.length)).attr("height", (b) => y(0) - y(b.length))
+    .attr("fill", corBin).attr("stroke", (b) => (selecionada(b) && faixaAtual ? css("--ink") : css("--muted"))).attr("stroke-width", (b) => (selecionada(b) && faixaAtual ? 2 : 0.4))
+    .attr("opacity", (b) => (selecionada(b) ? 1 : 0.35)).style("pointer-events", "none");
+  svg.append("line").attr("class", "linha-um").attr("x1", x(1)).attr("x2", x(1)).attr("y1", m.t).attr("y2", H - m.b)
+    .attr("stroke", css("--ink")).attr("stroke-dasharray", "3,3");
+  const aDireita = x(1) < (W - m.r) * 0.55;
+  svg.append("text").attr("x", x(1) + (aDireita ? 3 : -3)).attr("y", m.t + 8).attr("text-anchor", aDireita ? "start" : "end")
+    .attr("font-size", 9).attr("fill", css("--muted")).text("1 = igual à amostra");
   box.replaceChildren(svg.node());
 }
 
