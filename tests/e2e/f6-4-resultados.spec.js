@@ -78,7 +78,8 @@ test.describe("F6.4-2c/2d: painel do hexágono sem 'motor'; camadas recolhíveis
     await page.locator("#f1-rank tr").first().click();
     const detalhe = page.locator("#f1-detail");
     await expect(detalhe).not.toContainText("motor");
-    await expect(detalhe).toContainText("soma do modelo nos hexágonos da AP");
+    await expect(detalhe).not.toContainText("soma do modelo");
+    await expect(detalhe.locator("table.conta-area")).toContainText("Amostra do Censo mediu");
 
     const toggle = page.locator("#f1-layers .layers-toggle");
     await expect(page.locator("#f1-layers .layers-body")).toBeVisible();

@@ -9,6 +9,8 @@ import { nivelIncerteza, nivelCvAp, nivelFracaoImputada } from "../util/limiares
 import { eixoSerie, svgQuebraEixo, NOTA_EIXO_SEM_ZERO } from "../util/eixoSerie.js";
 import { blocoComunidade, blocoCadunico } from "./agrupamentos.js";
 import { blocoDiferenca } from "./diferenca.js";
+import { blocoAjusteArea } from "./ajusteArea.js";
+import { nomeAP } from "../util/ap.js";
 
 const CLAB = { coabitacao: "Coabitação", onus: "Ônus", precariedade: "Precariedade" };
 const NIVEL_CLASSE = { ok: "ok", atencao: "warn", critico: "crit" };
@@ -98,7 +100,7 @@ function blocoQualidade(linha, estado) {
 export function renderizarHexagono(el, estado, linhas, apMap, manifesto, totais, { comunidades = null, analises = null, enderecoComparacao = null } = {}) {
   const linha = estado.selecionado ? linhas.get(estado.selecionado) : null;
   if (!linha) {
-    el.innerHTML = `<h2>Hexágono</h2><p class="empty">Clique num hexágono do mapa ou do ranking para ver a estimativa, a faixa, as marcas e a comparação com a amostra na AP.</p>`;
+    el.innerHTML = `<h2>Hexágono</h2><p class="empty">Clique num hexágono do mapa ou do ranking para ver a estimativa, a faixa, as marcas e a conta da área de ponderação (AP).</p>`;
     return;
   }
   const periodoRotulo = manifesto.periodos.find((p) => p.id === estado.periodo)?.rotulo ?? estado.periodo;
@@ -113,7 +115,6 @@ export function renderizarHexagono(el, estado, linhas, apMap, manifesto, totais,
 
   const dom = linha.dom[estado.periodo];
   const ap = apMap.get(linha.apCod);
-  const coab = ap?.componentes?.coabitacao;
 
   // C6: peso do hexágono = absoluto do hexágono ÷ Σ absoluto do componente no período.
   let pesoHtml = "";
@@ -141,16 +142,7 @@ export function renderizarHexagono(el, estado, linhas, apMap, manifesto, totais,
     estado.medida,
     manifesto
   )}
-   ${
-     coab
-       ? `<div class="sub" style="margin-top:8px">Na AP, coabitação 2022: <b>direta da amostra ${
-           coab.sem_direta ? "—" : formatar(coab.direta, 0)
-         }</b> (CV ${coab.direta_cv == null ? "—" : formatar(coab.direta_cv, 1) + "%"}) · <b>soma do modelo nos hexágonos da AP ${formatar(
-           coab.motor_2022,
-           0
-         )}</b>${coab.ressalva ? ` ${`<span class="pill warn">${rotuloMarca("ap_ressalva")}</span>`}` : ""}. A PNADc não existe por hexágono; a comparação honesta é na AP e no domínio.</div>`
-       : ""
-   }
+   ${blocoAjusteArea(ap, nomeAP(ap?.ap_nome, linha.apCod))}
    ${blocoQualidade(linha, estado)}
    ${blocoComunidade(comunidades, [linha.h3], "este hexágono")}
    ${
