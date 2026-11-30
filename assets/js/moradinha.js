@@ -13336,6 +13336,11 @@ function montarEstrutura({ hexRows, baseRows, qualRows, atrRows, apRows }) {
       direta_ic_inf: r3.direta_ic_inf ?? null,
       direta_ic_sup: r3.direta_ic_sup ?? null,
       motor_2022: r3.motor_2022 ?? null,
+      // conta do ajuste da área (contrato 1.4; ausentes nos anteriores)
+      modelo_2022: r3.modelo_2022 ?? null,
+      fator_ap: r3.fator_ap ?? null,
+      taxa_onus: r3.taxa_onus ?? null,
+      fator_total: r3.fator_total ?? null,
       ressalva: r3.ressalva,
       sem_direta: r3.sem_direta
     };
@@ -27754,10 +27759,10 @@ var CLAB = { total: "Total", coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", pr
 var DE_COMPONENTE = { total: "total", coabitacao: "de coabita\xE7\xE3o", onus: "de \xF4nus", precariedade: "de precariedade" };
 var rotuloDo = (manifesto, id3) => manifesto.periodos.find((p4) => p4.id === id3)?.rotulo ?? id3;
 var nGrupos = (n3, tipo) => `${formatar(n3, 0)} ${n3 === 1 ? `grupo ${tipo}` : `grupos ${tipo}s`}`;
-var pct = (f4, casas = null) => {
+var pct = (f4, casas2 = null) => {
   if (f4 == null) return "\u2014";
   const v4 = 100 * f4;
-  if (casas != null) return formatarPercentual(v4, casas);
+  if (casas2 != null) return formatarPercentual(v4, casas2);
   if (v4 > 0 && v4 < 0.1) return "menos de 0,1 %";
   return formatarPercentual(v4, v4 > 0 && v4 < 10 ? 1 : 0);
 };
@@ -27808,13 +27813,13 @@ function blocoComunidade(comunidades, hexes, onde) {
   const contagem = nomes.length > 1 ? ` (${formatar(nomes.length, 0)})` : "";
   return `<div class="bloco bloco-comunidade"><div class="sub titulo-bloco">Comunidade${contagem}</div>${nomes.length ? `<div class="note">Favelas e comunidades urbanas que tocam ${onde}, pelo contorno do mapa.</div>` : ""}${lista}</div>`;
 }
-function blocoCadunico(analises, valores, domicilios, rotuloArea, manifesto) {
+function blocoCadunico(analises, valores, domicilios2, rotuloArea, manifesto) {
   const cad = analises?.cadunico;
   if (!cad) return "";
   const ano = rotuloDo(manifesto, cad.periodo_comparacao);
   const cidade = new Map(cad.dominio.map((d3) => [d3.indicador, d3]));
   const consideradas = valores.get("consideradas")?.base ?? 0;
-  const cobertura = percentual(consideradas, domicilios);
+  const cobertura = percentual(consideradas, domicilios2);
   const coberturaCidade = percentual(cidade.get("consideradas")?.familias_base, cad.cobertura.domicilios);
   const linhas = cad.indicadores.map((ind) => {
     const v4 = valores.get(ind.id);
@@ -33442,9 +33447,9 @@ function arredondarParaSerie(valor) {
   }
   return melhor;
 }
-function classeHex(domicilios, deficitAbsoluto) {
-  if (domicilios == null) return "sem_dado";
-  if (domicilios < 1) return "hachura";
+function classeHex(domicilios2, deficitAbsoluto) {
+  if (domicilios2 == null) return "sem_dado";
+  if (domicilios2 < 1) return "hachura";
   if (deficitAbsoluto == null) return "sem_dado";
   if (deficitAbsoluto < 1) return "menos_de_1";
   return "normal";
@@ -33502,9 +33507,9 @@ function indiceClasse(valor, quebras) {
   while (i3 < quebras.length - 1 && valor > quebras[i3]) i3++;
   return i3;
 }
-function indiceClasseVezesTaxa(vezes) {
+function indiceClasseVezesTaxa(vezes2) {
   let i3 = 0;
-  while (i3 < CORTES_VEZES_TAXA.length && vezes >= CORTES_VEZES_TAXA[i3]) i3++;
+  while (i3 < CORTES_VEZES_TAXA.length && vezes2 >= CORTES_VEZES_TAXA[i3]) i3++;
   return i3;
 }
 
@@ -33699,10 +33704,10 @@ function fraseRessalvaRelativo(linhasArr, totais, componente, periodo) {
   const conc = curvaConcentracao(linhasArr, componente, periodo);
   const maiorRel = maiorRelativo(linhasArr, componente, periodo);
   const taxa2 = taxaDominio(totais, componente, periodo);
-  const vezes = taxa2 && maiorRel != null ? maiorRel / taxa2 : null;
+  const vezes2 = taxa2 && maiorRel != null ? maiorRel / taxa2 : null;
   const frase1 = `${formatar(conc.nHexMeio, 0)} hex\xE1gonos (${formatar(conc.pctHexMeio, 0)}% dos que t\xEAm domic\xEDlio) somam metade do d\xE9ficit absoluto.`;
-  if (vezes == null) return frase1;
-  const frase2 = vezes >= 2 ? `No relativo, o maior hex\xE1gono tem ${formatar(vezes, 1)} vezes a taxa do dom\xEDnio.` : `No relativo, o maior hex\xE1gono tem ${formatar(vezes, 1)} vezes a taxa do dom\xEDnio: a concentra\xE7\xE3o do mapa absoluto acompanha, em boa parte, onde est\xE3o os domic\xEDlios.`;
+  if (vezes2 == null) return frase1;
+  const frase2 = vezes2 >= 2 ? `No relativo, o maior hex\xE1gono tem ${formatar(vezes2, 1)} vezes a taxa do dom\xEDnio.` : `No relativo, o maior hex\xE1gono tem ${formatar(vezes2, 1)} vezes a taxa do dom\xEDnio: a concentra\xE7\xE3o do mapa absoluto acompanha, em boa parte, onde est\xE3o os domic\xEDlios.`;
   return `${frase1} ${frase2}`;
 }
 function mudancasAnuaisForaDoRuido(manifesto, totais) {
@@ -34089,15 +34094,15 @@ function renderizarPainelDetalhe(box, manifesto, totais, componente, rotulo2) {
     const m4 = { l: 52, r: 22, t: 12, b: 20 };
     const marcas = zoom2 ? ticks(vista[0], vista[1], 6) : inteiro.marcas;
     const passo = marcas.length > 1 ? marcas[1] - marcas[0] : 1;
-    const casas = Math.max(0, Math.ceil(-Math.log10(passo) - 1e-9));
+    const casas2 = Math.max(0, Math.ceil(-Math.log10(passo) - 1e-9));
     const eixo = { dominio: vista, marcas, naoComecaEmZero: vista[0] > 0 || vista[1] < 0 };
-    m4.l = margemEsquerda(marcas.map((v4) => formatar(v4, casas)), m4.l);
+    m4.l = margemEsquerda(marcas.map((v4) => formatar(v4, casas2)), m4.l);
     const x5 = point().domain(anos.map((p4) => p4.id)).range([m4.l + 10, W4 - m4.r]);
     const y5 = linear2().domain(vista).range([H4 - m4.b, m4.t]);
     const svg = create("svg").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", "100%").attr("role", "img").attr("aria-label", `S\xE9rie de ${rotulo2}${eixo.naoComecaEmZero ? ` (${NOTA_EIXO_SEM_ZERO})` : ""}`);
     const recorte = `recorte-${box.id || componente}`;
     svg.append("clipPath").attr("id", recorte).append("rect").attr("x", m4.l).attr("y", m4.t - 6).attr("width", W4 - m4.l).attr("height", H4 - m4.t - m4.b + 12);
-    svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).tickValues(marcas).tickFormat((v4) => formatar(v4, casas)));
+    svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).tickValues(marcas).tickFormat((v4) => formatar(v4, casas2)));
     marcarEixoSemZero(svg, eixo, m4.l, H4 - m4.b, W4 - m4.r);
     svg.append("g").selectAll("text").data(anos).join("text").attr("x", (p4) => x5(p4.id)).attr("y", H4 - 4).attr("text-anchor", "middle").text((p4) => rotuloCurto(p4.rotulo));
     const desenho = svg.append("g").attr("clip-path", `url(#${recorte})`);
@@ -34144,7 +34149,7 @@ function renderizarPainelDetalhe(box, manifesto, totais, componente, rotulo2) {
     tudo.disabled = !zoom2;
     faixa.disabled = !escolhido;
     mais.disabled = false;
-    estado.textContent = zoom2 ? `Eixo de ${formatar(vista[0], casas)} a ${formatar(vista[1], casas)}; arraste para mover.` : "";
+    estado.textContent = zoom2 ? `Eixo de ${formatar(vista[0], casas2)} a ${formatar(vista[1], casas2)}; arraste para mover.` : "";
     leitura.textContent = !escolhido ? "Sem valor para mostrar." : `${escolhido.lab}: ${formatar(escolhido.v, 0)} domic\xEDlios${escolhido.lo != null && !escolhido.semFaixaProvisoria ? ` (faixa de 95%: ${formatar(escolhido.lo, 0)} a ${formatar(escolhido.hi, 0)})` : " (sem faixa de 95%)"}.`;
   }
   let arrasto = null;
@@ -105590,8 +105595,8 @@ function criarMapa({ elementos, manifesto, linhas, ap: ap2, totais, contornosAp,
     let rampa = RAMPA_DEFICIT;
     if (contexto.tipo === "vezes_taxa") {
       const relativoPct = dom > 0.5 ? 100 * bruto / dom : null;
-      const vezes = contexto.taxa && relativoPct != null ? relativoPct / contexto.taxa : null;
-      idx = vezes == null ? null : indiceClasseVezesTaxa(vezes);
+      const vezes2 = contexto.taxa && relativoPct != null ? relativoPct / contexto.taxa : null;
+      idx = vezes2 == null ? null : indiceClasseVezesTaxa(vezes2);
       rampa = RAMPA_VEZES_TAXA;
     } else {
       const valorClasse = contexto.tipo === "absoluto" ? bruto : dom > 0.5 ? 100 * bruto / dom : null;
@@ -106650,6 +106655,83 @@ function nivelFracaoImputada(valor) {
   return valor > LIMIARES.fracao_imputada.atencao ? "atencao" : "ok";
 }
 
+// src/js/ui/ajusteArea.js
+var COMPONENTES = [
+  ["coabitacao", "Coabita\xE7\xE3o"],
+  ["onus", "\xD4nus"],
+  ["precariedade", "Precariedade"]
+];
+function contaDaArea(c3, componente) {
+  if (!c3) return null;
+  const amostra = c3.sem_direta ? null : c3.direta;
+  const fatorTotal = c3.fator_total ?? (amostra > 0 && c3.motor_2022 != null ? c3.motor_2022 / amostra : null);
+  let noMapa = null;
+  if (amostra != null) {
+    if (componente !== "onus") noMapa = c3.motor_2022;
+    else if (c3.taxa_onus != null && fatorTotal != null) noMapa = amostra * c3.taxa_onus * fatorTotal;
+    else if (amostra === 0) noMapa = 0;
+  }
+  return {
+    modelo: c3.modelo_2022 ?? null,
+    fatorArea: c3.sem_direta ? null : c3.fator_ap ?? null,
+    amostra,
+    parteOnus: componente === "onus" ? c3.taxa_onus ?? null : null,
+    fatorTotal: amostra == null ? null : fatorTotal,
+    noMapa,
+    cv: c3.sem_direta ? null : c3.direta_cv ?? null,
+    ressalva: Boolean(c3.ressalva)
+  };
+}
+var casas = (v4) => Math.abs(v4) < 10 && v4 !== 0 ? 1 : 0;
+var domicilios = (v4) => v4 == null ? "\u2014" : formatar(v4, casas(v4));
+var vezes = (v4) => v4 == null ? "\u2014" : `\xD7 ${formatar(v4, 2)}`;
+function blocoAjusteArea(ap2, nome) {
+  const contas = COMPONENTES.map(([id3, rotulo2]) => ({ id: id3, rotulo: rotulo2, conta: contaDaArea(ap2?.componentes?.[id3], id3) }));
+  if (contas.every((c3) => !c3.conta)) return "";
+  const temModelo = contas.some((c3) => c3.conta?.modelo != null);
+  const linha = (rotulo2, celula, classe = "") => `<tr${classe ? ` class="${classe}"` : ""}><th scope="row">${rotulo2}</th>${contas.map((c3) => `<td data-comp="${c3.id}">${c3.conta ? celula(c3.conta, c3.id) : "\u2014"}</td>`).join("")}</tr>`;
+  const linhas = [
+    temModelo ? linha("Modelo previu", (c3) => domicilios(c3.modelo)) : "",
+    temModelo ? linha("Ajuste da \xE1rea", (c3) => vezes(c3.fatorArea), "ajuste") : "",
+    linha("Amostra do Censo mediu", (c3) => domicilios(c3.amostra)),
+    temModelo ? linha("Parte que tem \xF4nus", (c3, id3) => id3 === "onus" && c3.parteOnus != null ? `\xD7 ${formatar(100 * c3.parteOnus, 0)}%` : "\u2014") : "",
+    linha("Ajuste ao total de 2022", (c3) => vezes(c3.fatorTotal)),
+    linha("No mapa (\xE1rea inteira)", (c3) => domicilios(c3.noMapa), "resultado"),
+    linha(
+      "Imprecis\xE3o da amostra (CV)",
+      (c3) => c3.cv == null ? "\u2014" : `${formatar(c3.cv, 0)}%${c3.ressalva ? ` <span class="alerta" title="${attr("\xE1rea com ressalva: CV acima de 30%")}" aria-label="com ressalva">\u26A0</span>` : ""}`
+    )
+  ].join("");
+  const semAmostra = contas.filter((c3) => c3.conta && c3.conta.amostra == null).map((c3) => c3.rotulo.toLowerCase());
+  const zerados = contas.filter((c3) => c3.conta?.amostra === 0).map((c3) => c3.rotulo.toLowerCase());
+  const notas = [];
+  if (temModelo) {
+    notas.push(
+      "<b>Ajuste da \xE1rea</b> = amostra \xF7 modelo. Acima de 1, os hex\xE1gonos da \xE1rea sobem na mesma propor\xE7\xE3o; abaixo de 1, descem. Ele se repete nos anos seguintes."
+    );
+  } else {
+    notas.push("Esta edi\xE7\xE3o ainda n\xE3o traz a previs\xE3o do modelo nem o ajuste da \xE1rea; eles entram na pr\xF3xima publica\xE7\xE3o.");
+  }
+  if (contas.find((c3) => c3.id === "onus")?.conta) {
+    notas.push(
+      `No <b>\xF4nus</b>, ${temModelo ? "modelo e amostra contam" : "a amostra conta"} os domic\xEDlios que <i>podem</i> ter \xF4nus (urbanos, alugados, renda de at\xE9 3 sal\xE1rios m\xEDnimos, sem outro d\xE9ficit). S\xF3 uma parte deles gasta mais de 30% da renda com aluguel; ela vem da PNADc (pesquisa por amostra do IBGE).`
+    );
+  }
+  if (temModelo) notas.push("Na <b>precariedade</b> n\xE3o h\xE1 modelo: parte-se da mesma taxa para todos os domic\xEDlios.");
+  if (zerados.length) notas.push(`A amostra n\xE3o encontrou nenhum caso de ${zerados.join(" e ")}: a \xE1rea fica com zero.`);
+  if (semAmostra.length) notas.push(`Sem n\xFAmero da amostra para ${semAmostra.join(", ")} nesta \xE1rea.`);
+  if (contas.some((c3) => c3.conta?.ressalva && c3.conta.cv != null)) notas.push("\u26A0 CV (coeficiente de varia\xE7\xE3o) acima de 30%: a amostra desta \xE1rea \xE9 imprecisa.");
+  return `<section class="ajuste-area" data-bloco="ajuste-area">
+    <header class="graf-cab" style="margin-top:12px"><span class="sub">A conta da ${nome} em 2022 (domic\xEDlios)</span></header>
+    <div class="nota-conta">Vale para a \xE1rea de pondera\xE7\xE3o inteira, n\xE3o s\xF3 para este hex\xE1gono. Leia de cima para baixo.</div>
+    <table class="conta-area num">
+      <thead><tr><td></td>${contas.map((c3) => `<th scope="col">${c3.rotulo}</th>`).join("")}</tr></thead>
+      <tbody>${linhas}</tbody>
+    </table>
+    ${notas.map((n3) => `<div class="nota-conta">${n3}</div>`).join("")}
+  </section>`;
+}
+
 // src/js/ui/hexagono.js
 var CLAB5 = { coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
 var NIVEL_CLASSE = { ok: "ok", atencao: "warn", critico: "crit" };
@@ -106719,7 +106801,7 @@ function blocoQualidade(linha, estado) {
 function renderizarHexagono(el2, estado, linhas, apMap, manifesto, totais, { comunidades = null, analises = null, enderecoComparacao = null } = {}) {
   const linha = estado.selecionado ? linhas.get(estado.selecionado) : null;
   if (!linha) {
-    el2.innerHTML = `<h2>Hex\xE1gono</h2><p class="empty">Clique num hex\xE1gono do mapa ou do ranking para ver a estimativa, a faixa, as marcas e a compara\xE7\xE3o com a amostra na AP.</p>`;
+    el2.innerHTML = `<h2>Hex\xE1gono</h2><p class="empty">Clique num hex\xE1gono do mapa ou do ranking para ver a estimativa, a faixa, as marcas e a conta da \xE1rea de pondera\xE7\xE3o (AP).</p>`;
     return;
   }
   const periodoRotulo = manifesto.periodos.find((p4) => p4.id === estado.periodo)?.rotulo ?? estado.periodo;
@@ -106733,7 +106815,6 @@ function renderizarHexagono(el2, estado, linhas, apMap, manifesto, totais, { com
   if (linha.nMunicipios > 1) pills.push(`<span class="pill warn">Cruza ${linha.nMunicipios} munic\xEDpios; a compara\xE7\xE3o usa o dominante</span>`);
   const dom = linha.dom[estado.periodo];
   const ap2 = apMap.get(linha.apCod);
-  const coab = ap2?.componentes?.coabitacao;
   let pesoHtml = "";
   if (totais) {
     const brutoAtual = brutoHex(linha, estado.componente, estado.periodo);
@@ -106756,10 +106837,7 @@ function renderizarHexagono(el2, estado, linhas, apMap, manifesto, totais, { com
     estado.medida,
     manifesto
   )}
-   ${coab ? `<div class="sub" style="margin-top:8px">Na AP, coabita\xE7\xE3o 2022: <b>direta da amostra ${coab.sem_direta ? "\u2014" : formatar(coab.direta, 0)}</b> (CV ${coab.direta_cv == null ? "\u2014" : formatar(coab.direta_cv, 1) + "%"}) \xB7 <b>soma do modelo nos hex\xE1gonos da AP ${formatar(
-    coab.motor_2022,
-    0
-  )}</b>${coab.ressalva ? ` ${`<span class="pill warn">${rotuloMarca("ap_ressalva")}</span>`}` : ""}. A PNADc n\xE3o existe por hex\xE1gono; a compara\xE7\xE3o honesta \xE9 na AP e no dom\xEDnio.</div>` : ""}
+   ${blocoAjusteArea(ap2, nomeAP(ap2?.ap_nome, linha.apCod))}
    ${blocoQualidade(linha, estado)}
    ${blocoComunidade(comunidades, [linha.h3], "este hex\xE1gono")}
    ${analises?.diferenca ? blocoDiferenca({ analises, linhas, linha, apMap, manifesto, componente: estado.componente, endereco: enderecoComparacao }) : analises ? blocoCadunico(analises, analises.cadHex(linha.h3), linha.dom[analises.cadunico.periodo_comparacao] ?? null, "no hex\xE1gono", manifesto) : ""}`;
@@ -108240,9 +108318,9 @@ function renderizarSpearmanLinhas(el2, spearman2, manifesto) {
   const x5 = point().domain(anos.map((p4) => p4.id)).range([m4.l + 8, W4 - m4.r - 8]);
   const escala = escalaSpearman(spearman2);
   const piso = escala.min === 0.8 ? Math.min(escala.min, Math.floor((min(todos) - 0.01) * 20) / 20) : escala.min;
-  const casas = escala.min === 0.8 ? 2 : 3;
+  const casas2 = escala.min === 0.8 ? 2 : 3;
   const y5 = linear2().domain([piso, 1]).range([H4 - m4.b, m4.t]);
-  const eixoY = ticks(y5.domain()[0], 1, 4).map((t5) => `<line x1="${m4.l}" x2="${W4 - m4.r}" y1="${y5(t5)}" y2="${y5(t5)}" stroke="${css8("--line")}" stroke-width="0.5"/><text x="${m4.l - 4}" y="${y5(t5)}" text-anchor="end" dominant-baseline="middle" font-size="9" fill="${css8("--muted")}">${formatar(t5, casas)}</text>`).join("");
+  const eixoY = ticks(y5.domain()[0], 1, 4).map((t5) => `<line x1="${m4.l}" x2="${W4 - m4.r}" y1="${y5(t5)}" y2="${y5(t5)}" stroke="${css8("--line")}" stroke-width="0.5"/><text x="${m4.l - 4}" y="${y5(t5)}" text-anchor="end" dominant-baseline="middle" font-size="9" fill="${css8("--muted")}">${formatar(t5, casas2)}</text>`).join("");
   const eixoX = anos.map((p4) => `<text x="${x5(p4.id)}" y="${H4 - 8}" text-anchor="middle" font-size="9" fill="${css8("--muted")}">${p4.rotulo}</text>`).join("");
   const linhas = series.map((sr2) => {
     const cor = css8(COR_COMPONENTE2[sr2.componente] ?? "--accent");
@@ -108976,7 +109054,7 @@ async function iniciarMetodologia() {
   renderizarParametros($7("met-parametros"), manifesto);
   await renderizarTextosAnalises(manifesto, edicao.origem);
   if (["#medidas-de-qualidade", "#agrupamentos", "#cadastro-unico"].includes(window.location.hash)) $7(window.location.hash.slice(1))?.scrollIntoView();
-  await renderizarRastreio($7("met-rastreio"), manifesto, edicao.origem, "62391406c16fef51e5096e90398b047ec3a91a67");
+  await renderizarRastreio($7("met-rastreio"), manifesto, edicao.origem, "6beceb22bbe14fefaf6fa641196ffbaaf345b862");
   renderizarInterna($7("met-interna"), modelo);
 }
 

@@ -1,0 +1,2191 @@
+{
+ "retrato": "2025-12-12",
+ "periodo_comparacao": "2025",
+ "min_familias": 30.0,
+ "indicadores": [
+  {
+   "id": "aluguel_30",
+   "campo": "v158",
+   "rotulo": "FICTÍCIO: famílias com gasto com aluguel acima de 30% da renda",
+   "componente": "onus"
+  },
+  {
+   "id": "adensamento",
+   "campo": "v157",
+   "rotulo": "FICTÍCIO: famílias com mais de três moradores por dormitório",
+   "componente": "coabitacao"
+  },
+  {
+   "id": "parede_1",
+   "campo": "v159",
+   "rotulo": "FICTÍCIO: famílias sem material permanente na parede e no piso",
+   "componente": "precariedade"
+  },
+  {
+   "id": "parede_2",
+   "campo": "v160",
+   "rotulo": "FICTÍCIO: famílias sem parede ou sem piso de material permanente",
+   "componente": "precariedade"
+  }
+ ],
+ "dominio": [
+  {
+   "indicador": "consideradas",
+   "familias_base": 125703.0,
+   "familias": 125703.0,
+   "fracao": null
+  },
+  {
+   "indicador": "aluguel_30",
+   "familias_base": 125703.0,
+   "familias": 9232.0,
+   "fracao": 0.07344295681089552
+  },
+  {
+   "indicador": "adensamento",
+   "familias_base": 125703.0,
+   "familias": 21920.0,
+   "fracao": 0.17437929086815748
+  },
+  {
+   "indicador": "parede_1",
+   "familias_base": 125703.0,
+   "familias": 2704.0,
+   "fracao": 0.021511022012203368
+  },
+  {
+   "indicador": "parede_2",
+   "familias_base": 125703.0,
+   "familias": 5578.0,
+   "fracao": 0.044374438159789344
+  }
+ ],
+ "cobertura": {
+  "setores": 2416,
+  "setores_por_endereco": 2273,
+  "setores_por_area": 143,
+  "setores_sem_hexagono": 0,
+  "familias_setores": 125703.0,
+  "familias_nos_hexagonos": 125703.0,
+  "fracao_alocada": 1.0,
+  "domicilios": 466575.01617365953
+ },
+ "regra": {
+  "limiar_forte": 0.7,
+  "limiar_parcial": 0.4,
+  "min_unidades": 10,
+  "principal": {
+   "componente": "onus",
+   "indicador": "aluguel_30",
+   "nivel": "ap"
+  }
+ },
+ "comparacao": [
+  {
+   "componente": "onus",
+   "indicador": "aluguel_30",
+   "nivel": "ap",
+   "faixa_cobertura": "todas",
+   "n": 53,
+   "spearman": -0.12336719883889694,
+   "leitura": "quase não concordam",
+   "cobertura_min": 13.73959103958978,
+   "cobertura_max": 42.66705943147423
+  },
+  {
+   "componente": "onus",
+   "indicador": "aluguel_30",
+   "nivel": "ap",
+   "faixa_cobertura": "baixa",
+   "n": 18,
+   "spearman": 0.17027863777089783,
+   "leitura": "quase não concordam",
+   "cobertura_min": 13.73959103958978,
+   "cobertura_max": 24.145711026635986
+  },
+  {
+   "componente": "onus",
+   "indicador": "aluguel_30",
+   "nivel": "ap",
+   "faixa_cobertura": "media",
+   "n": 17,
+   "spearman": -0.34803921568627455,
+   "leitura": "quase não concordam",
+   "cobertura_min": 24.39464282805195,
+   "cobertura_max": 29.258548781265844
+  },
+  {
+   "componente": "onus",
+   "indicador": "aluguel_30",
+   "nivel": "ap",
+   "faixa_cobertura": "alta",
+   "n": 18,
+   "spearman": -0.20949432404540763,
+   "leitura": "quase não concordam",
+   "cobertura_min": 29.263708076689948,
+   "cobertura_max": 42.66705943147423
+  },
+  {
+   "componente": "onus",
+   "indicador": "aluguel_30",
+   "nivel": "hexagono",
+   "faixa_cobertura": "todas",
+   "n": 330,
+   "spearman": 0.09412622201496071,
+   "leitura": "quase não concordam",
+   "cobertura_min": 5.546585221473158,
+   "cobertura_max": 49.6783585495026
+  },
+  {
+   "componente": "onus",
+   "indicador": "aluguel_30",
+   "nivel": "hexagono",
+   "faixa_cobertura": "baixa",
+   "n": 110,
+   "spearman": 0.1460866899478207,
+   "leitura": "quase não concordam",
+   "cobertura_min": 5.546585221473158,
+   "cobertura_max": 23.118950729522776
+  },
+  {
+   "componente": "onus",
+   "indicador": "aluguel_30",
+   "nivel": "hexagono",
+   "faixa_cobertura": "media",
+   "n": 110,
+   "spearman": 0.04515206983825762,
+   "leitura": "quase não concordam",
+   "cobertura_min": 23.22511129959991,
+   "cobertura_max": 37.72920018569226
+  },
+  {
+   "componente": "onus",
+   "indicador": "aluguel_30",
+   "nivel": "hexagono",
+   "faixa_cobertura": "alta",
+   "n": 110,
+   "spearman": 0.08362919132681074,
+   "leitura": "quase não concordam",
+   "cobertura_min": 37.73453384962353,
+   "cobertura_max": 49.6783585495026
+  },
+  {
+   "componente": "coabitacao",
+   "indicador": "adensamento",
+   "nivel": "ap",
+   "faixa_cobertura": "todas",
+   "n": 53,
+   "spearman": 0.14804063860667632,
+   "leitura": "quase não concordam",
+   "cobertura_min": 13.73959103958978,
+   "cobertura_max": 42.66705943147423
+  },
+  {
+   "componente": "coabitacao",
+   "indicador": "adensamento",
+   "nivel": "ap",
+   "faixa_cobertura": "baixa",
+   "n": 18,
+   "spearman": 0.04231166150670795,
+   "leitura": "quase não concordam",
+   "cobertura_min": 13.73959103958978,
+   "cobertura_max": 24.145711026635986
+  },
+  {
+   "componente": "coabitacao",
+   "indicador": "adensamento",
+   "nivel": "ap",
+   "faixa_cobertura": "media",
+   "n": 17,
+   "spearman": -0.04166666666666667,
+   "leitura": "quase não concordam",
+   "cobertura_min": 24.39464282805195,
+   "cobertura_max": 29.258548781265844
+  },
+  {
+   "componente": "coabitacao",
+   "indicador": "adensamento",
+   "nivel": "ap",
+   "faixa_cobertura": "alta",
+   "n": 18,
+   "spearman": 0.31888544891640863,
+   "leitura": "quase não concordam",
+   "cobertura_min": 29.263708076689948,
+   "cobertura_max": 42.66705943147423
+  },
+  {
+   "componente": "coabitacao",
+   "indicador": "adensamento",
+   "nivel": "hexagono",
+   "faixa_cobertura": "todas",
+   "n": 330,
+   "spearman": 0.212022173783702,
+   "leitura": "quase não concordam",
+   "cobertura_min": 5.546585221473158,
+   "cobertura_max": 49.6783585495026
+  },
+  {
+   "componente": "coabitacao",
+   "indicador": "adensamento",
+   "nivel": "hexagono",
+   "faixa_cobertura": "baixa",
+   "n": 110,
+   "spearman": 0.2372111895047675,
+   "leitura": "quase não concordam",
+   "cobertura_min": 5.546585221473158,
+   "cobertura_max": 23.118950729522776
+  },
+  {
+   "componente": "coabitacao",
+   "indicador": "adensamento",
+   "nivel": "hexagono",
+   "faixa_cobertura": "media",
+   "n": 110,
+   "spearman": 0.14737254974027472,
+   "leitura": "quase não concordam",
+   "cobertura_min": 23.22511129959991,
+   "cobertura_max": 37.72920018569226
+  },
+  {
+   "componente": "coabitacao",
+   "indicador": "adensamento",
+   "nivel": "hexagono",
+   "faixa_cobertura": "alta",
+   "n": 110,
+   "spearman": 0.2540051080160524,
+   "leitura": "quase não concordam",
+   "cobertura_min": 37.73453384962353,
+   "cobertura_max": 49.6783585495026
+  },
+  {
+   "componente": "precariedade",
+   "indicador": "parede_1",
+   "nivel": "ap",
+   "faixa_cobertura": "todas",
+   "n": 53,
+   "spearman": -0.03717142396387679,
+   "leitura": "quase não concordam",
+   "cobertura_min": 13.73959103958978,
+   "cobertura_max": 42.66705943147423
+  },
+  {
+   "componente": "precariedade",
+   "indicador": "parede_1",
+   "nivel": "ap",
+   "faixa_cobertura": "baixa",
+   "n": 18,
+   "spearman": 0.009287925696594427,
+   "leitura": "quase não concordam",
+   "cobertura_min": 13.73959103958978,
+   "cobertura_max": 24.145711026635986
+  },
+  {
+   "componente": "precariedade",
+   "indicador": "parede_1",
+   "nivel": "ap",
+   "faixa_cobertura": "media",
+   "n": 17,
+   "spearman": 0.022058823529411766,
+   "leitura": "quase não concordam",
+   "cobertura_min": 24.39464282805195,
+   "cobertura_max": 29.258548781265844
+  },
+  {
+   "componente": "precariedade",
+   "indicador": "parede_1",
+   "nivel": "ap",
+   "faixa_cobertura": "alta",
+   "n": 18,
+   "spearman": -0.034055727554179564,
+   "leitura": "quase não concordam",
+   "cobertura_min": 29.263708076689948,
+   "cobertura_max": 42.66705943147423
+  },
+  {
+   "componente": "precariedade",
+   "indicador": "parede_1",
+   "nivel": "hexagono",
+   "faixa_cobertura": "todas",
+   "n": 330,
+   "spearman": -0.022223879616785527,
+   "leitura": "quase não concordam",
+   "cobertura_min": 5.546585221473158,
+   "cobertura_max": 49.6783585495026
+  },
+  {
+   "componente": "precariedade",
+   "indicador": "parede_1",
+   "nivel": "hexagono",
+   "faixa_cobertura": "baixa",
+   "n": 110,
+   "spearman": 0.039789723791999555,
+   "leitura": "quase não concordam",
+   "cobertura_min": 5.546585221473158,
+   "cobertura_max": 23.118950729522776
+  },
+  {
+   "componente": "precariedade",
+   "indicador": "parede_1",
+   "nivel": "hexagono",
+   "faixa_cobertura": "media",
+   "n": 110,
+   "spearman": -0.08703882685643541,
+   "leitura": "quase não concordam",
+   "cobertura_min": 23.22511129959991,
+   "cobertura_max": 37.72920018569226
+  },
+  {
+   "componente": "precariedade",
+   "indicador": "parede_1",
+   "nivel": "hexagono",
+   "faixa_cobertura": "alta",
+   "n": 110,
+   "spearman": -0.013862172969669911,
+   "leitura": "quase não concordam",
+   "cobertura_min": 37.73453384962353,
+   "cobertura_max": 49.6783585495026
+  },
+  {
+   "componente": "precariedade",
+   "indicador": "parede_2",
+   "nivel": "ap",
+   "faixa_cobertura": "todas",
+   "n": 53,
+   "spearman": 0.20158039025963553,
+   "leitura": "quase não concordam",
+   "cobertura_min": 13.73959103958978,
+   "cobertura_max": 42.66705943147423
+  },
+  {
+   "componente": "precariedade",
+   "indicador": "parede_2",
+   "nivel": "ap",
+   "faixa_cobertura": "baixa",
+   "n": 18,
+   "spearman": 0.26109391124871,
+   "leitura": "quase não concordam",
+   "cobertura_min": 13.73959103958978,
+   "cobertura_max": 24.145711026635986
+  },
+  {
+   "componente": "precariedade",
+   "indicador": "parede_2",
+   "nivel": "ap",
+   "faixa_cobertura": "media",
+   "n": 17,
+   "spearman": 0.21568627450980393,
+   "leitura": "quase não concordam",
+   "cobertura_min": 24.39464282805195,
+   "cobertura_max": 29.258548781265844
+  },
+  {
+   "componente": "precariedade",
+   "indicador": "parede_2",
+   "nivel": "ap",
+   "faixa_cobertura": "alta",
+   "n": 18,
+   "spearman": 0.2425180598555212,
+   "leitura": "quase não concordam",
+   "cobertura_min": 29.263708076689948,
+   "cobertura_max": 42.66705943147423
+  },
+  {
+   "componente": "precariedade",
+   "indicador": "parede_2",
+   "nivel": "hexagono",
+   "faixa_cobertura": "todas",
+   "n": 330,
+   "spearman": 0.08316155735085508,
+   "leitura": "quase não concordam",
+   "cobertura_min": 5.546585221473158,
+   "cobertura_max": 49.6783585495026
+  },
+  {
+   "componente": "precariedade",
+   "indicador": "parede_2",
+   "nivel": "hexagono",
+   "faixa_cobertura": "baixa",
+   "n": 110,
+   "spearman": 0.04965194496495711,
+   "leitura": "quase não concordam",
+   "cobertura_min": 5.546585221473158,
+   "cobertura_max": 23.118950729522776
+  },
+  {
+   "componente": "precariedade",
+   "indicador": "parede_2",
+   "nivel": "hexagono",
+   "faixa_cobertura": "media",
+   "n": 110,
+   "spearman": 0.19911760447036245,
+   "leitura": "quase não concordam",
+   "cobertura_min": 23.22511129959991,
+   "cobertura_max": 37.72920018569226
+  },
+  {
+   "componente": "precariedade",
+   "indicador": "parede_2",
+   "nivel": "hexagono",
+   "faixa_cobertura": "alta",
+   "n": 110,
+   "spearman": -0.00015560167013455657,
+   "leitura": "quase não concordam",
+   "cobertura_min": 37.73453384962353,
+   "cobertura_max": 49.6783585495026
+  }
+ ],
+ "pontos_ap": [
+  {
+   "ap_cod": "2700508001",
+   "indicador": "aluguel_30",
+   "modelo": 7.393583576465754,
+   "cadastro": 4.587155963302752,
+   "cobertura": 13.931512843636792,
+   "familias_base": 436.0
+  },
+  {
+   "ap_cod": "2700508002",
+   "indicador": "aluguel_30",
+   "modelo": 8.240571884216799,
+   "cadastro": 7.3138297872340425,
+   "cobertura": 29.069099861072793,
+   "familias_base": 752.0
+  },
+  {
+   "ap_cod": "2700607001",
+   "indicador": "aluguel_30",
+   "modelo": 7.0161916921821526,
+   "cadastro": 7.29483282674772,
+   "cobertura": 32.142146474372545,
+   "familias_base": 987.0
+  },
+  {
+   "ap_cod": "2702207001",
+   "indicador": "aluguel_30",
+   "modelo": 6.088327357558099,
+   "cadastro": 5.6105610561056105,
+   "cobertura": 29.899512375999088,
+   "familias_base": 606.0
+  },
+  {
+   "ap_cod": "2704302001",
+   "indicador": "aluguel_30",
+   "modelo": 11.228760026195763,
+   "cadastro": 5.710048201705599,
+   "cobertura": 33.16846055539681,
+   "familias_base": 2697.0
+  },
+  {
+   "ap_cod": "2704302002",
+   "indicador": "aluguel_30",
+   "modelo": 9.418226640985997,
+   "cadastro": 6.166328600405679,
+   "cobertura": 24.80400816404494,
+   "familias_base": 2465.0
+  },
+  {
+   "ap_cod": "2704302003",
+   "indicador": "aluguel_30",
+   "modelo": 2.77074066003016,
+   "cadastro": 10.822510822510822,
+   "cobertura": 26.743280045804227,
+   "familias_base": 4158.0
+  },
+  {
+   "ap_cod": "2704302004",
+   "indicador": "aluguel_30",
+   "modelo": 10.206811091718837,
+   "cadastro": 10.471698113207548,
+   "cobertura": 23.335285851738426,
+   "familias_base": 2120.0
+  },
+  {
+   "ap_cod": "2704302005",
+   "indicador": "aluguel_30",
+   "modelo": 6.886216565330659,
+   "cadastro": 7.626310772163966,
+   "cobertura": 29.047613040108605,
+   "familias_base": 3147.0
+  },
+  {
+   "ap_cod": "2704302006",
+   "indicador": "aluguel_30",
+   "modelo": 7.593507227667559,
+   "cadastro": 5.98404255319149,
+   "cobertura": 25.601393597243685,
+   "familias_base": 5264.0
+  },
+  {
+   "ap_cod": "2704302007",
+   "indicador": "aluguel_30",
+   "modelo": 7.102064263502415,
+   "cadastro": 8.709996700758825,
+   "cobertura": 25.883822318863484,
+   "familias_base": 3031.0
+  },
+  {
+   "ap_cod": "2704302008",
+   "indicador": "aluguel_30",
+   "modelo": 10.369058504911056,
+   "cadastro": 3.7721123829344436,
+   "cobertura": 29.450365052048337,
+   "familias_base": 3844.0
+  },
+  {
+   "ap_cod": "2704302009",
+   "indicador": "aluguel_30",
+   "modelo": 7.054032730553772,
+   "cadastro": 6.979233568828945,
+   "cobertura": 37.02542142528181,
+   "familias_base": 4671.0
+  },
+  {
+   "ap_cod": "2704302010",
+   "indicador": "aluguel_30",
+   "modelo": 4.702558568892501,
+   "cadastro": 10.475131981105863,
+   "cobertura": 23.06848386542205,
+   "familias_base": 3599.0
+  },
+  {
+   "ap_cod": "2704302011",
+   "indicador": "aluguel_30",
+   "modelo": 10.665733166490433,
+   "cadastro": 6.80759584378359,
+   "cobertura": 29.258548781265844,
+   "familias_base": 2791.0
+  },
+  {
+   "ap_cod": "2704302012",
+   "indicador": "aluguel_30",
+   "modelo": 9.212090789404236,
+   "cadastro": 5.930168113800111,
+   "cobertura": 25.902100073775493,
+   "familias_base": 5413.0
+  },
+  {
+   "ap_cod": "2704302013",
+   "indicador": "aluguel_30",
+   "modelo": 8.467359037293335,
+   "cadastro": 6.8478260869565215,
+   "cobertura": 31.315856182558914,
+   "familias_base": 4600.0
+  },
+  {
+   "ap_cod": "2704302014",
+   "indicador": "aluguel_30",
+   "modelo": 8.013011326697915,
+   "cadastro": 6.082124112380365,
+   "cobertura": 26.16195194810669,
+   "familias_base": 3239.0
+  },
+  {
+   "ap_cod": "2704302015",
+   "indicador": "aluguel_30",
+   "modelo": 4.228059050254472,
+   "cadastro": 7.983066223162988,
+   "cobertura": 32.69193402388617,
+   "familias_base": 3307.0
+  },
+  {
+   "ap_cod": "2704302016",
+   "indicador": "aluguel_30",
+   "modelo": 5.362249360348418,
+   "cadastro": 10.695187165775401,
+   "cobertura": 32.15180061782598,
+   "familias_base": 4114.0
+  },
+  {
+   "ap_cod": "2704302017",
+   "indicador": "aluguel_30",
+   "modelo": 7.198860879210647,
+   "cadastro": 6.964573268921096,
+   "cobertura": 22.106932776500894,
+   "familias_base": 2484.0
+  },
+  {
+   "ap_cod": "2704302018",
+   "indicador": "aluguel_30",
+   "modelo": 7.011196575115325,
+   "cadastro": 4.811226194453725,
+   "cobertura": 28.860854163816295,
+   "familias_base": 2993.0
+  },
+  {
+   "ap_cod": "2704302019",
+   "indicador": "aluguel_30",
+   "modelo": 7.84128405421161,
+   "cadastro": 6.631648063033486,
+   "cobertura": 20.632288537034505,
+   "familias_base": 1523.0
+  },
+  {
+   "ap_cod": "2704302020",
+   "indicador": "aluguel_30",
+   "modelo": 9.975222086977261,
+   "cadastro": 6.541334020087561,
+   "cobertura": 25.383213988834825,
+   "familias_base": 3883.0
+  },
+  {
+   "ap_cod": "2704302021",
+   "indicador": "aluguel_30",
+   "modelo": 10.205334609892564,
+   "cadastro": 9.798865394533264,
+   "cobertura": 21.74179453337284,
+   "familias_base": 3878.0
+  },
+  {
+   "ap_cod": "2704302022",
+   "indicador": "aluguel_30",
+   "modelo": 7.9012693332317765,
+   "cadastro": 5.388854868340478,
+   "cobertura": 34.73081087238431,
+   "familias_base": 3266.0
+  },
+  {
+   "ap_cod": "2704302023",
+   "indicador": "aluguel_30",
+   "modelo": 5.942534866176297,
+   "cadastro": 7.189873417721519,
+   "cobertura": 28.475945272170986,
+   "familias_base": 1975.0
+  },
+  {
+   "ap_cod": "2704302024",
+   "indicador": "aluguel_30",
+   "modelo": 7.365755985674487,
+   "cadastro": 7.921886514369934,
+   "cobertura": 34.36243617815575,
+   "familias_base": 5428.0
+  },
+  {
+   "ap_cod": "2704302025",
+   "indicador": "aluguel_30",
+   "modelo": 9.854009847844845,
+   "cadastro": 9.819121447028424,
+   "cobertura": 22.42180199318679,
+   "familias_base": 2709.0
+  },
+  {
+   "ap_cod": "2704302026",
+   "indicador": "aluguel_30",
+   "modelo": 8.381913629995461,
+   "cadastro": 5.990113405059611,
+   "cobertura": 29.263708076689948,
+   "familias_base": 3439.0
+  },
+  {
+   "ap_cod": "2704302027",
+   "indicador": "aluguel_30",
+   "modelo": 8.53591993898677,
+   "cadastro": 8.605135322692574,
+   "cobertura": 29.52312520131216,
+   "familias_base": 2882.0
+  },
+  {
+   "ap_cod": "2704302028",
+   "indicador": "aluguel_30",
+   "modelo": 8.563999447066768,
+   "cadastro": 5.742411812961444,
+   "cobertura": 23.6762082414834,
+   "familias_base": 2438.0
+  },
+  {
+   "ap_cod": "2704302029",
+   "indicador": "aluguel_30",
+   "modelo": 9.542978746710308,
+   "cadastro": 6.1533974919801695,
+   "cobertura": 21.596441858300967,
+   "familias_base": 3429.0
+  },
+  {
+   "ap_cod": "2704708001",
+   "indicador": "aluguel_30",
+   "modelo": 3.762425008201262,
+   "cadastro": 7.019958706125258,
+   "cobertura": 24.39464282805195,
+   "familias_base": 1453.0
+  },
+  {
+   "ap_cod": "2704708002",
+   "indicador": "aluguel_30",
+   "modelo": 4.7543628086315834,
+   "cadastro": 6.14081524616199,
+   "cobertura": 28.365296958561675,
+   "familias_base": 1889.0
+  },
+  {
+   "ap_cod": "2704708003",
+   "indicador": "aluguel_30",
+   "modelo": 4.870984596948772,
+   "cadastro": 6.887417218543046,
+   "cobertura": 26.59914295975612,
+   "familias_base": 1510.0
+  },
+  {
+   "ap_cod": "2704708004",
+   "indicador": "aluguel_30",
+   "modelo": 3.4453695476405706,
+   "cadastro": 10.363761153054222,
+   "cobertura": 30.418988722323565,
+   "familias_base": 1457.0
+  },
+  {
+   "ap_cod": "2705200001",
+   "indicador": "aluguel_30",
+   "modelo": 4.75008268252224,
+   "cadastro": 5.0,
+   "cobertura": 13.73959103958978,
+   "familias_base": 320.0
+  },
+  {
+   "ap_cod": "2705200002",
+   "indicador": "aluguel_30",
+   "modelo": 8.323452849709483,
+   "cadastro": 5.326231691078561,
+   "cobertura": 22.21476152392406,
+   "familias_base": 751.0
+  },
+  {
+   "ap_cod": "2706448001",
+   "indicador": "aluguel_30",
+   "modelo": 8.273611212583495,
+   "cadastro": 11.76470588235294,
+   "cobertura": 24.145711026635986,
+   "familias_base": 527.0
+  },
+  {
+   "ap_cod": "2706448002",
+   "indicador": "aluguel_30",
+   "modelo": 7.631650375878539,
+   "cadastro": 7.872696817420436,
+   "cobertura": 22.092449266891943,
+   "familias_base": 597.0
+  },
+  {
+   "ap_cod": "2706901001",
+   "indicador": "aluguel_30",
+   "modelo": 5.430080504734704,
+   "cadastro": 8.996539792387544,
+   "cobertura": 26.194521510520783,
+   "familias_base": 867.0
+  },
+  {
+   "ap_cod": "2706901002",
+   "indicador": "aluguel_30",
+   "modelo": 5.9482263891586875,
+   "cadastro": 6.844660194174758,
+   "cobertura": 21.813257491160357,
+   "familias_base": 2060.0
+  },
+  {
+   "ap_cod": "2707701001",
+   "indicador": "aluguel_30",
+   "modelo": 8.243365596531726,
+   "cadastro": 8.880994671403197,
+   "cobertura": 30.1858681250796,
+   "familias_base": 1689.0
+  },
+  {
+   "ap_cod": "2707701002",
+   "indicador": "aluguel_30",
+   "modelo": 7.68205372545064,
+   "cadastro": 6.3559322033898304,
+   "cobertura": 19.314855150284167,
+   "familias_base": 1416.0
+  },
+  {
+   "ap_cod": "2707701003",
+   "indicador": "aluguel_30",
+   "modelo": 7.250873015397118,
+   "cadastro": 9.936406995230525,
+   "cobertura": 20.150224451736605,
+   "familias_base": 1258.0
+  },
+  {
+   "ap_cod": "2707701004",
+   "indicador": "aluguel_30",
+   "modelo": 5.312098096948741,
+   "cadastro": 6.312709030100335,
+   "cobertura": 32.27326680923579,
+   "familias_base": 2392.0
+  },
+  {
+   "ap_cod": "2707701005",
+   "indicador": "aluguel_30",
+   "modelo": 5.721242624381002,
+   "cadastro": 5.423728813559322,
+   "cobertura": 23.929353890308384,
+   "familias_base": 885.0
+  },
+  {
+   "ap_cod": "2707701006",
+   "indicador": "aluguel_30",
+   "modelo": 6.307255587403938,
+   "cadastro": 5.68019093078759,
+   "cobertura": 26.798872484841432,
+   "familias_base": 2095.0
+  },
+  {
+   "ap_cod": "2707909001",
+   "indicador": "aluguel_30",
+   "modelo": 6.661417951027795,
+   "cadastro": 6.117908787541713,
+   "cobertura": 36.96539905782505,
+   "familias_base": 899.0
+  },
+  {
+   "ap_cod": "2708907001",
+   "indicador": "aluguel_30",
+   "modelo": 8.708768425846957,
+   "cadastro": 12.3342175066313,
+   "cobertura": 30.8097864926673,
+   "familias_base": 754.0
+  },
+  {
+   "ap_cod": "2708907002",
+   "indicador": "aluguel_30",
+   "modelo": 8.04025321898693,
+   "cadastro": 9.266943291839558,
+   "cobertura": 42.66705943147423,
+   "familias_base": 723.0
+  },
+  {
+   "ap_cod": "2708907003",
+   "indicador": "aluguel_30",
+   "modelo": 5.973762943278649,
+   "cadastro": 8.937605396290051,
+   "cobertura": 19.758629220400504,
+   "familias_base": 593.0
+  },
+  {
+   "ap_cod": "2700508001",
+   "indicador": "adensamento",
+   "modelo": 2.964131406381439,
+   "cadastro": 16.972477064220186,
+   "cobertura": 13.931512843636792,
+   "familias_base": 436.0
+  },
+  {
+   "ap_cod": "2700508002",
+   "indicador": "adensamento",
+   "modelo": 1.9132465363108653,
+   "cadastro": 20.877659574468087,
+   "cobertura": 29.069099861072793,
+   "familias_base": 752.0
+  },
+  {
+   "ap_cod": "2700607001",
+   "indicador": "adensamento",
+   "modelo": 3.8343219125597794,
+   "cadastro": 10.233029381965553,
+   "cobertura": 32.142146474372545,
+   "familias_base": 987.0
+  },
+  {
+   "ap_cod": "2702207001",
+   "indicador": "adensamento",
+   "modelo": 1.5361049691126978,
+   "cadastro": 13.861386138613863,
+   "cobertura": 29.899512375999088,
+   "familias_base": 606.0
+  },
+  {
+   "ap_cod": "2704302001",
+   "indicador": "adensamento",
+   "modelo": 1.5073440584584485,
+   "cadastro": 25.287356321839084,
+   "cobertura": 33.16846055539681,
+   "familias_base": 2697.0
+  },
+  {
+   "ap_cod": "2704302002",
+   "indicador": "adensamento",
+   "modelo": 1.868902334705651,
+   "cadastro": 21.095334685598377,
+   "cobertura": 24.80400816404494,
+   "familias_base": 2465.0
+  },
+  {
+   "ap_cod": "2704302003",
+   "indicador": "adensamento",
+   "modelo": 0.2786580038415899,
+   "cadastro": 10.26936026936027,
+   "cobertura": 26.743280045804227,
+   "familias_base": 4158.0
+  },
+  {
+   "ap_cod": "2704302004",
+   "indicador": "adensamento",
+   "modelo": 2.4284596575982897,
+   "cadastro": 28.11320754716981,
+   "cobertura": 23.335285851738426,
+   "familias_base": 2120.0
+  },
+  {
+   "ap_cod": "2704302005",
+   "indicador": "adensamento",
+   "modelo": 1.9095336030671695,
+   "cadastro": 10.931045440101684,
+   "cobertura": 29.047613040108605,
+   "familias_base": 3147.0
+  },
+  {
+   "ap_cod": "2704302006",
+   "indicador": "adensamento",
+   "modelo": 1.8473538663135058,
+   "cadastro": 15.577507598784193,
+   "cobertura": 25.601393597243685,
+   "familias_base": 5264.0
+  },
+  {
+   "ap_cod": "2704302007",
+   "indicador": "adensamento",
+   "modelo": 1.594570738282507,
+   "cadastro": 16.826129990102277,
+   "cobertura": 25.883822318863484,
+   "familias_base": 3031.0
+  },
+  {
+   "ap_cod": "2704302008",
+   "indicador": "adensamento",
+   "modelo": 2.6993630270151105,
+   "cadastro": 25.260145681581687,
+   "cobertura": 29.450365052048337,
+   "familias_base": 3844.0
+  },
+  {
+   "ap_cod": "2704302009",
+   "indicador": "adensamento",
+   "modelo": 1.8809844439145045,
+   "cadastro": 16.14215371440805,
+   "cobertura": 37.02542142528181,
+   "familias_base": 4671.0
+  },
+  {
+   "ap_cod": "2704302010",
+   "indicador": "adensamento",
+   "modelo": 0.8599838804148705,
+   "cadastro": 9.72492358988608,
+   "cobertura": 23.06848386542205,
+   "familias_base": 3599.0
+  },
+  {
+   "ap_cod": "2704302011",
+   "indicador": "adensamento",
+   "modelo": 2.058723890009068,
+   "cadastro": 32.99892511644572,
+   "cobertura": 29.258548781265844,
+   "familias_base": 2791.0
+  },
+  {
+   "ap_cod": "2704302012",
+   "indicador": "adensamento",
+   "modelo": 1.40163441426331,
+   "cadastro": 17.291705154258267,
+   "cobertura": 25.902100073775493,
+   "familias_base": 5413.0
+  },
+  {
+   "ap_cod": "2704302013",
+   "indicador": "adensamento",
+   "modelo": 0.9900219562516296,
+   "cadastro": 19.304347826086957,
+   "cobertura": 31.315856182558914,
+   "familias_base": 4600.0
+  },
+  {
+   "ap_cod": "2704302014",
+   "indicador": "adensamento",
+   "modelo": 1.556443103764295,
+   "cadastro": 11.979005866008027,
+   "cobertura": 26.16195194810669,
+   "familias_base": 3239.0
+  },
+  {
+   "ap_cod": "2704302015",
+   "indicador": "adensamento",
+   "modelo": 0.7317763121211853,
+   "cadastro": 8.013305110371938,
+   "cobertura": 32.69193402388617,
+   "familias_base": 3307.0
+  },
+  {
+   "ap_cod": "2704302016",
+   "indicador": "adensamento",
+   "modelo": 0.6434127534992146,
+   "cadastro": 9.04229460379193,
+   "cobertura": 32.15180061782598,
+   "familias_base": 4114.0
+  },
+  {
+   "ap_cod": "2704302017",
+   "indicador": "adensamento",
+   "modelo": 1.2149683423724607,
+   "cadastro": 18.236714975845413,
+   "cobertura": 22.106932776500894,
+   "familias_base": 2484.0
+  },
+  {
+   "ap_cod": "2704302018",
+   "indicador": "adensamento",
+   "modelo": 1.3779079201584299,
+   "cadastro": 10.157033077180087,
+   "cobertura": 28.860854163816295,
+   "familias_base": 2993.0
+  },
+  {
+   "ap_cod": "2704302019",
+   "indicador": "adensamento",
+   "modelo": 1.3553964369665092,
+   "cadastro": 9.783322390019698,
+   "cobertura": 20.632288537034505,
+   "familias_base": 1523.0
+  },
+  {
+   "ap_cod": "2704302020",
+   "indicador": "adensamento",
+   "modelo": 1.5984991386327825,
+   "cadastro": 28.689157867628122,
+   "cobertura": 25.383213988834825,
+   "familias_base": 3883.0
+  },
+  {
+   "ap_cod": "2704302021",
+   "indicador": "adensamento",
+   "modelo": 2.168885190137517,
+   "cadastro": 34.29602888086642,
+   "cobertura": 21.74179453337284,
+   "familias_base": 3878.0
+  },
+  {
+   "ap_cod": "2704302022",
+   "indicador": "adensamento",
+   "modelo": 1.2637638362266095,
+   "cadastro": 15.18677281077771,
+   "cobertura": 34.73081087238431,
+   "familias_base": 3266.0
+  },
+  {
+   "ap_cod": "2704302023",
+   "indicador": "adensamento",
+   "modelo": 1.4352789221018514,
+   "cadastro": 13.569620253164558,
+   "cobertura": 28.475945272170986,
+   "familias_base": 1975.0
+  },
+  {
+   "ap_cod": "2704302024",
+   "indicador": "adensamento",
+   "modelo": 0.7866822036786073,
+   "cadastro": 18.330876934414146,
+   "cobertura": 34.36243617815575,
+   "familias_base": 5428.0
+  },
+  {
+   "ap_cod": "2704302025",
+   "indicador": "adensamento",
+   "modelo": 1.9554204016058971,
+   "cadastro": 26.614987080103358,
+   "cobertura": 22.42180199318679,
+   "familias_base": 2709.0
+  },
+  {
+   "ap_cod": "2704302026",
+   "indicador": "adensamento",
+   "modelo": 1.8967305555576477,
+   "cadastro": 28.787438208781623,
+   "cobertura": 29.263708076689948,
+   "familias_base": 3439.0
+  },
+  {
+   "ap_cod": "2704302027",
+   "indicador": "adensamento",
+   "modelo": 1.319188806020649,
+   "cadastro": 13.705759888965996,
+   "cobertura": 29.52312520131216,
+   "familias_base": 2882.0
+  },
+  {
+   "ap_cod": "2704302028",
+   "indicador": "adensamento",
+   "modelo": 1.2330850278450756,
+   "cadastro": 22.682526661197702,
+   "cobertura": 23.6762082414834,
+   "familias_base": 2438.0
+  },
+  {
+   "ap_cod": "2704302029",
+   "indicador": "adensamento",
+   "modelo": 1.5429961941206802,
+   "cadastro": 23.592884222805484,
+   "cobertura": 21.596441858300967,
+   "familias_base": 3429.0
+  },
+  {
+   "ap_cod": "2704708001",
+   "indicador": "adensamento",
+   "modelo": 2.0719190364495557,
+   "cadastro": 8.121128699242945,
+   "cobertura": 24.39464282805195,
+   "familias_base": 1453.0
+  },
+  {
+   "ap_cod": "2704708002",
+   "indicador": "adensamento",
+   "modelo": 2.5010201762697126,
+   "cadastro": 13.022763366860774,
+   "cobertura": 28.365296958561675,
+   "familias_base": 1889.0
+  },
+  {
+   "ap_cod": "2704708003",
+   "indicador": "adensamento",
+   "modelo": 1.064111782598199,
+   "cadastro": 12.980132450331125,
+   "cobertura": 26.59914295975612,
+   "familias_base": 1510.0
+  },
+  {
+   "ap_cod": "2704708004",
+   "indicador": "adensamento",
+   "modelo": 1.3924075595334375,
+   "cadastro": 7.069320521619766,
+   "cobertura": 30.418988722323565,
+   "familias_base": 1457.0
+  },
+  {
+   "ap_cod": "2705200001",
+   "indicador": "adensamento",
+   "modelo": 1.5618828329019463,
+   "cadastro": 4.0625,
+   "cobertura": 13.73959103958978,
+   "familias_base": 320.0
+  },
+  {
+   "ap_cod": "2705200002",
+   "indicador": "adensamento",
+   "modelo": 2.9146160673358676,
+   "cadastro": 13.84820239680426,
+   "cobertura": 22.21476152392406,
+   "familias_base": 751.0
+  },
+  {
+   "ap_cod": "2706448001",
+   "indicador": "adensamento",
+   "modelo": 3.6846956544861738,
+   "cadastro": 18.026565464895636,
+   "cobertura": 24.145711026635986,
+   "familias_base": 527.0
+  },
+  {
+   "ap_cod": "2706448002",
+   "indicador": "adensamento",
+   "modelo": 3.2804245019654372,
+   "cadastro": 12.897822445561138,
+   "cobertura": 22.092449266891943,
+   "familias_base": 597.0
+  },
+  {
+   "ap_cod": "2706901001",
+   "indicador": "adensamento",
+   "modelo": 3.2025876010729064,
+   "cadastro": 8.996539792387544,
+   "cobertura": 26.194521510520783,
+   "familias_base": 867.0
+  },
+  {
+   "ap_cod": "2706901002",
+   "indicador": "adensamento",
+   "modelo": 1.9427132777894793,
+   "cadastro": 14.611650485436895,
+   "cobertura": 21.813257491160357,
+   "familias_base": 2060.0
+  },
+  {
+   "ap_cod": "2707701001",
+   "indicador": "adensamento",
+   "modelo": 1.7809196662521822,
+   "cadastro": 15.512137359384251,
+   "cobertura": 30.1858681250796,
+   "familias_base": 1689.0
+  },
+  {
+   "ap_cod": "2707701002",
+   "indicador": "adensamento",
+   "modelo": 1.7306594332062128,
+   "cadastro": 11.299435028248588,
+   "cobertura": 19.314855150284167,
+   "familias_base": 1416.0
+  },
+  {
+   "ap_cod": "2707701003",
+   "indicador": "adensamento",
+   "modelo": 2.446139534041845,
+   "cadastro": 14.149443561208267,
+   "cobertura": 20.150224451736605,
+   "familias_base": 1258.0
+  },
+  {
+   "ap_cod": "2707701004",
+   "indicador": "adensamento",
+   "modelo": 2.9465185487664503,
+   "cadastro": 16.471571906354516,
+   "cobertura": 32.27326680923579,
+   "familias_base": 2392.0
+  },
+  {
+   "ap_cod": "2707701005",
+   "indicador": "adensamento",
+   "modelo": 2.314930975820657,
+   "cadastro": 12.994350282485875,
+   "cobertura": 23.929353890308384,
+   "familias_base": 885.0
+  },
+  {
+   "ap_cod": "2707701006",
+   "indicador": "adensamento",
+   "modelo": 2.1478938370380445,
+   "cadastro": 11.217183770883054,
+   "cobertura": 26.798872484841432,
+   "familias_base": 2095.0
+  },
+  {
+   "ap_cod": "2707909001",
+   "indicador": "adensamento",
+   "modelo": 2.1953796779649943,
+   "cadastro": 11.902113459399333,
+   "cobertura": 36.96539905782505,
+   "familias_base": 899.0
+  },
+  {
+   "ap_cod": "2708907001",
+   "indicador": "adensamento",
+   "modelo": 3.3087891112354564,
+   "cadastro": 20.02652519893899,
+   "cobertura": 30.8097864926673,
+   "familias_base": 754.0
+  },
+  {
+   "ap_cod": "2708907002",
+   "indicador": "adensamento",
+   "modelo": 1.9480954916729087,
+   "cadastro": 19.08713692946058,
+   "cobertura": 42.66705943147423,
+   "familias_base": 723.0
+  },
+  {
+   "ap_cod": "2708907003",
+   "indicador": "adensamento",
+   "modelo": 0.6044877836093472,
+   "cadastro": 18.887015177065766,
+   "cobertura": 19.758629220400504,
+   "familias_base": 593.0
+  },
+  {
+   "ap_cod": "2700508001",
+   "indicador": "parede_1",
+   "modelo": 2.3882990630937098,
+   "cadastro": 2.064220183486239,
+   "cobertura": 13.931512843636792,
+   "familias_base": 436.0
+  },
+  {
+   "ap_cod": "2700508002",
+   "indicador": "parede_1",
+   "modelo": 1.2543740904777192,
+   "cadastro": 3.0585106382978724,
+   "cobertura": 29.069099861072793,
+   "familias_base": 752.0
+  },
+  {
+   "ap_cod": "2700607001",
+   "indicador": "parede_1",
+   "modelo": 0.8091761756004593,
+   "cadastro": 2.026342451874367,
+   "cobertura": 32.142146474372545,
+   "familias_base": 987.0
+  },
+  {
+   "ap_cod": "2702207001",
+   "indicador": "parede_1",
+   "modelo": 1.3927615305141454,
+   "cadastro": 1.65016501650165,
+   "cobertura": 29.899512375999088,
+   "familias_base": 606.0
+  },
+  {
+   "ap_cod": "2704302001",
+   "indicador": "parede_1",
+   "modelo": 1.064410028114443,
+   "cadastro": 2.3359288097886544,
+   "cobertura": 33.16846055539681,
+   "familias_base": 2697.0
+  },
+  {
+   "ap_cod": "2704302002",
+   "indicador": "parede_1",
+   "modelo": 0.5069442567306635,
+   "cadastro": 1.5010141987829615,
+   "cobertura": 24.80400816404494,
+   "familias_base": 2465.0
+  },
+  {
+   "ap_cod": "2704302003",
+   "indicador": "parede_1",
+   "modelo": 0.012613241839999054,
+   "cadastro": 3.006253006253006,
+   "cobertura": 26.743280045804227,
+   "familias_base": 4158.0
+  },
+  {
+   "ap_cod": "2704302004",
+   "indicador": "parede_1",
+   "modelo": 0.2942091983404142,
+   "cadastro": 5.377358490566038,
+   "cobertura": 23.335285851738426,
+   "familias_base": 2120.0
+  },
+  {
+   "ap_cod": "2704302005",
+   "indicador": "parede_1",
+   "modelo": 5.353441025586901,
+   "cadastro": 1.6523673339688592,
+   "cobertura": 29.047613040108605,
+   "familias_base": 3147.0
+  },
+  {
+   "ap_cod": "2704302006",
+   "indicador": "parede_1",
+   "modelo": 3.2708732177269733,
+   "cadastro": 2.127659574468085,
+   "cobertura": 25.601393597243685,
+   "familias_base": 5264.0
+  },
+  {
+   "ap_cod": "2704302007",
+   "indicador": "parede_1",
+   "modelo": 0.5457552071878669,
+   "cadastro": 2.210491586935005,
+   "cobertura": 25.883822318863484,
+   "familias_base": 3031.0
+  },
+  {
+   "ap_cod": "2704302008",
+   "indicador": "parede_1",
+   "modelo": 0.12585221051808315,
+   "cadastro": 1.6909469302809572,
+   "cobertura": 29.450365052048337,
+   "familias_base": 3844.0
+  },
+  {
+   "ap_cod": "2704302009",
+   "indicador": "parede_1",
+   "modelo": 0.12745506791312505,
+   "cadastro": 1.605651894669236,
+   "cobertura": 37.02542142528181,
+   "familias_base": 4671.0
+  },
+  {
+   "ap_cod": "2704302010",
+   "indicador": "parede_1",
+   "modelo": 0.03771878925900429,
+   "cadastro": 2.0005557099194218,
+   "cobertura": 23.06848386542205,
+   "familias_base": 3599.0
+  },
+  {
+   "ap_cod": "2704302011",
+   "indicador": "parede_1",
+   "modelo": 0.6748291910048224,
+   "cadastro": 2.508061626657112,
+   "cobertura": 29.258548781265844,
+   "familias_base": 2791.0
+  },
+  {
+   "ap_cod": "2704302012",
+   "indicador": "parede_1",
+   "modelo": 2.503534879201484,
+   "cadastro": 1.865878440790689,
+   "cobertura": 25.902100073775493,
+   "familias_base": 5413.0
+  },
+  {
+   "ap_cod": "2704302013",
+   "indicador": "parede_1",
+   "modelo": 0.2848477233997739,
+   "cadastro": 2.043478260869565,
+   "cobertura": 31.315856182558914,
+   "familias_base": 4600.0
+  },
+  {
+   "ap_cod": "2704302014",
+   "indicador": "parede_1",
+   "modelo": 1.2529966477175354,
+   "cadastro": 4.013584439641864,
+   "cobertura": 26.16195194810669,
+   "familias_base": 3239.0
+  },
+  {
+   "ap_cod": "2704302015",
+   "indicador": "parede_1",
+   "modelo": 0.22160839924922063,
+   "cadastro": 1.8748110069549442,
+   "cobertura": 32.69193402388617,
+   "familias_base": 3307.0
+  },
+  {
+   "ap_cod": "2704302016",
+   "indicador": "parede_1",
+   "modelo": 0.2412886367949586,
+   "cadastro": 2.552260573650948,
+   "cobertura": 32.15180061782598,
+   "familias_base": 4114.0
+  },
+  {
+   "ap_cod": "2704302017",
+   "indicador": "parede_1",
+   "modelo": 0.5268765338389725,
+   "cadastro": 2.455716586151369,
+   "cobertura": 22.106932776500894,
+   "familias_base": 2484.0
+  },
+  {
+   "ap_cod": "2704302018",
+   "indicador": "parede_1",
+   "modelo": 0.18975280171074757,
+   "cadastro": 2.1383227530905446,
+   "cobertura": 28.860854163816295,
+   "familias_base": 2993.0
+  },
+  {
+   "ap_cod": "2704302019",
+   "indicador": "parede_1",
+   "modelo": 0.0294080055592238,
+   "cadastro": 1.8384766907419567,
+   "cobertura": 20.632288537034505,
+   "familias_base": 1523.0
+  },
+  {
+   "ap_cod": "2704302020",
+   "indicador": "parede_1",
+   "modelo": 0.3605091488552155,
+   "cadastro": 1.5709502961627608,
+   "cobertura": 25.383213988834825,
+   "familias_base": 3883.0
+  },
+  {
+   "ap_cod": "2704302021",
+   "indicador": "parede_1",
+   "modelo": 0.26494827450247693,
+   "cadastro": 1.8308406395048993,
+   "cobertura": 21.74179453337284,
+   "familias_base": 3878.0
+  },
+  {
+   "ap_cod": "2704302022",
+   "indicador": "parede_1",
+   "modelo": 3.075628091565544,
+   "cadastro": 2.020820575627679,
+   "cobertura": 34.73081087238431,
+   "familias_base": 3266.0
+  },
+  {
+   "ap_cod": "2704302023",
+   "indicador": "parede_1",
+   "modelo": 1.1714366508359988,
+   "cadastro": 2.7848101265822782,
+   "cobertura": 28.475945272170986,
+   "familias_base": 1975.0
+  },
+  {
+   "ap_cod": "2704302024",
+   "indicador": "parede_1",
+   "modelo": 7.4200313754902565,
+   "cadastro": 1.6396462785556374,
+   "cobertura": 34.36243617815575,
+   "familias_base": 5428.0
+  },
+  {
+   "ap_cod": "2704302025",
+   "indicador": "parede_1",
+   "modelo": 1.19854358049919,
+   "cadastro": 2.436323366555925,
+   "cobertura": 22.42180199318679,
+   "familias_base": 2709.0
+  },
+  {
+   "ap_cod": "2704302026",
+   "indicador": "parede_1",
+   "modelo": 2.134757837898767,
+   "cadastro": 1.5120674614713578,
+   "cobertura": 29.263708076689948,
+   "familias_base": 3439.0
+  },
+  {
+   "ap_cod": "2704302027",
+   "indicador": "parede_1",
+   "modelo": 0.2029720695226696,
+   "cadastro": 1.5614156835530881,
+   "cobertura": 29.52312520131216,
+   "familias_base": 2882.0
+  },
+  {
+   "ap_cod": "2704302028",
+   "indicador": "parede_1",
+   "modelo": 0.3944538818394228,
+   "cadastro": 2.0098441345365052,
+   "cobertura": 23.6762082414834,
+   "familias_base": 2438.0
+  },
+  {
+   "ap_cod": "2704302029",
+   "indicador": "parede_1",
+   "modelo": 0.2668499711144621,
+   "cadastro": 1.8955963837853602,
+   "cobertura": 21.596441858300967,
+   "familias_base": 3429.0
+  },
+  {
+   "ap_cod": "2704708001",
+   "indicador": "parede_1",
+   "modelo": 0.4084024643074338,
+   "cadastro": 2.202339986235375,
+   "cobertura": 24.39464282805195,
+   "familias_base": 1453.0
+  },
+  {
+   "ap_cod": "2704708002",
+   "indicador": "parede_1",
+   "modelo": 0.26286064675639004,
+   "cadastro": 1.9587083112758072,
+   "cobertura": 28.365296958561675,
+   "familias_base": 1889.0
+  },
+  {
+   "ap_cod": "2704708003",
+   "indicador": "parede_1",
+   "modelo": 0.14512348435122507,
+   "cadastro": 2.781456953642384,
+   "cobertura": 26.59914295975612,
+   "familias_base": 1510.0
+  },
+  {
+   "ap_cod": "2704708004",
+   "indicador": "parede_1",
+   "modelo": 0.009460063091163762,
+   "cadastro": 1.6472203157172274,
+   "cobertura": 30.418988722323565,
+   "familias_base": 1457.0
+  },
+  {
+   "ap_cod": "2705200001",
+   "indicador": "parede_1",
+   "modelo": 3.755084117638342,
+   "cadastro": 1.25,
+   "cobertura": 13.73959103958978,
+   "familias_base": 320.0
+  },
+  {
+   "ap_cod": "2705200002",
+   "indicador": "parede_1",
+   "modelo": 1.2304051190857777,
+   "cadastro": 1.9973368841544608,
+   "cobertura": 22.21476152392406,
+   "familias_base": 751.0
+  },
+  {
+   "ap_cod": "2706448001",
+   "indicador": "parede_1",
+   "modelo": 3.0709062343757343,
+   "cadastro": 1.8975332068311195,
+   "cobertura": 24.145711026635986,
+   "familias_base": 527.0
+  },
+  {
+   "ap_cod": "2706448002",
+   "indicador": "parede_1",
+   "modelo": 0.9225355250944067,
+   "cadastro": 1.507537688442211,
+   "cobertura": 22.092449266891943,
+   "familias_base": 597.0
+  },
+  {
+   "ap_cod": "2706901001",
+   "indicador": "parede_1",
+   "modelo": 1.1059486874393059,
+   "cadastro": 1.6147635524798154,
+   "cobertura": 26.194521510520783,
+   "familias_base": 867.0
+  },
+  {
+   "ap_cod": "2706901002",
+   "indicador": "parede_1",
+   "modelo": 0.18260480837345727,
+   "cadastro": 1.6990291262135921,
+   "cobertura": 21.813257491160357,
+   "familias_base": 2060.0
+  },
+  {
+   "ap_cod": "2707701001",
+   "indicador": "parede_1",
+   "modelo": 0.3719696231825073,
+   "cadastro": 3.019538188277087,
+   "cobertura": 30.1858681250796,
+   "familias_base": 1689.0
+  },
+  {
+   "ap_cod": "2707701002",
+   "indicador": "parede_1",
+   "modelo": 0.35735623625324536,
+   "cadastro": 1.977401129943503,
+   "cobertura": 19.314855150284167,
+   "familias_base": 1416.0
+  },
+  {
+   "ap_cod": "2707701003",
+   "indicador": "parede_1",
+   "modelo": 0.73552503276949,
+   "cadastro": 1.5103338632750398,
+   "cobertura": 20.150224451736605,
+   "familias_base": 1258.0
+  },
+  {
+   "ap_cod": "2707701004",
+   "indicador": "parede_1",
+   "modelo": 1.558875814363934,
+   "cadastro": 2.5501672240802677,
+   "cobertura": 32.27326680923579,
+   "familias_base": 2392.0
+  },
+  {
+   "ap_cod": "2707701005",
+   "indicador": "parede_1",
+   "modelo": 4.360288972452557,
+   "cadastro": 2.1468926553672314,
+   "cobertura": 23.929353890308384,
+   "familias_base": 885.0
+  },
+  {
+   "ap_cod": "2707701006",
+   "indicador": "parede_1",
+   "modelo": 1.4526736850273867,
+   "cadastro": 3.007159904534606,
+   "cobertura": 26.798872484841432,
+   "familias_base": 2095.0
+  },
+  {
+   "ap_cod": "2707909001",
+   "indicador": "parede_1",
+   "modelo": 0.6302622409880907,
+   "cadastro": 1.8909899888765296,
+   "cobertura": 36.96539905782505,
+   "familias_base": 899.0
+  },
+  {
+   "ap_cod": "2708907001",
+   "indicador": "parede_1",
+   "modelo": 0.0014570464878449014,
+   "cadastro": 2.122015915119363,
+   "cobertura": 30.8097864926673,
+   "familias_base": 754.0
+  },
+  {
+   "ap_cod": "2708907002",
+   "indicador": "parede_1",
+   "modelo": 0.05714194118086154,
+   "cadastro": 2.2130013831258646,
+   "cobertura": 42.66705943147423,
+   "familias_base": 723.0
+  },
+  {
+   "ap_cod": "2708907003",
+   "indicador": "parede_1",
+   "modelo": 0.12075611590434576,
+   "cadastro": 2.360876897133221,
+   "cobertura": 19.758629220400504,
+   "familias_base": 593.0
+  },
+  {
+   "ap_cod": "2700508001",
+   "indicador": "parede_2",
+   "modelo": 2.3882990630937098,
+   "cadastro": 4.587155963302752,
+   "cobertura": 13.931512843636792,
+   "familias_base": 436.0
+  },
+  {
+   "ap_cod": "2700508002",
+   "indicador": "parede_2",
+   "modelo": 1.2543740904777192,
+   "cadastro": 4.654255319148936,
+   "cobertura": 29.069099861072793,
+   "familias_base": 752.0
+  },
+  {
+   "ap_cod": "2700607001",
+   "indicador": "parede_2",
+   "modelo": 0.8091761756004593,
+   "cadastro": 4.4579533941236065,
+   "cobertura": 32.142146474372545,
+   "familias_base": 987.0
+  },
+  {
+   "ap_cod": "2702207001",
+   "indicador": "parede_2",
+   "modelo": 1.3927615305141454,
+   "cadastro": 5.445544554455446,
+   "cobertura": 29.899512375999088,
+   "familias_base": 606.0
+  },
+  {
+   "ap_cod": "2704302001",
+   "indicador": "parede_2",
+   "modelo": 1.064410028114443,
+   "cadastro": 2.743789395624768,
+   "cobertura": 33.16846055539681,
+   "familias_base": 2697.0
+  },
+  {
+   "ap_cod": "2704302002",
+   "indicador": "parede_2",
+   "modelo": 0.5069442567306635,
+   "cadastro": 3.975659229208925,
+   "cobertura": 24.80400816404494,
+   "familias_base": 2465.0
+  },
+  {
+   "ap_cod": "2704302003",
+   "indicador": "parede_2",
+   "modelo": 0.012613241839999054,
+   "cadastro": 7.166907166907167,
+   "cobertura": 26.743280045804227,
+   "familias_base": 4158.0
+  },
+  {
+   "ap_cod": "2704302004",
+   "indicador": "parede_2",
+   "modelo": 0.2942091983404142,
+   "cadastro": 2.358490566037736,
+   "cobertura": 23.335285851738426,
+   "familias_base": 2120.0
+  },
+  {
+   "ap_cod": "2704302005",
+   "indicador": "parede_2",
+   "modelo": 5.353441025586901,
+   "cadastro": 4.7664442326024785,
+   "cobertura": 29.047613040108605,
+   "familias_base": 3147.0
+  },
+  {
+   "ap_cod": "2704302006",
+   "indicador": "parede_2",
+   "modelo": 3.2708732177269733,
+   "cadastro": 3.704407294832827,
+   "cobertura": 25.601393597243685,
+   "familias_base": 5264.0
+  },
+  {
+   "ap_cod": "2704302007",
+   "indicador": "parede_2",
+   "modelo": 0.5457552071878669,
+   "cadastro": 2.7383701748597824,
+   "cobertura": 25.883822318863484,
+   "familias_base": 3031.0
+  },
+  {
+   "ap_cod": "2704302008",
+   "indicador": "parede_2",
+   "modelo": 0.12585221051808315,
+   "cadastro": 3.6160249739854313,
+   "cobertura": 29.450365052048337,
+   "familias_base": 3844.0
+  },
+  {
+   "ap_cod": "2704302009",
+   "indicador": "parede_2",
+   "modelo": 0.12745506791312505,
+   "cadastro": 4.538642688931707,
+   "cobertura": 37.02542142528181,
+   "familias_base": 4671.0
+  },
+  {
+   "ap_cod": "2704302010",
+   "indicador": "parede_2",
+   "modelo": 0.03771878925900429,
+   "cadastro": 3.5287579883300917,
+   "cobertura": 23.06848386542205,
+   "familias_base": 3599.0
+  },
+  {
+   "ap_cod": "2704302011",
+   "indicador": "parede_2",
+   "modelo": 0.6748291910048224,
+   "cadastro": 5.553565030455034,
+   "cobertura": 29.258548781265844,
+   "familias_base": 2791.0
+  },
+  {
+   "ap_cod": "2704302012",
+   "indicador": "parede_2",
+   "modelo": 2.503534879201484,
+   "cadastro": 3.7687049695178274,
+   "cobertura": 25.902100073775493,
+   "familias_base": 5413.0
+  },
+  {
+   "ap_cod": "2704302013",
+   "indicador": "parede_2",
+   "modelo": 0.2848477233997739,
+   "cadastro": 2.8043478260869565,
+   "cobertura": 31.315856182558914,
+   "familias_base": 4600.0
+  },
+  {
+   "ap_cod": "2704302014",
+   "indicador": "parede_2",
+   "modelo": 1.2529966477175354,
+   "cadastro": 6.421735103426984,
+   "cobertura": 26.16195194810669,
+   "familias_base": 3239.0
+  },
+  {
+   "ap_cod": "2704302015",
+   "indicador": "parede_2",
+   "modelo": 0.22160839924922063,
+   "cadastro": 3.235560931357726,
+   "cobertura": 32.69193402388617,
+   "familias_base": 3307.0
+  },
+  {
+   "ap_cod": "2704302016",
+   "indicador": "parede_2",
+   "modelo": 0.2412886367949586,
+   "cadastro": 4.472532814778804,
+   "cobertura": 32.15180061782598,
+   "familias_base": 4114.0
+  },
+  {
+   "ap_cod": "2704302017",
+   "indicador": "parede_2",
+   "modelo": 0.5268765338389725,
+   "cadastro": 5.112721417069243,
+   "cobertura": 22.106932776500894,
+   "familias_base": 2484.0
+  },
+  {
+   "ap_cod": "2704302018",
+   "indicador": "parede_2",
+   "modelo": 0.18975280171074757,
+   "cadastro": 3.6418309388573338,
+   "cobertura": 28.860854163816295,
+   "familias_base": 2993.0
+  },
+  {
+   "ap_cod": "2704302019",
+   "indicador": "parede_2",
+   "modelo": 0.0294080055592238,
+   "cadastro": 4.267892317793828,
+   "cobertura": 20.632288537034505,
+   "familias_base": 1523.0
+  },
+  {
+   "ap_cod": "2704302020",
+   "indicador": "parede_2",
+   "modelo": 0.3605091488552155,
+   "cadastro": 1.9830028328611897,
+   "cobertura": 25.383213988834825,
+   "familias_base": 3883.0
+  },
+  {
+   "ap_cod": "2704302021",
+   "indicador": "parede_2",
+   "modelo": 0.26494827450247693,
+   "cadastro": 5.879319236719958,
+   "cobertura": 21.74179453337284,
+   "familias_base": 3878.0
+  },
+  {
+   "ap_cod": "2704302022",
+   "indicador": "parede_2",
+   "modelo": 3.075628091565544,
+   "cadastro": 6.338028169014084,
+   "cobertura": 34.73081087238431,
+   "familias_base": 3266.0
+  },
+  {
+   "ap_cod": "2704302023",
+   "indicador": "parede_2",
+   "modelo": 1.1714366508359988,
+   "cadastro": 4.2025316455696204,
+   "cobertura": 28.475945272170986,
+   "familias_base": 1975.0
+  },
+  {
+   "ap_cod": "2704302024",
+   "indicador": "parede_2",
+   "modelo": 7.4200313754902565,
+   "cadastro": 5.655858511422255,
+   "cobertura": 34.36243617815575,
+   "familias_base": 5428.0
+  },
+  {
+   "ap_cod": "2704302025",
+   "indicador": "parede_2",
+   "modelo": 1.19854358049919,
+   "cadastro": 5.795496493170912,
+   "cobertura": 22.42180199318679,
+   "familias_base": 2709.0
+  },
+  {
+   "ap_cod": "2704302026",
+   "indicador": "parede_2",
+   "modelo": 2.134757837898767,
+   "cadastro": 6.280895609188717,
+   "cobertura": 29.263708076689948,
+   "familias_base": 3439.0
+  },
+  {
+   "ap_cod": "2704302027",
+   "indicador": "parede_2",
+   "modelo": 0.2029720695226696,
+   "cadastro": 5.41290770298404,
+   "cobertura": 29.52312520131216,
+   "familias_base": 2882.0
+  },
+  {
+   "ap_cod": "2704302028",
+   "indicador": "parede_2",
+   "modelo": 0.3944538818394228,
+   "cadastro": 3.6505332239540604,
+   "cobertura": 23.6762082414834,
+   "familias_base": 2438.0
+  },
+  {
+   "ap_cod": "2704302029",
+   "indicador": "parede_2",
+   "modelo": 0.2668499711144621,
+   "cadastro": 4.228638086905804,
+   "cobertura": 21.596441858300967,
+   "familias_base": 3429.0
+  },
+  {
+   "ap_cod": "2704708001",
+   "indicador": "parede_2",
+   "modelo": 0.4084024643074338,
+   "cadastro": 4.0605643496214725,
+   "cobertura": 24.39464282805195,
+   "familias_base": 1453.0
+  },
+  {
+   "ap_cod": "2704708002",
+   "indicador": "parede_2",
+   "modelo": 0.26286064675639004,
+   "cadastro": 4.129168872419269,
+   "cobertura": 28.365296958561675,
+   "familias_base": 1889.0
+  },
+  {
+   "ap_cod": "2704708003",
+   "indicador": "parede_2",
+   "modelo": 0.14512348435122507,
+   "cadastro": 3.377483443708609,
+   "cobertura": 26.59914295975612,
+   "familias_base": 1510.0
+  },
+  {
+   "ap_cod": "2704708004",
+   "indicador": "parede_2",
+   "modelo": 0.009460063091163762,
+   "cadastro": 4.667124227865477,
+   "cobertura": 30.418988722323565,
+   "familias_base": 1457.0
+  },
+  {
+   "ap_cod": "2705200001",
+   "indicador": "parede_2",
+   "modelo": 3.755084117638342,
+   "cadastro": 6.25,
+   "cobertura": 13.73959103958978,
+   "familias_base": 320.0
+  },
+  {
+   "ap_cod": "2705200002",
+   "indicador": "parede_2",
+   "modelo": 1.2304051190857777,
+   "cadastro": 3.9946737683089215,
+   "cobertura": 22.21476152392406,
+   "familias_base": 751.0
+  },
+  {
+   "ap_cod": "2706448001",
+   "indicador": "parede_2",
+   "modelo": 3.0709062343757343,
+   "cadastro": 6.072106261859583,
+   "cobertura": 24.145711026635986,
+   "familias_base": 527.0
+  },
+  {
+   "ap_cod": "2706448002",
+   "indicador": "parede_2",
+   "modelo": 0.9225355250944067,
+   "cadastro": 3.015075376884422,
+   "cobertura": 22.092449266891943,
+   "familias_base": 597.0
+  },
+  {
+   "ap_cod": "2706901001",
+   "indicador": "parede_2",
+   "modelo": 1.1059486874393059,
+   "cadastro": 2.768166089965398,
+   "cobertura": 26.194521510520783,
+   "familias_base": 867.0
+  },
+  {
+   "ap_cod": "2706901002",
+   "indicador": "parede_2",
+   "modelo": 0.18260480837345727,
+   "cadastro": 3.737864077669903,
+   "cobertura": 21.813257491160357,
+   "familias_base": 2060.0
+  },
+  {
+   "ap_cod": "2707701001",
+   "indicador": "parede_2",
+   "modelo": 0.3719696231825073,
+   "cadastro": 4.618117229129663,
+   "cobertura": 30.1858681250796,
+   "familias_base": 1689.0
+  },
+  {
+   "ap_cod": "2707701002",
+   "indicador": "parede_2",
+   "modelo": 0.35735623625324536,
+   "cadastro": 6.9209039548022595,
+   "cobertura": 19.314855150284167,
+   "familias_base": 1416.0
+  },
+  {
+   "ap_cod": "2707701003",
+   "indicador": "parede_2",
+   "modelo": 0.73552503276949,
+   "cadastro": 4.133545310015898,
+   "cobertura": 20.150224451736605,
+   "familias_base": 1258.0
+  },
+  {
+   "ap_cod": "2707701004",
+   "indicador": "parede_2",
+   "modelo": 1.558875814363934,
+   "cadastro": 3.8461538461538463,
+   "cobertura": 32.27326680923579,
+   "familias_base": 2392.0
+  },
+  {
+   "ap_cod": "2707701005",
+   "indicador": "parede_2",
+   "modelo": 4.360288972452557,
+   "cadastro": 4.1807909604519775,
+   "cobertura": 23.929353890308384,
+   "familias_base": 885.0
+  },
+  {
+   "ap_cod": "2707701006",
+   "indicador": "parede_2",
+   "modelo": 1.4526736850273867,
+   "cadastro": 4.4391408114558475,
+   "cobertura": 26.798872484841432,
+   "familias_base": 2095.0
+  },
+  {
+   "ap_cod": "2707909001",
+   "indicador": "parede_2",
+   "modelo": 0.6302622409880907,
+   "cadastro": 3.6707452725250276,
+   "cobertura": 36.96539905782505,
+   "familias_base": 899.0
+  },
+  {
+   "ap_cod": "2708907001",
+   "indicador": "parede_2",
+   "modelo": 0.0014570464878449014,
+   "cadastro": 3.580901856763926,
+   "cobertura": 30.8097864926673,
+   "familias_base": 754.0
+  },
+  {
+   "ap_cod": "2708907002",
+   "indicador": "parede_2",
+   "modelo": 0.05714194118086154,
+   "cadastro": 10.096818810511756,
+   "cobertura": 42.66705943147423,
+   "familias_base": 723.0
+  },
+  {
+   "ap_cod": "2708907003",
+   "indicador": "parede_2",
+   "modelo": 0.12075611590434576,
+   "cadastro": 4.5531197301854975,
+   "cobertura": 19.758629220400504,
+   "familias_base": 593.0
+  }
+ ],
+ "domicilios_ibge": {
+  "ocupados": 425259.92264841916,
+  "censo_2022": 427204.0,
+  "razao": 0.9954492997453656,
+  "setores_sem_domicilios": 3,
+  "familias_sem_domicilios": 0.0004,
+  "referencia_censo": "2022-08-01"
+ },
+ "georreferenciadas": [
+  {
+   "cod_municipio": "2704302",
+   "percentual": 81.5
+  },
+  {
+   "cod_municipio": "2707701",
+   "percentual": 74.0
+  }
+ ],
+ "diferenca": {
+  "faixa_parecidos": 2.0,
+  "componentes": [
+   {
+    "componente": "onus",
+    "indicador": "aluguel_30",
+    "taxa_moradinha": 7.577868703312716,
+    "taxa_mds": 2.1775605250328485,
+    "delta": 5.400308178279868,
+    "n_ap": 53,
+    "mediana_abs": 5.078243011126758,
+    "frac_mds_maior": 0.03773584905660377,
+    "frac_parecidos": 0.09433962264150944
+   },
+   {
+    "componente": "coabitacao",
+    "indicador": "adensamento",
+    "taxa_moradinha": 1.6518654980705991,
+    "taxa_mds": 5.1926627259212745,
+    "delta": -3.5407972278506756,
+    "n_ap": 53,
+    "mediana_abs": 3.0781297284146643,
+    "frac_mds_maior": 0.9433962264150944,
+    "frac_parecidos": 0.39622641509433965
+   },
+   {
+    "componente": "precariedade",
+    "indicador": "parede_2",
+    "taxa_moradinha": 1.1946536931497347,
+    "taxa_mds": 1.3175377191000508,
+    "delta": -0.12288402595031611,
+    "n_ap": 53,
+    "mediana_abs": 0.8453467354228331,
+    "frac_mds_maior": 0.6981132075471698,
+    "frac_parecidos": 0.8679245283018868
+   }
+  ]
+ }
+}

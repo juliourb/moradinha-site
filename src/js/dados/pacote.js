@@ -181,6 +181,11 @@ export function montarEstrutura({ hexRows, baseRows, qualRows, atrRows, apRows }
       direta_ic_inf: r.direta_ic_inf ?? null,
       direta_ic_sup: r.direta_ic_sup ?? null,
       motor_2022: r.motor_2022 ?? null,
+      // conta do ajuste da área (contrato 1.4; ausentes nos anteriores)
+      modelo_2022: r.modelo_2022 ?? null,
+      fator_ap: r.fator_ap ?? null,
+      taxa_onus: r.taxa_onus ?? null,
+      fator_total: r.fator_total ?? null,
       ressalva: r.ressalva,
       sem_direta: r.sem_direta,
     };

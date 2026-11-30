@@ -13,9 +13,9 @@ import { isValidCell, getResolution } from "h3-js";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const RAIZ_CONTRATOS = join(__dirname, "..", "contrato");
 
-/** Pasta do contrato pelo campo manifesto.contrato ("1.0" → v1; "1.1" → v1.1; "1.2" → v1.2; "1.3" → v1.3). */
+/** Pasta do contrato pelo campo manifesto.contrato ("1.0" → v1; "1.1" → v1.1; "1.2" → v1.2; "1.3" → v1.3; "1.4" → v1.4). */
 function pastaContrato(versaoContrato) {
-  const pasta = { "1.1": "v1.1", "1.2": "v1.2", "1.3": "v1.3" }[versaoContrato] ?? "v1";
+  const pasta = { "1.1": "v1.1", "1.2": "v1.2", "1.3": "v1.3", "1.4": "v1.4" }[versaoContrato] ?? "v1";
   return join(RAIZ_CONTRATOS, pasta);
 }
 
@@ -54,7 +54,8 @@ const JSON_SCHEMAS_1_2 = {
   "cadunico.json": "cadunico.schema.json",
 };
 
-const COM_ANALISES = new Set(["1.2", "1.3"]);
+const COM_ANALISES = new Set(["1.2", "1.3", "1.4"]);
+const COM_TAXA = new Set(["1.3", "1.4"]);
 
 const CLASSES_LISA = ["alto_alto", "baixo_baixo", "alto_baixo", "baixo_alto", "sem_marca", "fora"];
 const CLASSES_DE_GRUPO = ["alto_alto", "baixo_baixo"];
@@ -589,6 +590,53 @@ async function validarV14(conn, pasta, cad, rel) {
 }
 
 /** Taxa do cadastro por 100 domicílios: conta coerente, corte mínimo e áreas iguais à soma dos hexágonos. */
+// Ajuste da área (1.4): modelo × fator = direta; motor = direta × ajuste do
+// total; e, sem área escondida, Σ direta × taxa × ajuste = total do mapa.
+async function validarV16(conn, pasta, manifesto, totais, rel) {
+  if (!existsSync(join(pasta, "ap.parquet"))) return;
+  const ap = `read_parquet('${caminhoSql(pasta, "ap.parquet")}')`;
+  const falha = (m, ex) => rel.falha("V16", "ap.parquet", m, ex);
+  const difere = (a, b) => `abs((${a}) - (${b})) > 1e-6 * greatest(abs(${b}), 1)`;
+  const [r] = await consultar(
+    conn,
+    `SELECT
+       COUNT(*) FILTER (WHERE direta IS NULL AND (fator_ap IS NOT NULL OR motor_2022 IS NOT NULL))::BIGINT AS escondidas,
+       COUNT(*) FILTER (WHERE direta IS NOT NULL AND (fator_ap IS NULL OR modelo_2022 IS NULL OR motor_2022 IS NULL))::BIGINT AS faltando,
+       COUNT(*) FILTER (WHERE ${difere("modelo_2022 * fator_ap", "direta")})::BIGINT AS conta,
+       COUNT(*) FILTER (WHERE ${difere("motor_2022", "direta * fator_total")})::BIGINT AS motor,
+       COUNT(*) FILTER (WHERE (componente = 'onus') != (taxa_onus IS NOT NULL)
+         OR taxa_onus <= 0 OR taxa_onus > 1)::BIGINT AS taxa,
+       COUNT(DISTINCT taxa_onus)::BIGINT AS taxas
+     FROM ${ap}`
+  );
+  if (Number(r.escondidas)) falha("fator ou motor publicado em área sem direta");
+  if (Number(r.faltando)) falha("área com direta e sem modelo ou fator");
+  if (Number(r.conta)) falha("modelo_2022 × fator_ap difere da direta");
+  if (Number(r.motor)) falha("motor_2022 difere de direta × fator_total");
+  if (Number(r.taxa) || Number(r.taxas) > 1) falha("taxa_onus: uma só, entre 0 e 1, e apenas no ônus");
+  const somas = await consultar(
+    conn,
+    `SELECT componente, COUNT(DISTINCT fator_total)::BIGINT AS n, MIN(fator_total) AS menor,
+       COUNT(*) FILTER (WHERE modelo_2022 > 0 AND direta IS NULL)::BIGINT AS ocultas,
+       SUM(direta * coalesce(taxa_onus, 1) * fator_total) AS soma
+     FROM ${ap} GROUP BY componente`
+  );
+  const temAncora = manifesto.periodos.some((p) => p.id === "2022");
+  for (const s of somas) {
+    if (Number(s.n) !== 1 || !(Number(s.menor) > 0)) {
+      falha(`fator_total de ${s.componente} tem que ser um só e positivo`);
+      continue;
+    }
+    if (!temAncora || Number(s.ocultas)) continue;
+    const doMapa = (totais?.totais ?? []).filter((t) => t.componente === s.componente && t.periodo === "2022" && t.no_mapa);
+    if (doMapa.length !== 1) continue;
+    const alvo = Number(doMapa[0].total);
+    if (Math.abs(Number(s.soma) - alvo) > 1e-6 * Math.max(1, Math.abs(alvo))) {
+      falha(`${s.componente}: Σ direta × ajustes difere do total do mapa`, [{ soma: Number(s.soma), total: alvo }]);
+    }
+  }
+}
+
 async function validarV15(conn, pasta, cad, rel) {
   const nomes = ["cadunico_hex.parquet", "cadunico_areas.parquet", "hex_atributos.parquet"];
   if (!cad || !nomes.every((n) => existsSync(join(pasta, n)))) return;
@@ -694,8 +742,11 @@ export async function validarPacote(pasta) {
       await passo("V13", () => validarV13(conn, pasta, manifesto, rel));
       await passo("V14", () => validarV14(conn, pasta, dados["cadunico.json"], rel));
     }
-    if (manifesto.contrato === "1.3") {
+    if (COM_TAXA.has(manifesto.contrato)) {
       await passo("V15", () => validarV15(conn, pasta, dados["cadunico.json"], rel));
+    }
+    if (manifesto.contrato === "1.4") {
+      await passo("V16", () => validarV16(conn, pasta, manifesto, dados["totais.json"], rel));
     }
   } finally {
     conn.closeSync?.();

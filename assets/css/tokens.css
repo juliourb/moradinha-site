@@ -725,3 +725,13 @@ table.ponte.quadro-qualidade td:nth-child(3) { width: 30%; }
 .ctl-cad { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; font-size: 12px; }
 .ctl-cad select { font: inherit; max-width: min(460px, 90vw); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 2px 4px; }
 .ctl-cad .seg button[disabled] { opacity: .45; cursor: default; }
+
+/* Conta do ajuste da área, no painel do hexágono (pacote 1.4). */
+table.conta-area { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; margin: 4px 0 6px; color: var(--ink) !important; background: transparent !important; }
+table.conta-area th, table.conta-area td { padding: 4px 3px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; color: inherit !important; background: transparent !important; }
+table.conta-area thead th { font-size: 10.5px; color: var(--muted) !important; font-weight: 600; overflow-wrap: anywhere; }
+table.conta-area thead td, table.conta-area tbody th { width: 34%; text-align: left; font-weight: 400; }
+table.conta-area tr.ajuste th, table.conta-area tr.ajuste td { font-weight: 700; }
+table.conta-area tr.resultado th, table.conta-area tr.resultado td { font-weight: 700; border-top: 2px solid var(--ink); }
+table.conta-area .alerta { color: var(--crit); }
+.nota-conta { font-size: 11px; color: var(--muted); margin: 2px 0 4px; line-height: 1.35; }
