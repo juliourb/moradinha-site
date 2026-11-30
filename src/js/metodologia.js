@@ -2,8 +2,9 @@
 import { carregarJSON, carregarBinario, carregarTexto, escolherDominioEEdicao, temAnalises, temDiferenca, contratoAoMenos } from "./dados/pacote.js";
 import {
   layoutCamadasEmColunas, parametrosDominio, linhasRastreio, agruparPipeline, arestasEntreGrupos, pipelineDoGrupo,
-  ID_NO_EXPORTACAO, CLAB, COMPONENTES_MODELO, resumoModeloCidades,
+  ID_NO_EXPORTACAO, CLAB, COMPONENTES_MODELO, resumoModeloCidades, dadosCurva,
 } from "./dados/metodologia.js";
+import { desenharCurva } from "./graficos/curvaModelo.js";
 import { dominiosPublicos } from "./dados/catalogo.js";
 import { NOME_DOMINIO } from "./ui/diferenca.js";
 import { analisarYamlSimples } from "./util/yamlSimples.js";
@@ -389,8 +390,15 @@ async function renderizarTextosAnalises(manifesto, origem) {
  * "O modelo em cada cidade" — função pura (testável sem DOM). Tudo vem do
  * modelo.json da edição padrão de cada cidade.
  */
-export function montarModeloCidadesHtml(resumo) {
-  const { treino, colunas, variaveis } = resumo;
+export function componentesComPeso(resumo) {
+  return [...new Set(resumo.colunas.map((c) => c.componente))];
+}
+
+export function montarModeloCidadesHtml(resumo, componenteAtivo = componentesComPeso(resumo)[0]) {
+  const { treino } = resumo;
+  // Peso das variáveis: um componente por vez (decisão de Julio, 30/11); as cidades em colunas.
+  const colunas = resumo.colunas.filter((c) => c.componente === componenteAtivo);
+  const variaveis = resumo.variaveis.filter((v) => colunas.some((c) => v.pesos[c.id] != null));
   if (!treino.length) return `<p class="empty">Nenhuma cidade com modelo publicado.</p>`;
   const fmtInt = (v) => (v == null ? "—" : formatar(v, 0));
   const linhasTreino = treino
@@ -415,35 +423,34 @@ export function montarModeloCidadesHtml(resumo) {
   }
   const temTerritorio = Object.values(somaTerritorio).some((v) => v != null);
   const linhasPeso = variaveis
-    .map((v) => `<tr data-variavel="${escapar(v.variavel)}"${v.territorio ? ' class="territorio"' : ""}><th scope="row">${escapar(v.rotulo)}${v.territorio ? ` <span class="sub">(território)</span>` : ""}</th>${colunas.map((c) => celula(v.pesos[c.id])).join("")}</tr>`)
+    .map((v) => `<tr data-variavel="${escapar(v.variavel)}"${v.territorio ? ' class="territorio"' : ""}><th scope="row">${resumo.curvasLiberadas ? `<button type="button" class="link-curva" data-variavel="${escapar(v.variavel)}" aria-haspopup="dialog" title="Ver a curva">${escapar(v.rotulo)}</button>` : escapar(v.rotulo)}${v.territorio ? ` <span class="sub">(território)</span>` : ""}</th>${colunas.map((c) => celula(v.pesos[c.id])).join("")}</tr>`)
     .join("");
   const linhaSoma = temTerritorio
     ? `<tr class="soma-territorio"><th scope="row">território, soma</th>${colunas.map((c) => celula(somaTerritorio[c.id])).join("")}</tr>`
     : "";
-  const cabecalhoGrupos = [];
-  for (const c of colunas) {
-    const ultimo = cabecalhoGrupos.at(-1);
-    if (ultimo?.componente === c.componente) ultimo.n++;
-    else cabecalhoGrupos.push({ componente: c.componente, n: 1 });
-  }
+  const comps = componentesComPeso(resumo);
+  const seletor = `<div class="seg" role="group" aria-label="Componente do peso das variáveis" id="met-modelo-comp">${comps
+    .map((c) => `<button type="button" data-v="${c}" aria-pressed="${c === componenteAtivo}">${CLAB[c]}</button>`)
+    .join("")}</div>`;
   const tabelaPesos = colunas.length
-    ? `<div class="tabela-rolavel"><table class="ponte tabela-pesos" id="met-modelo-pesos"><thead><tr><th rowspan="2">Variável</th>${cabecalhoGrupos.map((g) => `<th colspan="${g.n}" scope="colgroup">${CLAB[g.componente]}</th>`).join("")}</tr><tr>${colunas.map((c) => `<th scope="col">${escapar(c.cidade)}</th>`).join("")}</tr></thead><tbody>${linhasPeso}${linhaSoma}</tbody></table></div>`
+    ? `<div class="tabela-rolavel"><table class="ponte tabela-pesos" id="met-modelo-pesos" data-componente="${componenteAtivo}"><thead><tr><th scope="col">Variável${resumo.curvasLiberadas ? ' <span class="sub">(clique para ver a curva)</span>' : ""}</th>${colunas.map((c) => `<th scope="col">${escapar(c.cidade)}</th>`).join("")}</tr></thead><tbody>${linhasPeso}${linhaSoma}</tbody></table></div>`
     : `<p class="empty">Nenhum componente usa modelo.</p>`;
 
   // Avisos de leitura. A frase das variáveis diferentes só aparece quando os conjuntos diferem.
-  const avisos = [
-    "No ônus, o modelo prevê quem <b>pode ter</b> ônus (inquilino em área urbana, com renda do domicílio até 3 salários mínimos), não quem gasta mais de 30% da renda com aluguel: essa parte é feita depois, pela parte com ônus de cada área.",
-  ];
-  for (const componente of COMPONENTES_MODELO) {
+  const avisos = [];
+  if (componenteAtivo === "onus") avisos.push(
+    "No ônus, o modelo prevê quem <b>pode ter</b> ônus (inquilino em área urbana, com renda do domicílio até 3 salários mínimos), não quem gasta mais de 30% da renda com aluguel: essa parte é feita depois, pela parte com ônus de cada área."
+  );
+  for (const componente of [componenteAtivo]) {
     const usados = treino.filter((t) => t.componente === componente && t.usado);
     if (usados.length > 1 && new Set(usados.map((t) => t.nVariaveis)).size > 1) {
       avisos.push(`Os pesos não se comparam direto entre cidades quando as variáveis diferem: ${CLAB[componente].toLowerCase()} usa ${usados.map((t) => `${fmtInt(t.nVariaveis)} em ${escapar(t.cidade)}`).join(" e ")}. Uma variável a mais divide o peso com as outras.`);
     }
   }
   avisos.push("Peso não é causa: diz quanto o modelo usa a variável para separar os domicílios com déficit dos sem déficit, não que ela provoque o déficit.");
-  avisos.push("Na coabitação, a espécie do domicílio inclui o cômodo, que faz parte da própria definição do déficit; parte do peso dessa variável vem daí.");
+  if (componenteAtivo === "coabitacao") avisos.push("Na coabitação, a espécie do domicílio inclui o cômodo, que faz parte da própria definição do déficit; parte do peso dessa variável vem daí.");
   if (variaveis.some((v) => /\bFCU\b/.test(v.rotulo))) avisos.push("FCU: favelas e comunidades urbanas, na delimitação do IBGE (Instituto Brasileiro de Geografia e Estatística).");
-  return `<h4>Treino</h4><div class="como-ler">Partes da validação: as áreas de ponderação são divididas em grupos; cada grupo fica uma vez de fora do treino e serve de prova. Os números da prova estão em Confiabilidade.</div>${tabelaTreino}<h4 style="margin-top:14px">Peso das variáveis</h4><div class="como-ler">Quanto cada variável pesa dentro de cada modelo, em % da soma dos pesos do modelo (cada coluna soma 100%). "—": a variável não entra naquele modelo.</div>${tabelaPesos}<ul class="avisos-modelo">${avisos.map((a) => `<li>${a}</li>`).join("")}</ul><p class="sub">As curvas (quanto cada categoria soma ou tira) entram quando o pacote trouxer o nome de cada categoria.</p>`;
+  return `<h4>Treino</h4><div class="como-ler">Partes da validação: as áreas de ponderação são divididas em grupos; cada grupo fica uma vez de fora do treino e serve de prova. Os números da prova estão em Confiabilidade.</div>${tabelaTreino}<h4 style="margin-top:14px">Peso das variáveis</h4><div class="como-ler">Quanto cada variável pesa dentro do modelo de cada cidade, em % da soma dos pesos do modelo (cada coluna soma 100%). "—": a variável não entra naquele modelo.${resumo.curvasLiberadas ? " Clique no nome de uma variável para ver a curva: quanto cada categoria soma ou tira." : ""}</div>${seletor}${tabelaPesos}${resumo.curvasLiberadas ? "" : '<p class="sub" id="met-curvas-aviso">As curvas (quanto cada categoria soma ou tira) aparecem quando as edições de todas as cidades esconderem as categorias com menos de 30 domicílios da amostra.</p>'}<ul class="avisos-modelo">${avisos.map((a) => `<li>${a}</li>`).join("")}</ul>`;
 }
 
 /** Quadro das medidas de qualidade: esconde as que o pacote não traz e acerta a contagem no texto. */
@@ -472,8 +479,54 @@ async function renderizarModeloCidades(el, catalogo) {
       })
     )
   ).filter(Boolean);
-  el.innerHTML = montarModeloCidadesHtml(resumoModeloCidades(cidades));
+  const resumo = resumoModeloCidades(cidades);
+  let ativo = componentesComPeso(resumo)[0];
+  const desenhar = () => {
+    el.innerHTML = montarModeloCidadesHtml(resumo, ativo);
+  };
+  desenhar();
+  el.addEventListener("click", (e) => {
+    const botaoComp = e.target.closest("#met-modelo-comp button[data-v]");
+    if (botaoComp) {
+      ativo = botaoComp.dataset.v;
+      desenhar();
+      el.querySelector(`#met-modelo-comp button[data-v="${ativo}"]`)?.focus();
+      return;
+    }
+    const botaoCurva = e.target.closest("button.link-curva");
+    if (botaoCurva) abrirCurva(dadosCurva(cidades, ativo, botaoCurva.dataset.variavel), botaoCurva);
+  });
   el.dataset.pronto = "true";
+}
+
+/** Pop-up da curva de uma variável (Metodologia). */
+function abrirCurva(dados, origem) {
+  const fundo = $("met-curva-backdrop");
+  if (!fundo) return;
+  $("met-curva-titulo").textContent = `${dados.rotulo}: ${CLAB[dados.componente].toLowerCase()}`;
+  const notas = [
+    dados.continua
+      ? "No território, o valor é a média da área de ponderação (AP); todos os hexágonos da AP recebem o mesmo ponto da curva."
+      : 'Categoria com "sem curva" numa cidade: pouca amostra ali (escondida por sigilo) ou categoria que não existe naquele modelo.',
+    "Por enquanto as categorias aparecem com o código do dicionário do IBGE; os nomes entram na próxima edição do pacote.",
+  ];
+  $("met-curva-nota").innerHTML = notas.map((n) => `<span>${n}</span>`).join(" ");
+  fundo.removeAttribute("hidden");
+  desenharCurva($("met-curva-grafico"), dados);
+  const fechar = () => {
+    fundo.setAttribute("hidden", "");
+    document.removeEventListener("keydown", tecla);
+    origem?.focus();
+  };
+  const tecla = (e) => {
+    if (e.key === "Escape") fechar();
+  };
+  $("met-curva-fechar").onclick = fechar;
+  fundo.onclick = (e) => {
+    if (e.target === fundo) fechar();
+  };
+  document.addEventListener("keydown", tecla);
+  $("met-curva-fechar").focus();
 }
 
 export async function iniciarMetodologia() {

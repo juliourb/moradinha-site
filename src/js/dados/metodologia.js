@@ -300,5 +300,59 @@ export function resumoModeloCidades(cidades, componentes = COMPONENTES_MODELO) {
   // Variáveis do domicílio primeiro, depois as do território; dentro de cada grupo, pelo maior peso.
   const maior = (l) => Math.max(...Object.values(l.pesos).filter((v) => v != null), 0);
   const ordenadas = [...linhas.values()].sort((a, b) => Number(a.territorio) - Number(b.territorio) || maior(b) - maior(a));
-  return { treino, colunas, variaveis: ordenadas };
+  // Curvas só com a máscara de sigilo por número de domicílios da amostra
+  // (D17; achado E86): campo do modelo.json proposto para o contrato 1.5.
+  const curvasLiberadas = cidades.length > 0 && cidades.every((c) => curvasComMascaraPorDomicilios(c.modelo));
+  return { treino, colunas, variaveis: ordenadas, curvasLiberadas };
+}
+
+/** O modelo.json declara a máscara D17 por número de domicílios (contrato 1.5)? */
+export function curvasComMascaraPorDomicilios(modelo) {
+  return modelo?.mascara_d17 === "domicilios";
+}
+
+/** Limites de uma faixa contínua "(a, b)" / "[a, b)" do EBM; ±inf viram ±Infinity. */
+export function limitesFaixa(rotulo) {
+  const m = String(rotulo ?? "").trim().match(/^[([]\s*([^,]+?)\s*,\s*([^)\]]+?)\s*[)\]]$/);
+  if (!m) return null;
+  const num = (t) => (/^-inf$/i.test(t) ? -Infinity : /^\+?inf$/i.test(t) ? Infinity : Number(t));
+  const a = num(m[1]);
+  const b = num(m[2]);
+  return Number.isNaN(a) || Number.isNaN(b) ? null : { a, b };
+}
+
+/**
+ * Dados da curva de uma variável num componente, para cada cidade que usa
+ * modelo: quanto cada categoria (ou faixa) soma ou tira da taxa, em pontos por
+ * 100 domicílios (escore × 100). Categoria ausente numa cidade = sem curva ali
+ * (pouca amostra, escondida pela máscara de sigilo, ou categoria inexistente).
+ */
+export function dadosCurva(cidades, componente, variavel) {
+  const series = [];
+  let continua = false;
+  let rotulo = variavel;
+  for (const c of cidades) {
+    const m = c.modelo?.[componente];
+    if (!m?.usado) continue;
+    const pts = (m.curvas ?? []).filter((p) => p.variavel === variavel);
+    if (!pts.length) continue;
+    rotulo = (m.importancia ?? []).find((i) => i.variavel === variavel)?.rotulo ?? rotulo;
+    const cont = variaveisContinuas(pts).has(variavel);
+    continua ||= cont;
+    series.push({
+      id: c.id,
+      cidade: c.nome,
+      pontos: pts
+        .slice()
+        .sort((a, b) => Number(a.nivel) - Number(b.nivel))
+        .map((p) => ({ rotulo: p.rotulo, nivel: Number(p.nivel), pontos: 100 * p.escore, ...(cont ? limitesFaixa(p.rotulo) : {}) })),
+    });
+  }
+  const categorias = [];
+  if (!continua) {
+    const ordem = new Map();
+    for (const s of series) for (const p of s.pontos) if (!ordem.has(p.rotulo) || p.nivel < ordem.get(p.rotulo)) ordem.set(p.rotulo, p.nivel);
+    categorias.push(...[...ordem.entries()].sort((a, b) => a[1] - b[1]).map(([r]) => r));
+  }
+  return { componente, variavel, rotulo, continua, series, categorias };
 }

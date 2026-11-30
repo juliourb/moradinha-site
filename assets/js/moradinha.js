@@ -108467,9 +108467,9 @@ function renderizarHeatmap(el2, spearman2, manifesto, modelo) {
         <table class="ponte hm" data-grafico="heatmap"><thead><tr><th></th>${periodos.map(th2).join("")}</tr></thead>
         <tbody>${periodos.map((p4, i3) => `<tr>${th2(p4)}${periodos.map((_p3, j4) => cel(i3, j4)).join("")}</tr>`).join("")}</tbody></table></div>`;
   }).join("");
-  const legenda = `<div class="hm-legenda" aria-label="Escala de cor do Spearman, de ${minimo} a 1,0"><span>${minimo} ou menos</span><span class="hm-rampa" style="background:linear-gradient(to right, ${css8("--warn-soft")}, ${css8("--accent")})"></span><span>1,0</span></div>`;
+  const legenda2 = `<div class="hm-legenda" aria-label="Escala de cor do Spearman, de ${minimo} a 1,0"><span>${minimo} ou menos</span><span class="hm-rampa" style="background:linear-gradient(to right, ${css8("--warn-soft")}, ${css8("--accent")})"></span><span>1,0</span></div>`;
   const frase = fraseSerie(spearman2, manifesto, modelo);
-  el2.innerHTML = `${frase ? `<p class="sub" id="f3-frase-spearman">${frase}</p>` : ""}${legenda}
+  el2.innerHTML = `${frase ? `<p class="sub" id="f3-frase-spearman">${frase}</p>` : ""}${legenda2}
     <div class="spearman-layout"><div class="hm-matrizes">${matrizes}</div><div class="hm-linhas" id="f3-spearman-linhas"></div></div>`;
   renderizarSpearmanLinhas($6("f3-spearman-linhas"), spearman2, manifesto);
   instalarAjudas(el2);
@@ -108839,7 +108839,124 @@ function resumoModeloCidades(cidades, componentes = COMPONENTES_MODELO2) {
   }
   const maior = (l3) => Math.max(...Object.values(l3.pesos).filter((v4) => v4 != null), 0);
   const ordenadas = [...linhas.values()].sort((a5, b12) => Number(a5.territorio) - Number(b12.territorio) || maior(b12) - maior(a5));
-  return { treino, colunas, variaveis: ordenadas };
+  const curvasLiberadas = cidades.length > 0 && cidades.every((c3) => curvasComMascaraPorDomicilios(c3.modelo));
+  return { treino, colunas, variaveis: ordenadas, curvasLiberadas };
+}
+function curvasComMascaraPorDomicilios(modelo) {
+  return modelo?.mascara_d17 === "domicilios";
+}
+function limitesFaixa(rotulo2) {
+  const m4 = String(rotulo2 ?? "").trim().match(/^[([]\s*([^,]+?)\s*,\s*([^)\]]+?)\s*[)\]]$/);
+  if (!m4) return null;
+  const num = (t5) => /^-inf$/i.test(t5) ? -Infinity : /^\+?inf$/i.test(t5) ? Infinity : Number(t5);
+  const a5 = num(m4[1]);
+  const b12 = num(m4[2]);
+  return Number.isNaN(a5) || Number.isNaN(b12) ? null : { a: a5, b: b12 };
+}
+function dadosCurva(cidades, componente, variavel) {
+  const series = [];
+  let continua = false;
+  let rotulo2 = variavel;
+  for (const c3 of cidades) {
+    const m4 = c3.modelo?.[componente];
+    if (!m4?.usado) continue;
+    const pts = (m4.curvas ?? []).filter((p4) => p4.variavel === variavel);
+    if (!pts.length) continue;
+    rotulo2 = (m4.importancia ?? []).find((i3) => i3.variavel === variavel)?.rotulo ?? rotulo2;
+    const cont = variaveisContinuas(pts).has(variavel);
+    continua ||= cont;
+    series.push({
+      id: c3.id,
+      cidade: c3.nome,
+      pontos: pts.slice().sort((a5, b12) => Number(a5.nivel) - Number(b12.nivel)).map((p4) => ({ rotulo: p4.rotulo, nivel: Number(p4.nivel), pontos: 100 * p4.escore, ...cont ? limitesFaixa(p4.rotulo) : {} }))
+    });
+  }
+  const categorias = [];
+  if (!continua) {
+    const ordem = /* @__PURE__ */ new Map();
+    for (const s4 of series) for (const p4 of s4.pontos) if (!ordem.has(p4.rotulo) || p4.nivel < ordem.get(p4.rotulo)) ordem.set(p4.rotulo, p4.nivel);
+    categorias.push(...[...ordem.entries()].sort((a5, b12) => a5[1] - b12[1]).map(([r3]) => r3));
+  }
+  return { componente, variavel, rotulo: rotulo2, continua, series, categorias };
+}
+
+// src/js/graficos/curvaModelo.js
+var CORES_CIDADE = Object.freeze(["#1f7a72", "#c2560d", "#5e3c99", "#8a6d00", "#2f6aa8", "#a2361f"]);
+var css9 = (v4) => getComputedStyle(document.documentElement).getPropertyValue(v4).trim() || "#888";
+var sinal = (v4) => `${v4 > 0 ? "+" : v4 < 0 ? "\u2212" : ""}${formatar(Math.abs(v4), 2)}`;
+var fmtLimite = (v4) => Number.isFinite(v4) ? formatar(v4, Math.abs(v4) >= 100 ? 0 : Math.abs(v4) >= 1 ? 2 : 4) : v4 > 0 ? "+\u221E" : "\u2212\u221E";
+var rotuloFaixa = (p4) => `${fmtLimite(p4.a)} a ${fmtLimite(p4.b)}`;
+function legenda(dados) {
+  return `<div class="curva-legenda">${dados.series.map((s4, i3) => `<span><span class="sw" style="background:${CORES_CIDADE[i3 % CORES_CIDADE.length]}"></span>${s4.cidade}</span>`).join("")}</div>`;
+}
+function desenharCurva(el2, dados) {
+  if (!dados.series.length) {
+    el2.innerHTML = `<p class="empty">Nenhuma cidade usa esta vari\xE1vel neste componente.</p>`;
+    return;
+  }
+  el2.innerHTML = legenda(dados);
+  const W4 = Math.max(320, Math.min(el2.clientWidth || 760, 900));
+  if (dados.continua) desenharContinua(el2, dados, W4);
+  else desenharCategorias(el2, dados, W4);
+}
+function desenharCategorias(el2, dados, W4) {
+  const n3 = dados.series.length;
+  const alturaLinha = n3 * 12 + 10;
+  const m4 = { t: 8, r: 56, b: 28, l: 150 };
+  const H4 = m4.t + m4.b + dados.categorias.length * alturaLinha;
+  const todos = dados.series.flatMap((s4) => s4.pontos.map((p4) => p4.pontos));
+  const lim = Math.max(0.01, max(todos, (v4) => Math.abs(v4)));
+  const x5 = linear2().domain([-lim, lim]).nice().range([m4.l, W4 - m4.r]);
+  const y5 = band().domain(dados.categorias).range([m4.t, H4 - m4.b]).paddingInner(0.15);
+  const yi2 = band().domain(dados.series.map((s4) => s4.id)).range([0, y5.bandwidth()]).padding(0.08);
+  const svg = create("svg").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", "100%").attr("role", "img").attr("aria-label", `Curva de ${dados.rotulo}: pontos por 100 domic\xEDlios por categoria e cidade`);
+  svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H4 - m4.b})`).call(axisBottom(x5).ticks(6).tickFormat((v4) => sinal(v4)));
+  svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).tickSize(0)).call((g6) => g6.select(".domain").remove());
+  svg.append("line").attr("x1", x5(0)).attr("x2", x5(0)).attr("y1", m4.t).attr("y2", H4 - m4.b).attr("stroke", css9("--ink")).attr("stroke-width", 1);
+  const linhas = dados.categorias.flatMap(
+    (cat) => dados.series.map((s4, i3) => ({ cat, s: s4, i: i3, p: s4.pontos.find((q4) => q4.rotulo === cat) ?? null }))
+  );
+  const g5 = svg.append("g");
+  g5.selectAll("rect").data(linhas.filter((d3) => d3.p)).join("rect").attr("x", (d3) => Math.min(x5(0), x5(d3.p.pontos))).attr("width", (d3) => Math.abs(x5(d3.p.pontos) - x5(0))).attr("y", (d3) => y5(d3.cat) + yi2(d3.s.id)).attr("height", yi2.bandwidth()).attr("fill", (d3) => CORES_CIDADE[d3.i % CORES_CIDADE.length]);
+  g5.selectAll("text.sem").data(linhas.filter((d3) => !d3.p)).join("text").attr("class", "sem").attr("x", x5(0) + 4).attr("y", (d3) => y5(d3.cat) + yi2(d3.s.id) + yi2.bandwidth() * 0.8).attr("font-size", 9).attr("fill", css9("--muted")).text((d3) => `${d3.s.cidade}: sem curva`);
+  svg.append("g").selectAll("rect").data(dados.categorias).join("rect").attr("x", m4.l).attr("width", W4 - m4.l - m4.r).attr("y", (c3) => y5(c3)).attr("height", y5.bandwidth()).attr("fill", "transparent").call((sel) => ligarDica(sel, (c3) => htmlDica({
+    titulo: c3,
+    valor: dados.series.map((s4) => {
+      const p4 = s4.pontos.find((q4) => q4.rotulo === c3);
+      return `${s4.cidade}: ${p4 ? sinal(p4.pontos) : "sem curva"}`;
+    }).join(" \xB7 "),
+    base: "pontos por 100 domic\xEDlios"
+  })));
+  marcarGrafico(svg.node(), "curva-modelo");
+  el2.appendChild(svg.node());
+}
+function desenharContinua(el2, dados, W4) {
+  const m4 = { t: 10, r: 20, b: 36, l: 52 };
+  const H4 = 300;
+  const finitos = dados.series.flatMap((s4) => s4.pontos.flatMap((p4) => [p4.a, p4.b])).filter(Number.isFinite);
+  let [x0, x1] = extent(finitos);
+  if (x0 === x1) x1 = x0 + 1;
+  const folga = (x1 - x0) * 0.04;
+  x0 -= folga;
+  x1 += folga;
+  const todos = dados.series.flatMap((s4) => s4.pontos.map((p4) => p4.pontos));
+  const lim = Math.max(0.01, max(todos, (v4) => Math.abs(v4)));
+  const x5 = linear2().domain([x0, x1]).range([m4.l, W4 - m4.r]);
+  const y5 = linear2().domain([-lim, lim]).nice().range([H4 - m4.b, m4.t]);
+  const svg = create("svg").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", "100%").attr("role", "img").attr("aria-label", `Curva de ${dados.rotulo}: pontos por 100 domic\xEDlios por faixa de valor`);
+  svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H4 - m4.b})`).call(axisBottom(x5).ticks(6).tickFormat((v4) => formatar(v4, Math.abs(x1 - x0) < 5 ? 2 : 0)));
+  svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).ticks(5).tickFormat((v4) => sinal(v4)));
+  svg.append("line").attr("x1", m4.l).attr("x2", W4 - m4.r).attr("y1", y5(0)).attr("y2", y5(0)).attr("stroke", css9("--ink"));
+  svg.append("text").attr("x", (m4.l + W4 - m4.r) / 2).attr("y", H4 - 4).attr("text-anchor", "middle").attr("font-size", 11).attr("fill", css9("--muted")).text(`${dados.rotulo} (m\xE9dia da \xE1rea de pondera\xE7\xE3o)`);
+  dados.series.forEach((s4, i3) => {
+    const cor = CORES_CIDADE[i3 % CORES_CIDADE.length];
+    const segs = s4.pontos.map((p4) => ({ ...p4, xa: x5(Math.max(p4.a, x0)), xb: x5(Math.min(p4.b, x1)), cidade: s4.cidade }));
+    const gs2 = svg.append("g");
+    gs2.selectAll("line").data(segs).join("line").attr("x1", (d3) => d3.xa).attr("x2", (d3) => d3.xb).attr("y1", (d3) => y5(d3.pontos)).attr("y2", (d3) => y5(d3.pontos)).attr("stroke", cor).attr("stroke-width", 2.5);
+    gs2.selectAll("rect").data(segs).join("rect").attr("x", (d3) => d3.xa).attr("width", (d3) => Math.max(1, d3.xb - d3.xa)).attr("y", m4.t).attr("height", H4 - m4.t - m4.b).attr("fill", "transparent").call((sel) => ligarDica(sel, (d3) => htmlDica({ titulo: `${d3.cidade}: ${rotuloFaixa(d3)}`, valor: sinal(d3.pontos), base: "pontos por 100 domic\xEDlios" })));
+  });
+  marcarGrafico(svg.node(), "curva-modelo");
+  el2.appendChild(svg.node());
 }
 
 // src/js/util/yamlSimples.js
@@ -108983,7 +109100,7 @@ var GRUPO_PARA_TEXTO_ID = {
 function $7(id3) {
   return document.getElementById(id3);
 }
-function css9(nome) {
+function css10(nome) {
   return getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
 }
 var ESPACO_X = 44;
@@ -109026,7 +109143,7 @@ function desenharLigacoes(nos, arestas, larguraNo, alturaNo) {
     const x22 = p22.x;
     const y22 = p22.y + alturaNo / 2;
     const dx2 = Math.max(ESPACO_X / 2, (x22 - x1) / 2);
-    return `<path d="M${x1},${y1} C${x1 + dx2},${y1} ${x22 - dx2},${y22} ${x22},${y22}" fill="none" stroke="${css9("--muted")}" stroke-width="1.4" opacity="0.7" marker-end="url(#met-seta)"/>`;
+    return `<path d="M${x1},${y1} C${x1 + dx2},${y1} ${x22 - dx2},${y22} ${x22},${y22}" fill="none" stroke="${css10("--muted")}" stroke-width="1.4" opacity="0.7" marker-end="url(#met-seta)"/>`;
   }).join("");
 }
 var DEFS_SETA = `<defs><marker id="met-seta" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="${"currentColor"}"/></marker></defs>`;
@@ -109051,21 +109168,21 @@ function renderizarPipeline(el2, pipeline, manifesto, config2) {
     const x1 = xGrupo(i3) + LARG_GRUPO;
     const x22 = xGrupo(i3 + 1);
     const y5 = ALT_GRUPO / 2;
-    return `<path d="M${x1},${y5} L${x22},${y5}" stroke="${css9("--muted")}" stroke-width="1.4" marker-end="url(#met-seta)"/>`;
+    return `<path d="M${x1},${y5} L${x22},${y5}" stroke="${css10("--muted")}" stroke-width="1.4" marker-end="url(#met-seta)"/>`;
   }).join("");
   const caixas = nosGrupo.map((n3) => {
     const g5 = n3.grupo;
     const nEtapas = g5.etapas.filter((e70) => e70.id !== ID_NO_EXPORTACAO).length;
     const sub5 = g5.nome === "Exporta\xE7\xE3o" ? "pacote" : `${nEtapas} tabela${nEtapas === 1 ? "" : "s"}`;
     return `<g class="no-pipeline" tabindex="0" role="button" aria-expanded="false" data-grupo="${g5.nome}" transform="translate(${xGrupo(n3.camada)},0)" aria-label="${g5.nome}: ${sub5} \u2014 abrir o texto da etapa">
-        <rect width="${LARG_GRUPO}" height="${ALT_GRUPO}" rx="8" fill="${css9("--surface")}" stroke="${css9("--accent")}" stroke-width="1.5"/>
-        <text x="10" y="21" font-size="13" font-weight="650" fill="${css9("--ink")}">${g5.nome}</text>
-        <text x="10" y="38" font-size="10" fill="${css9("--muted")}">${sub5}</text>
+        <rect width="${LARG_GRUPO}" height="${ALT_GRUPO}" rx="8" fill="${css10("--surface")}" stroke="${css10("--accent")}" stroke-width="1.5"/>
+        <text x="10" y="21" font-size="13" font-weight="650" fill="${css10("--ink")}">${g5.nome}</text>
+        <text x="10" y="38" font-size="10" fill="${css10("--muted")}">${sub5}</text>
       </g>`;
   }).join("");
   el2.innerHTML = `<div class="met-layout">
       <div class="met-grafo">
-        <svg viewBox="0 0 ${WG} ${ALT_GRUPO}" width="100%" role="group" aria-label="Pipeline do moradinha por etapa do m\xE9todo, da coleta \xE0 exporta\xE7\xE3o" style="color:${css9("--muted")}">${DEFS_SETA}${ligacoesGrupos}${caixas}</svg>
+        <svg viewBox="0 0 ${WG} ${ALT_GRUPO}" width="100%" role="group" aria-label="Pipeline do moradinha por etapa do m\xE9todo, da coleta \xE0 exporta\xE7\xE3o" style="color:${css10("--muted")}">${DEFS_SETA}${ligacoesGrupos}${caixas}</svg>
         <div id="met-pipeline-expandido"></div>
       </div>
       <div class="met-painel" id="met-painel" role="region" aria-label="Texto da etapa" aria-live="polite"><p class="sub">Clique numa etapa do m\xE9todo para ler o texto dela; depois, numa tabela, para ver o nome.</p></div>
@@ -109130,9 +109247,9 @@ function renderizarPipeline(el2, pipeline, manifesto, config2) {
         const y5 = n3.posicao * (ALTURA_NO_SUB + ESPACO_Y);
         const rotulo2 = rotuloEtapa(n3);
         const linhasNome = quebrarNomeDuasLinhas(rotulo2, MAX_CHARS_LINHA_SUB);
-        const textoNome = linhasNome.map((l3, i4) => `<text x="8" y="${18 + i4 * 13}" font-size="11" fill="${css9("--ink")}">${escapar(l3)}</text>`).join("");
+        const textoNome = linhasNome.map((l3, i4) => `<text x="8" y="${18 + i4 * 13}" font-size="11" fill="${css10("--ink")}">${escapar(l3)}</text>`).join("");
         return `<g class="no-tabela" tabindex="0" role="button" data-id="${n3.id}" transform="translate(${x5},${y5})" aria-label="Tabela ${escapar(rotulo2)}">
-            <rect width="${LARGURA_NO_SUB}" height="${ALTURA_NO_SUB}" rx="8" fill="${css9("--surface")}" stroke="${css9("--line")}" stroke-width="1.2"/>
+            <rect width="${LARGURA_NO_SUB}" height="${ALTURA_NO_SUB}" rx="8" fill="${css10("--surface")}" stroke="${css10("--line")}" stroke-width="1.2"/>
             <title>${escapar(rotulo2)}</title>
             ${textoNome}
           </g>`;
@@ -109270,8 +109387,13 @@ async function renderizarTextosAnalises(manifesto, origem) {
   renderizarTextoDiferenca(caixa.querySelector("#met-cadunico-diferenca"), manifesto, cad);
   caixa.dataset.pronto = "true";
 }
-function montarModeloCidadesHtml(resumo) {
-  const { treino, colunas, variaveis } = resumo;
+function componentesComPeso(resumo) {
+  return [...new Set(resumo.colunas.map((c3) => c3.componente))];
+}
+function montarModeloCidadesHtml(resumo, componenteAtivo = componentesComPeso(resumo)[0]) {
+  const { treino } = resumo;
+  const colunas = resumo.colunas.filter((c3) => c3.componente === componenteAtivo);
+  const variaveis = resumo.variaveis.filter((v4) => colunas.some((c3) => v4.pesos[c3.id] != null));
   if (!treino.length) return `<p class="empty">Nenhuma cidade com modelo publicado.</p>`;
   const fmtInt = (v4) => v4 == null ? "\u2014" : formatar(v4, 0);
   const linhasTreino = treino.map((t5) => {
@@ -109287,28 +109409,25 @@ function montarModeloCidadesHtml(resumo) {
     somaTerritorio[c3.id] = t5.length ? t5.reduce((s4, v4) => s4 + v4.pesos[c3.id], 0) : null;
   }
   const temTerritorio = Object.values(somaTerritorio).some((v4) => v4 != null);
-  const linhasPeso = variaveis.map((v4) => `<tr data-variavel="${escapar(v4.variavel)}"${v4.territorio ? ' class="territorio"' : ""}><th scope="row">${escapar(v4.rotulo)}${v4.territorio ? ` <span class="sub">(territ\xF3rio)</span>` : ""}</th>${colunas.map((c3) => celula(v4.pesos[c3.id])).join("")}</tr>`).join("");
+  const linhasPeso = variaveis.map((v4) => `<tr data-variavel="${escapar(v4.variavel)}"${v4.territorio ? ' class="territorio"' : ""}><th scope="row">${resumo.curvasLiberadas ? `<button type="button" class="link-curva" data-variavel="${escapar(v4.variavel)}" aria-haspopup="dialog" title="Ver a curva">${escapar(v4.rotulo)}</button>` : escapar(v4.rotulo)}${v4.territorio ? ` <span class="sub">(territ\xF3rio)</span>` : ""}</th>${colunas.map((c3) => celula(v4.pesos[c3.id])).join("")}</tr>`).join("");
   const linhaSoma = temTerritorio ? `<tr class="soma-territorio"><th scope="row">territ\xF3rio, soma</th>${colunas.map((c3) => celula(somaTerritorio[c3.id])).join("")}</tr>` : "";
-  const cabecalhoGrupos = [];
-  for (const c3 of colunas) {
-    const ultimo = cabecalhoGrupos.at(-1);
-    if (ultimo?.componente === c3.componente) ultimo.n++;
-    else cabecalhoGrupos.push({ componente: c3.componente, n: 1 });
-  }
-  const tabelaPesos = colunas.length ? `<div class="tabela-rolavel"><table class="ponte tabela-pesos" id="met-modelo-pesos"><thead><tr><th rowspan="2">Vari\xE1vel</th>${cabecalhoGrupos.map((g5) => `<th colspan="${g5.n}" scope="colgroup">${CLAB9[g5.componente]}</th>`).join("")}</tr><tr>${colunas.map((c3) => `<th scope="col">${escapar(c3.cidade)}</th>`).join("")}</tr></thead><tbody>${linhasPeso}${linhaSoma}</tbody></table></div>` : `<p class="empty">Nenhum componente usa modelo.</p>`;
-  const avisos = [
+  const comps = componentesComPeso(resumo);
+  const seletor = `<div class="seg" role="group" aria-label="Componente do peso das vari\xE1veis" id="met-modelo-comp">${comps.map((c3) => `<button type="button" data-v="${c3}" aria-pressed="${c3 === componenteAtivo}">${CLAB9[c3]}</button>`).join("")}</div>`;
+  const tabelaPesos = colunas.length ? `<div class="tabela-rolavel"><table class="ponte tabela-pesos" id="met-modelo-pesos" data-componente="${componenteAtivo}"><thead><tr><th scope="col">Vari\xE1vel${resumo.curvasLiberadas ? ' <span class="sub">(clique para ver a curva)</span>' : ""}</th>${colunas.map((c3) => `<th scope="col">${escapar(c3.cidade)}</th>`).join("")}</tr></thead><tbody>${linhasPeso}${linhaSoma}</tbody></table></div>` : `<p class="empty">Nenhum componente usa modelo.</p>`;
+  const avisos = [];
+  if (componenteAtivo === "onus") avisos.push(
     "No \xF4nus, o modelo prev\xEA quem <b>pode ter</b> \xF4nus (inquilino em \xE1rea urbana, com renda do domic\xEDlio at\xE9 3 sal\xE1rios m\xEDnimos), n\xE3o quem gasta mais de 30% da renda com aluguel: essa parte \xE9 feita depois, pela parte com \xF4nus de cada \xE1rea."
-  ];
-  for (const componente of COMPONENTES_MODELO2) {
+  );
+  for (const componente of [componenteAtivo]) {
     const usados = treino.filter((t5) => t5.componente === componente && t5.usado);
     if (usados.length > 1 && new Set(usados.map((t5) => t5.nVariaveis)).size > 1) {
       avisos.push(`Os pesos n\xE3o se comparam direto entre cidades quando as vari\xE1veis diferem: ${CLAB9[componente].toLowerCase()} usa ${usados.map((t5) => `${fmtInt(t5.nVariaveis)} em ${escapar(t5.cidade)}`).join(" e ")}. Uma vari\xE1vel a mais divide o peso com as outras.`);
     }
   }
   avisos.push("Peso n\xE3o \xE9 causa: diz quanto o modelo usa a vari\xE1vel para separar os domic\xEDlios com d\xE9ficit dos sem d\xE9ficit, n\xE3o que ela provoque o d\xE9ficit.");
-  avisos.push("Na coabita\xE7\xE3o, a esp\xE9cie do domic\xEDlio inclui o c\xF4modo, que faz parte da pr\xF3pria defini\xE7\xE3o do d\xE9ficit; parte do peso dessa vari\xE1vel vem da\xED.");
+  if (componenteAtivo === "coabitacao") avisos.push("Na coabita\xE7\xE3o, a esp\xE9cie do domic\xEDlio inclui o c\xF4modo, que faz parte da pr\xF3pria defini\xE7\xE3o do d\xE9ficit; parte do peso dessa vari\xE1vel vem da\xED.");
   if (variaveis.some((v4) => /\bFCU\b/.test(v4.rotulo))) avisos.push("FCU: favelas e comunidades urbanas, na delimita\xE7\xE3o do IBGE (Instituto Brasileiro de Geografia e Estat\xEDstica).");
-  return `<h4>Treino</h4><div class="como-ler">Partes da valida\xE7\xE3o: as \xE1reas de pondera\xE7\xE3o s\xE3o divididas em grupos; cada grupo fica uma vez de fora do treino e serve de prova. Os n\xFAmeros da prova est\xE3o em Confiabilidade.</div>${tabelaTreino}<h4 style="margin-top:14px">Peso das vari\xE1veis</h4><div class="como-ler">Quanto cada vari\xE1vel pesa dentro de cada modelo, em % da soma dos pesos do modelo (cada coluna soma 100%). "\u2014": a vari\xE1vel n\xE3o entra naquele modelo.</div>${tabelaPesos}<ul class="avisos-modelo">${avisos.map((a5) => `<li>${a5}</li>`).join("")}</ul><p class="sub">As curvas (quanto cada categoria soma ou tira) entram quando o pacote trouxer o nome de cada categoria.</p>`;
+  return `<h4>Treino</h4><div class="como-ler">Partes da valida\xE7\xE3o: as \xE1reas de pondera\xE7\xE3o s\xE3o divididas em grupos; cada grupo fica uma vez de fora do treino e serve de prova. Os n\xFAmeros da prova est\xE3o em Confiabilidade.</div>${tabelaTreino}<h4 style="margin-top:14px">Peso das vari\xE1veis</h4><div class="como-ler">Quanto cada vari\xE1vel pesa dentro do modelo de cada cidade, em % da soma dos pesos do modelo (cada coluna soma 100%). "\u2014": a vari\xE1vel n\xE3o entra naquele modelo.${resumo.curvasLiberadas ? " Clique no nome de uma vari\xE1vel para ver a curva: quanto cada categoria soma ou tira." : ""}</div>${seletor}${tabelaPesos}${resumo.curvasLiberadas ? "" : '<p class="sub" id="met-curvas-aviso">As curvas (quanto cada categoria soma ou tira) aparecem quando as edi\xE7\xF5es de todas as cidades esconderem as categorias com menos de 30 domic\xEDlios da amostra.</p>'}<ul class="avisos-modelo">${avisos.map((a5) => `<li>${a5}</li>`).join("")}</ul>`;
 }
 function ajustarQuadroQualidade(manifesto) {
   const quadro = $7("met-quadro-qualidade");
@@ -109331,8 +109450,50 @@ async function renderizarModeloCidades(el2, catalogo) {
       return modelo ? { id: d3.conjunto_id, nome: NOME_DOMINIO[d3.conjunto_id] ?? d3.nome, edicao: edicao.edicao, modelo } : null;
     })
   )).filter(Boolean);
-  el2.innerHTML = montarModeloCidadesHtml(resumoModeloCidades(cidades));
+  const resumo = resumoModeloCidades(cidades);
+  let ativo = componentesComPeso(resumo)[0];
+  const desenhar = () => {
+    el2.innerHTML = montarModeloCidadesHtml(resumo, ativo);
+  };
+  desenhar();
+  el2.addEventListener("click", (e70) => {
+    const botaoComp = e70.target.closest("#met-modelo-comp button[data-v]");
+    if (botaoComp) {
+      ativo = botaoComp.dataset.v;
+      desenhar();
+      el2.querySelector(`#met-modelo-comp button[data-v="${ativo}"]`)?.focus();
+      return;
+    }
+    const botaoCurva = e70.target.closest("button.link-curva");
+    if (botaoCurva) abrirCurva(dadosCurva(cidades, ativo, botaoCurva.dataset.variavel), botaoCurva);
+  });
   el2.dataset.pronto = "true";
+}
+function abrirCurva(dados, origem) {
+  const fundo = $7("met-curva-backdrop");
+  if (!fundo) return;
+  $7("met-curva-titulo").textContent = `${dados.rotulo}: ${CLAB9[dados.componente].toLowerCase()}`;
+  const notas = [
+    dados.continua ? "No territ\xF3rio, o valor \xE9 a m\xE9dia da \xE1rea de pondera\xE7\xE3o (AP); todos os hex\xE1gonos da AP recebem o mesmo ponto da curva." : 'Categoria com "sem curva" numa cidade: pouca amostra ali (escondida por sigilo) ou categoria que n\xE3o existe naquele modelo.',
+    "Por enquanto as categorias aparecem com o c\xF3digo do dicion\xE1rio do IBGE; os nomes entram na pr\xF3xima edi\xE7\xE3o do pacote."
+  ];
+  $7("met-curva-nota").innerHTML = notas.map((n3) => `<span>${n3}</span>`).join(" ");
+  fundo.removeAttribute("hidden");
+  desenharCurva($7("met-curva-grafico"), dados);
+  const fechar = () => {
+    fundo.setAttribute("hidden", "");
+    document.removeEventListener("keydown", tecla);
+    origem?.focus();
+  };
+  const tecla = (e70) => {
+    if (e70.key === "Escape") fechar();
+  };
+  $7("met-curva-fechar").onclick = fechar;
+  fundo.onclick = (e70) => {
+    if (e70.target === fundo) fechar();
+  };
+  document.addEventListener("keydown", tecla);
+  $7("met-curva-fechar").focus();
 }
 async function iniciarMetodologia() {
   const painel = $7("met-pipeline");
@@ -109351,7 +109512,7 @@ async function iniciarMetodologia() {
   ajustarQuadroQualidade(manifesto);
   await Promise.all([renderizarTextosAnalises(manifesto, edicao.origem), renderizarModeloCidades($7("met-modelo-cidades"), catalogo)]);
   if (["#medidas-de-qualidade", "#agrupamentos", "#cadastro-unico", "#modelo-em-cada-cidade"].includes(window.location.hash)) $7(window.location.hash.slice(1))?.scrollIntoView();
-  await renderizarRastreio($7("met-rastreio"), manifesto, edicao.origem, "a5b9748331677880e231a58c9505990b71dae735");
+  await renderizarRastreio($7("met-rastreio"), manifesto, edicao.origem, "6cac2d96da7b6aefb43e5ff5e0dd23f77b6e9155");
   renderizarInterna($7("met-interna"), modelo);
 }
 
