@@ -10,7 +10,10 @@ import { renderizarRespostaDiferenca, renderizarPainelDiferenca } from "./ui/dif
 import { renderizarPorque, renderizarComposicaoGrupo, renderizarSerieGrupo, renderizarCadunicoGrupo } from "./graficos/agrupamentos.js";
 import { valorHex, incertezaHex } from "./dados/calculo.js";
 import { componenteMaior } from "./dados/visaoGeral.js";
-import { valorMedidaQualidade, medidaConstante, TIPO_MEDIDA, dadosDeficitIncerteza, NOME_QUADRANTE } from "./dados/qualidade.js";
+import {
+  valorMedidaQualidade, medidaConstante, TIPO_MEDIDA, dadosDeficitIncerteza, NOME_QUADRANTE,
+  lerComponentesComModelo, temAjusteArea, componenteDoAjuste,
+} from "./dados/qualidade.js";
 import { criarMapa } from "./mapa/index.js";
 import { ligarPergunta, ajustesDaDiferenca } from "./ui/pergunta.js";
 import { ligarAmpliar } from "./ui/ampliar.js";
@@ -22,7 +25,7 @@ import { renderizarHistogramaQualidade, renderizarDispersao, renderizarComposica
 
 const NOME_MEDIDA_QUALIDADE = {
   incerteza: "Incerteza", qualidade_dado: "Qualidade do dado", ressalva_ap: "Ressalva da AP",
-  cv_ap: "Precisão da amostra (CV)", imputacao: "Parte imputada", estoque: "Mudança do estoque", hex_novo: "Hexágono novo",
+  cv_ap: "Precisão da amostra (CV)", ajuste_area: "Ajuste da área", imputacao: "Parte imputada", estoque: "Mudança do estoque", hex_novo: "Hexágono novo",
 };
 const CLAB = { total: "Total", coabitacao: "Coabitação", onus: "Ônus", precariedade: "Precariedade" };
 
@@ -40,12 +43,20 @@ export async function iniciarExplorador() {
   const { manifesto, totais, linhas, ap } = dados;
   const linhasArr = [...linhas.values()];
 
+  // Ajuste da área (contrato 1.4): só nos componentes que usam modelo (modelo.json).
+  const modelo = await carregarJSON(edicao.origem, "modelo.json").catch(() => null);
+  ap.componentesComModelo = lerComponentesComModelo(modelo);
+  const comAjuste = temAjusteArea(ap);
+
   const comAnalises = temAnalises(manifesto);
   let analises = null; // chegam depois do mapa principal
   const comunidades = dados.contornosFcu ? indexarComunidades(dados.contornosFcu) : null;
 
   const dock = $("f1-dock");
-  const loja = criarLoja(estadoInicial(manifesto));
+  const inicial = estadoInicial(manifesto);
+  // Medida guardada de uma edição que a tinha, aberta numa que não tem: volta para a incerteza.
+  if (inicial.medida_qualidade === "ajuste_area" && !comAjuste) inicial.medida_qualidade = "incerteza";
+  const loja = criarLoja(inicial);
   // Seam de teste (Playwright): seleciona um hexágono sem precisar simular o
   // clique no canvas do mapa. Não faz parte da API pública do explorador.
   window.__moradinhaSelecionarHex = (h3) => loja.definir({ selecionado: h3 });
@@ -68,7 +79,10 @@ export async function iniciarExplorador() {
   function ehMedidaConstante(id) {
     return medidaConstante(linhasArr, loja.obter().periodo, id, loja.obter().componente, ap);
   }
-  const { sincronizar: sincronizarPergunta } = ligarPergunta(elementosPergunta, manifesto, loja, ehMedidaConstante, () => analises?.diferenca?.periodo);
+  const { sincronizar: sincronizarPergunta } = ligarPergunta(
+    elementosPergunta, manifesto, loja, ehMedidaConstante, () => analises?.diferenca?.periodo,
+    (id) => id !== "ajuste_area" || comAjuste
+  );
 
   const elementosMapa = {
     deckA: $("f1-deckA"), deckB: $("f1-deckB"), divider: $("f1-divider"),
@@ -102,6 +116,7 @@ export async function iniciarExplorador() {
   }
 
   function rotuloLegenda(estado) {
+    if (estado.tema === "qualidade" && estado.medida_qualidade === "ajuste_area" && estado.componente === "total") return `${NOME_MEDIDA_QUALIDADE.ajuste_area} · Total (mostra a coabitação)`;
     if (estado.tema === "qualidade") return `${NOME_MEDIDA_QUALIDADE[estado.medida_qualidade]} · ${CLAB[estado.componente]}`;
     const unidade = estado.medida === "relativo" ? "relativo (% dos domicílios)" : "absoluto (domicílios)";
     if (estado.tema === "agrupamentos") return `Agrupamentos · ${CLAB[estado.componente]} · ${estado.medida}`;
@@ -177,8 +192,9 @@ export async function iniciarExplorador() {
       el.setAttribute("hidden", "");
       return;
     }
-    const isRel = estado.medida === "relativo";
-    const dec = isRel ? 1 : 0;
+    const ehAjuste = estado.tema === "qualidade" && estado.medida_qualidade === "ajuste_area";
+    const isRel = !ehAjuste && estado.medida === "relativo";
+    const dec = ehAjuste ? 2 : isRel ? 1 : 0;
     const unidade = isRel ? " %" : "";
     const [lo, hi] = faixa;
     el.textContent = `Filtro ativo: hexágonos entre ${lo.toLocaleString("pt-BR", { minimumFractionDigits: dec, maximumFractionDigits: dec })}${unidade} e ${
@@ -191,6 +207,21 @@ export async function iniciarExplorador() {
   // se somam): em vez de um mapa em branco, um aviso com o atalho para um componente.
   function renderizarAvisoMapa(estado) {
     const el = $("f1-aviso-mapa");
+    // Ajuste da área num componente sem modelo (hoje, a precariedade): não há ajuste.
+    const semModelo = estado.tema === "qualidade" && estado.medida_qualidade === "ajuste_area" && !ap.componentesComModelo.has(componenteDoAjuste(estado.componente));
+    if (semModelo) {
+      const alvo = ["onus", "coabitacao"].find((c) => ap.componentesComModelo.has(c));
+      el.hidden = false;
+      $("f1-aviso-mapa-txt").textContent = `${CLAB[componenteDoAjuste(estado.componente)]} não usa modelo nesta cidade: vale uma taxa única, sem ajuste da área.`;
+      const btn = $("f1-aviso-mapa-btn");
+      btn.hidden = !alvo;
+      if (alvo) {
+        btn.textContent = `Ver ${CLAB[alvo]}`;
+        btn.onclick = () => loja.definir({ componente: alvo, faixa_hist: [] });
+      }
+      return;
+    }
+    $("f1-aviso-mapa-btn").hidden = false;
     const semFaixa = estado.tema === "qualidade" && estado.medida_qualidade === "incerteza" && estado.componente === "total";
     el.hidden = !semFaixa;
     if (!semFaixa) return;

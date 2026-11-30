@@ -18,6 +18,8 @@ export const AJUDA_MEDIDA_QUALIDADE = Object.freeze({
     "O que mede: se a área de ponderação (AP, a menor área com amostra própria no Censo) do hexágono tem estimativa frágil. Como se calcula: a AP ganha ressalva quando o coeficiente de variação (CV, o erro da amostra dividido pela estimativa) passa de 30% ou quando a amostra não encontrou nenhum caso. Quando desconfiar: sempre que houver ressalva, o hexágono herda essa fragilidade.",
   cv_ap:
     "O que mede: a precisão da amostra do Censo na área de ponderação (AP) do hexágono. Como se calcula: coeficiente de variação (CV), o erro-padrão da estimativa direta da AP dividido pela própria estimativa, em %. Quando desconfiar: acima de 30%, o limiar do protocolo.",
+  ajuste_area:
+    "O que mede: se, na área de ponderação (AP) do hexágono, o modelo previu mais ou menos déficit do que a amostra do Censo 2022 mediu. Como se calcula: domicílios em déficit medidos pela amostra ÷ domicílios previstos pelo modelo na AP; todos os hexágonos da AP são multiplicados por esse número. 0,85 quer dizer que a amostra mediu 85% do que o modelo previu. Abaixo de 1, o modelo previu a mais; acima, a menos. Só existe nos componentes que usam modelo (com Total, mostra a coabitação). No ônus, modelo e amostra contam quem pode ter ônus. Quando desconfiar: o modelo do mapa aprendeu também com a própria área, então numa área nova o erro tende a ser maior; e ajuste longe de 1 também pode ser imprecisão da amostra (veja o CV, coeficiente de variação, da AP).",
   imputacao:
     "O que mede: quanto do hexágono foi preenchido com informação de fora da sua área de ponderação (AP). Como se calcula: a parte dos domicílios de 2022 cujo bloco veio da reconstrução além da AP (município, conjunto ou divisão igual). Quando desconfiar: acima de 30% (0,3), boa parte do número não vem da própria área.",
   estoque:
@@ -31,6 +33,7 @@ const NOME_COMPLETO_MEDIDA = {
   qualidade_dado: "Qualidade do dado",
   ressalva_ap: "Ressalva da área de ponderação",
   cv_ap: "Precisão da amostra na AP (CV)",
+  ajuste_area: "Ajuste da área (amostra ÷ modelo)",
   imputacao: "Parte imputada",
   estoque: "Mudança do estoque desde 2022",
   hex_novo: "Hexágono novo",
@@ -41,6 +44,7 @@ const ROTULO_MEDIDA_QUALIDADE = {
   qualidade_dado: "Qualidade do dado — se o hexágono tem estimativa plena, parcialmente em sigilo ou sem dado.",
   ressalva_ap: "Ressalva da área de ponderação — a AP do hexágono tem CV acima de 30% ou não tem estimativa direta.",
   cv_ap: "Precisão da amostra na AP — coeficiente de variação da estimativa direta da AP.",
+  ajuste_area: "Ajuste da área — amostra do Censo ÷ previsão do modelo na AP, em 2022; abaixo de 1 o modelo previu a mais, acima, a menos.",
   imputacao: "Parte imputada pela cascata — fração dos domicílios de 2022 cujo bloco veio da reconstrução além da AP.",
   estoque: "Mudança do estoque desde 2022 — razão do estoque do período sobre o de 2022.",
   hex_novo: "Hexágono novo no período — hexágono sem domicílio em 2022, absorvido depois.",
@@ -50,6 +54,7 @@ const NOME_MEDIDA_QUALIDADE = {
   qualidade_dado: "Dado",
   ressalva_ap: "Ressalva AP",
   cv_ap: "CV da AP",
+  ajuste_area: "Ajuste",
   imputacao: "Imputada",
   estoque: "Estoque",
   hex_novo: "Novo",
@@ -73,8 +78,9 @@ export function ajustesDaDiferenca(estado, periodo) {
 /**
  * @param {(id:string)=>boolean} medidaConstante devolve true quando a medida é constante no período corrente
  * @param {() => (string|undefined)} [periodoDiferenca] ano do Cadastro Único, quando o pacote o compara
+ * @param {(id:string)=>boolean} [medidaDisponivel] false esconde a medida (o pacote não a traz)
  */
-export function ligarPergunta(elementos, manifesto, loja, medidaConstante, periodoDiferenca = () => undefined) {
+export function ligarPergunta(elementos, manifesto, loja, medidaConstante, periodoDiferenca = () => undefined, medidaDisponivel = () => true) {
   elementos.selPeriodo.innerHTML = manifesto.periodos.map((p) => `<option value="${p.id}">${p.rotulo}</option>`).join("");
   // Acréscimo F: "comparar com" oferece outro período OU outro componente (mesmo período).
   elementos.selComparar.innerHTML =
@@ -136,7 +142,7 @@ export function ligarPergunta(elementos, manifesto, loja, medidaConstante, perio
     elementos.ctlMedidaQualidade.hidden = !qualidade;
     const expl = qualidade ? ROTULO_MEDIDA_QUALIDADE[estado.medida_qualidade] ?? "" : "";
     elementos.explicacaoMedidaQualidade.textContent = expl;
-    seletorMedida.sincronizar(estado.medida_qualidade, (id) => (medidaConstante ? medidaConstante(id) : false));
+    seletorMedida.sincronizar(estado.medida_qualidade, (id) => (medidaConstante ? medidaConstante(id) : false), medidaDisponivel);
 
     elementos.question.textContent = textoPergunta(estado, manifesto);
   }
@@ -221,12 +227,13 @@ function montarSeletorMedida(botao, aoEscolher) {
     if (!lista.hidden && !ctl.contains(e.target)) fechar();
   });
 
-  function sincronizar(atual, ehConstante) {
+  function sincronizar(atual, ehConstante, disponivel = () => true) {
     botao.innerHTML = `<span class="mq-rot">${NOME_MEDIDA_QUALIDADE[atual] ?? atual}</span><span aria-hidden="true"> ▾</span>`;
     botao.dataset.v = atual;
     botao.title = `${NOME_COMPLETO_MEDIDA[atual] ?? ""} — ${ROTULO_MEDIDA_QUALIDADE[atual] ?? ""}`;
     botao.setAttribute("aria-label", `Medida de qualidade: ${NOME_COMPLETO_MEDIDA[atual] ?? atual}`);
     lista.querySelectorAll(".mq-opcao").forEach((op) => {
+      op.parentElement.hidden = !disponivel(op.dataset.v);
       const constante = ehConstante(op.dataset.v);
       op.disabled = constante;
       op.title = constante ? "igual em todos os hexágonos neste período" : "";

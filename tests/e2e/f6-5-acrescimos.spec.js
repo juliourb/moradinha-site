@@ -200,7 +200,8 @@ test.describe("D: (?) em cada opção do seletor de medida de qualidade", () => 
     await expect(lista).toBeVisible();
     const itens = lista.locator("li");
     const n = await itens.count();
-    expect(n).toBe(7);
+    // 8 medidas; o "Ajuste da área" (pacote 1.4) fica escondido nos pacotes que não o trazem.
+    expect(n).toBe(8);
     for (let i = 0; i < n; i++) {
       const ajuda = itens.nth(i).locator("button.ajuda");
       await expect(ajuda).toHaveCount(1);

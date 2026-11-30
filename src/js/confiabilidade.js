@@ -12,6 +12,7 @@ import { renderizarFjp } from "./ui/fjp.js";
 import { rotuloMarca, rotuloFonteEstoque } from "./util/marcas.js";
 import { rotulo } from "./util/rotulos.js";
 import { formatar, formatarPercentual, rotuloCurto } from "./util/formato.js";
+import { urlDaPaginaIrma } from "./util/endereco.js";
 
 const NOME_INDICADOR_FJP = { total: "Total", habitacao_precaria: "Habitação precária", precariedade: "Precariedade", coabitacao: "Coabitação", onus: "Ônus excessivo com aluguel", domicilios: "Domicílios" };
 
@@ -305,7 +306,7 @@ export function graficoDobras(dobras) {
 }
 
 /** Monta o HTML dos blocos do modelo — função pura (testável sem DOM). */
-export function montarModeloHtml(modeloComponenteBruto) {
+export function montarModeloHtml(modeloComponenteBruto, enderecoModeloCidades = null) {
   const m = blocoModelo(modeloComponenteBruto);
 
   if (!m.usado) {
@@ -317,7 +318,10 @@ export function montarModeloHtml(modeloComponenteBruto) {
   const calibResp = `inclinação ${formatar(m.calibracao.inclinacao, 2)} (IC ${formatar(m.calibracao.ic_inclinacao?.[0], 2)}–${formatar(m.calibracao.ic_inclinacao?.[1], 2)})${renderizarCalibracaoDecis(m.calibracao.decis)}`;
   const viesResp = renderizarViesComDestaque(m.vies);
   // N15/B1: as curvas ficam recolhidas, sem as linhas cruas — só a nota e a importância (pendência F7).
-  const curvasResp = `<div class="sub">Os nomes das categorias entram na próxima edição (pendência F7).</div><div class="sub" style="margin-top:6px">Importância: ${formatarListaImportancia(m.importancia)}</div>`;
+  const linkCidades = enderecoModeloCidades
+    ? `<div class="sub" style="margin-top:6px"><a class="link-modelo-cidades" href="${attr(enderecoModeloCidades)}">O modelo em cada cidade: treino e peso das variáveis, Maceió e São Paulo lado a lado (Metodologia)</a></div>`
+    : "";
+  const curvasResp = `<div class="sub">Os nomes das categorias entram na próxima edição (pendência F7).</div><div class="sub" style="margin-top:6px">Importância: ${formatarListaImportancia(m.importancia)}</div>${linkCidades}`;
   const confiancaResp = `${graficoDobras(m.confianca.dobras)}Moran dos resíduos I=${formatar(m.confianca.moran_residuos?.I, 2)} (p=${formatar(m.confianca.moran_residuos?.p, 2)}) · cobertura (d): modelo ${formatarPercentual(m.confianca.cobertura_d?.modelo * 100, 0)}, base ${formatarPercentual(m.confianca.cobertura_d?.base * 100, 0)}`;
 
   const respostas = { ganho: ganhoResp, ordem: ordemResp, calibracao: calibResp, vies: viesResp, curvas: curvasResp, confianca: confiancaResp };
@@ -325,7 +329,7 @@ export function montarModeloHtml(modeloComponenteBruto) {
 }
 
 function renderizarModelo(el, modeloComponenteBruto) {
-  el.innerHTML = montarModeloHtml(modeloComponenteBruto);
+  el.innerHTML = montarModeloHtml(modeloComponenteBruto, `${urlDaPaginaIrma("metodologia.html")}#modelo-em-cada-cidade`);
   instalarAjudas(el);
   ligarDicaPorAtributos(el);
 }

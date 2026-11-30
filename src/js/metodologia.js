@@ -1,9 +1,11 @@
 // Composição da aba Metodologia (SPEC_F4, grafo em grupos pela SPEC_F6 B4/N18).
-import { carregarJSON, carregarBinario, carregarTexto, escolherDominioEEdicao, temAnalises, temDiferenca } from "./dados/pacote.js";
+import { carregarJSON, carregarBinario, carregarTexto, escolherDominioEEdicao, temAnalises, temDiferenca, contratoAoMenos } from "./dados/pacote.js";
 import {
   layoutCamadasEmColunas, parametrosDominio, linhasRastreio, agruparPipeline, arestasEntreGrupos, pipelineDoGrupo,
-  ID_NO_EXPORTACAO, CLAB, COMPONENTES_MODELO,
+  ID_NO_EXPORTACAO, CLAB, COMPONENTES_MODELO, resumoModeloCidades,
 } from "./dados/metodologia.js";
+import { dominiosPublicos } from "./dados/catalogo.js";
+import { NOME_DOMINIO } from "./ui/diferenca.js";
 import { analisarYamlSimples } from "./util/yamlSimples.js";
 import { sha256Hex } from "./util/hash.js";
 import { textoGeorreferenciadas } from "./dados/diferenca.js";
@@ -383,6 +385,97 @@ async function renderizarTextosAnalises(manifesto, origem) {
   caixa.dataset.pronto = "true";
 }
 
+/**
+ * "O modelo em cada cidade" — função pura (testável sem DOM). Tudo vem do
+ * modelo.json da edição padrão de cada cidade.
+ */
+export function montarModeloCidadesHtml(resumo) {
+  const { treino, colunas, variaveis } = resumo;
+  if (!treino.length) return `<p class="empty">Nenhuma cidade com modelo publicado.</p>`;
+  const fmtInt = (v) => (v == null ? "—" : formatar(v, 0));
+  const linhasTreino = treino
+    .map((t) => {
+      const desenho = t.usado
+        ? `${escapar(t.desenho)}: ${fmtInt(t.nVariaveis)} variáveis${t.nContinuas ? `, ${fmtInt(t.nContinuas)} delas do território` : ""}`
+        : `<b>sem modelo</b> (vale a taxa única). Testado: ${escapar(t.desenho)}. Motivo: ${escapar(t.motivo)}`;
+      const motor = t.motor ? `${escapar(String(t.motor).toUpperCase())}${t.versao ? ` ${escapar(t.versao)}` : ""}` : "—";
+      return `<tr data-componente="${t.componente}" data-cidade="${escapar(t.cidadeId)}"><th scope="row">${CLAB[t.componente]}</th><td>${escapar(t.cidade)}</td><td>${desenho}</td><td class="num">${fmtInt(t.domicilios)}</td><td class="num">${fmtInt(t.areas)}</td><td class="num">${fmtInt(t.dobras)}</td><td>${motor}</td></tr>`;
+    })
+    .join("");
+  const tabelaTreino = `<div class="tabela-rolavel"><table class="ponte" id="met-modelo-treino"><thead><tr><th>Componente</th><th>Cidade</th><th>Desenho usado</th><th>Domicílios da amostra no treino</th><th>Áreas de ponderação</th><th>Partes da validação</th><th>Motor e versão</th></tr></thead><tbody>${linhasTreino}</tbody></table></div>`;
+
+  const celula = (v) =>
+    v == null
+      ? `<td class="num vazio">—</td>`
+      : `<td class="num"><span class="peso-barra" style="--w:${Math.max(0, Math.min(100, v)).toFixed(1)}%"></span>${v < 0.1 ? "< 0,1" : formatar(v, 1)}%</td>`;
+  const somaTerritorio = {};
+  for (const c of colunas) {
+    const t = variaveis.filter((v) => v.territorio && v.pesos[c.id] != null);
+    somaTerritorio[c.id] = t.length ? t.reduce((s, v) => s + v.pesos[c.id], 0) : null;
+  }
+  const temTerritorio = Object.values(somaTerritorio).some((v) => v != null);
+  const linhasPeso = variaveis
+    .map((v) => `<tr data-variavel="${escapar(v.variavel)}"${v.territorio ? ' class="territorio"' : ""}><th scope="row">${escapar(v.rotulo)}${v.territorio ? ` <span class="sub">(território)</span>` : ""}</th>${colunas.map((c) => celula(v.pesos[c.id])).join("")}</tr>`)
+    .join("");
+  const linhaSoma = temTerritorio
+    ? `<tr class="soma-territorio"><th scope="row">território, soma</th>${colunas.map((c) => celula(somaTerritorio[c.id])).join("")}</tr>`
+    : "";
+  const cabecalhoGrupos = [];
+  for (const c of colunas) {
+    const ultimo = cabecalhoGrupos.at(-1);
+    if (ultimo?.componente === c.componente) ultimo.n++;
+    else cabecalhoGrupos.push({ componente: c.componente, n: 1 });
+  }
+  const tabelaPesos = colunas.length
+    ? `<div class="tabela-rolavel"><table class="ponte tabela-pesos" id="met-modelo-pesos"><thead><tr><th rowspan="2">Variável</th>${cabecalhoGrupos.map((g) => `<th colspan="${g.n}" scope="colgroup">${CLAB[g.componente]}</th>`).join("")}</tr><tr>${colunas.map((c) => `<th scope="col">${escapar(c.cidade)}</th>`).join("")}</tr></thead><tbody>${linhasPeso}${linhaSoma}</tbody></table></div>`
+    : `<p class="empty">Nenhum componente usa modelo.</p>`;
+
+  // Avisos de leitura. A frase das variáveis diferentes só aparece quando os conjuntos diferem.
+  const avisos = [
+    "No ônus, o modelo prevê quem <b>pode ter</b> ônus (inquilino em área urbana, com renda do domicílio até 3 salários mínimos), não quem gasta mais de 30% da renda com aluguel: essa parte é feita depois, pela parte com ônus de cada área.",
+  ];
+  for (const componente of COMPONENTES_MODELO) {
+    const usados = treino.filter((t) => t.componente === componente && t.usado);
+    if (usados.length > 1 && new Set(usados.map((t) => t.nVariaveis)).size > 1) {
+      avisos.push(`Os pesos não se comparam direto entre cidades quando as variáveis diferem: ${CLAB[componente].toLowerCase()} usa ${usados.map((t) => `${fmtInt(t.nVariaveis)} em ${escapar(t.cidade)}`).join(" e ")}. Uma variável a mais divide o peso com as outras.`);
+    }
+  }
+  avisos.push("Peso não é causa: diz quanto o modelo usa a variável para separar os domicílios com déficit dos sem déficit, não que ela provoque o déficit.");
+  avisos.push("Na coabitação, a espécie do domicílio inclui o cômodo, que faz parte da própria definição do déficit; parte do peso dessa variável vem daí.");
+  if (variaveis.some((v) => /\bFCU\b/.test(v.rotulo))) avisos.push("FCU: favelas e comunidades urbanas, na delimitação do IBGE (Instituto Brasileiro de Geografia e Estatística).");
+  return `<h4>Treino</h4><div class="como-ler">Partes da validação: as áreas de ponderação são divididas em grupos; cada grupo fica uma vez de fora do treino e serve de prova. Os números da prova estão em Confiabilidade.</div>${tabelaTreino}<h4 style="margin-top:14px">Peso das variáveis</h4><div class="como-ler">Quanto cada variável pesa dentro de cada modelo, em % da soma dos pesos do modelo (cada coluna soma 100%). "—": a variável não entra naquele modelo.</div>${tabelaPesos}<ul class="avisos-modelo">${avisos.map((a) => `<li>${a}</li>`).join("")}</ul><p class="sub">As curvas (quanto cada categoria soma ou tira) entram quando o pacote trouxer o nome de cada categoria.</p>`;
+}
+
+/** Quadro das medidas de qualidade: esconde as que o pacote não traz e acerta a contagem no texto. */
+function ajustarQuadroQualidade(manifesto) {
+  const quadro = $("met-quadro-qualidade");
+  if (!quadro) return;
+  quadro.querySelectorAll("tr[data-contrato-min]").forEach((tr) => {
+    if (!contratoAoMenos(manifesto, tr.dataset.contratoMin)) tr.remove();
+  });
+  const n = quadro.querySelectorAll("tbody tr").length;
+  const PALAVRA = { 6: "seis", 7: "sete", 8: "oito", 9: "nove", 10: "dez" };
+  const el = $("met-n-medidas");
+  if (el) el.textContent = PALAVRA[n] ?? String(n);
+}
+
+/** Lê o modelo.json da edição padrão de cada cidade pública e monta a seção. */
+async function renderizarModeloCidades(el, catalogo) {
+  if (!el) return;
+  const cidades = (
+    await Promise.all(
+      dominiosPublicos(catalogo).map(async (d) => {
+        const edicao = d.edicoes.find((e) => e.padrao) ?? d.edicoes[0];
+        if (!edicao) return null;
+        const modelo = await carregarJSON(edicao.origem, "modelo.json").catch(() => null);
+        return modelo ? { id: d.conjunto_id, nome: NOME_DOMINIO[d.conjunto_id] ?? d.nome, edicao: edicao.edicao, modelo } : null;
+      })
+    )
+  ).filter(Boolean);
+  el.innerHTML = montarModeloCidadesHtml(resumoModeloCidades(cidades));
+  el.dataset.pronto = "true";
+}
+
 export async function iniciarMetodologia() {
   const painel = $("met-pipeline");
   if (!painel) return;
@@ -399,10 +492,11 @@ export async function iniciarMetodologia() {
 
   renderizarPipeline(painel, pipeline, manifesto, config);
   renderizarParametros($("met-parametros"), manifesto);
-  await renderizarTextosAnalises(manifesto, edicao.origem);
+  ajustarQuadroQualidade(manifesto);
+  await Promise.all([renderizarTextosAnalises(manifesto, edicao.origem), renderizarModeloCidades($("met-modelo-cidades"), catalogo)]);
   // Chegada pelo link "Como cada medida funciona" (Resultados): o grafo, desenhado
   // acima do quadro, muda a altura da página; rola de novo até o quadro.
-  if (["#medidas-de-qualidade", "#agrupamentos", "#cadastro-unico"].includes(window.location.hash)) $(window.location.hash.slice(1))?.scrollIntoView();
+  if (["#medidas-de-qualidade", "#agrupamentos", "#cadastro-unico", "#modelo-em-cada-cidade"].includes(window.location.hash)) $(window.location.hash.slice(1))?.scrollIntoView();
   await renderizarRastreio($("met-rastreio"), manifesto, edicao.origem, __VERSAO_SITE__);
   renderizarInterna($("met-interna"), modelo);
 }

@@ -235,3 +235,70 @@ export function linhasRastreio(manifesto) {
     arquivos: Object.entries(manifesto.arquivos).map(([nome, hashEsperado]) => ({ nome, hashEsperado })),
   };
 }
+
+// ---------------------------------------------------------------------------
+// "O modelo em cada cidade" (pedido de Julio, 30/11): treino e peso das
+// variáveis, lidos do modelo.json da edição padrão de cada cidade. Nenhum
+// número escrito à mão: contagens, pesos e parâmetros vêm do pacote.
+
+/** Nome do desenho pelo prefixo da configuração (e3 = só a casa; e4 = casa e entorno). */
+export const NOME_DESENHO = Object.freeze({ e3: "casa", e4: "casa + entorno" });
+
+export function nomeDesenho(configuracao) {
+  const prefixo = String(configuracao ?? "").split("_")[0];
+  return NOME_DESENHO[prefixo] ?? String(configuracao ?? "—");
+}
+
+/** Variável contínua: as curvas trazem faixas, "(a, b]", em vez de códigos de categoria. */
+export function variaveisContinuas(curvas) {
+  const s = new Set();
+  for (const c of curvas ?? []) if (/^[([]/.test(String(c.rotulo ?? "").trim())) s.add(c.variavel);
+  return s;
+}
+
+/**
+ * Resumo por cidade e componente, para as tabelas da Metodologia.
+ * @param {Array<{id:string, nome:string, edicao:string, modelo:object}>} cidades
+ */
+export function resumoModeloCidades(cidades, componentes = COMPONENTES_MODELO) {
+  const treino = [];
+  for (const componente of componentes) {
+    for (const cidade of cidades) {
+      const m = cidade.modelo?.[componente];
+      if (!m) continue;
+      const continuas = variaveisContinuas(m.curvas);
+      const variaveis = (m.importancia ?? []).map((i) => i.variavel);
+      treino.push({
+        componente, cidade: cidade.nome, cidadeId: cidade.id, edicao: cidade.edicao,
+        usado: m.usado === true, motivo: m.motivo ?? "", desenho: nomeDesenho(m.configuracao), configuracao: m.configuracao,
+        nVariaveis: variaveis.length, nContinuas: variaveis.filter((v) => continuas.has(v)).length,
+        domicilios: m.treino?.n_domicilios ?? null, areas: m.treino?.n_aps ?? null, dobras: m.treino?.dobras ?? null,
+        motor: m.treino?.motor ?? null, versao: m.treino?.versao ?? null,
+      });
+    }
+  }
+
+  // Peso: % da soma das importâncias dentro de cada modelo (como em Confiabilidade).
+  const colunas = [];
+  const linhas = new Map();
+  for (const componente of componentes) {
+    for (const cidade of cidades) {
+      const m = cidade.modelo?.[componente];
+      if (!m?.usado || !m.importancia?.length) continue;
+      const col = `${componente}|${cidade.id}`;
+      colunas.push({ id: col, componente, cidade: cidade.nome, cidadeId: cidade.id });
+      const soma = m.importancia.reduce((s, i) => s + (i.valor ?? 0), 0);
+      const continuas = variaveisContinuas(m.curvas);
+      for (const i of m.importancia) {
+        if (!linhas.has(i.variavel)) linhas.set(i.variavel, { variavel: i.variavel, rotulo: i.rotulo, territorio: false, pesos: {} });
+        const l = linhas.get(i.variavel);
+        l.territorio ||= continuas.has(i.variavel);
+        l.pesos[col] = soma > 0 ? (100 * (i.valor ?? 0)) / soma : null;
+      }
+    }
+  }
+  // Variáveis do domicílio primeiro, depois as do território; dentro de cada grupo, pelo maior peso.
+  const maior = (l) => Math.max(...Object.values(l.pesos).filter((v) => v != null), 0);
+  const ordenadas = [...linhas.values()].sort((a, b) => Number(a.territorio) - Number(b.territorio) || maior(b) - maior(a));
+  return { treino, colunas, variaveis: ordenadas };
+}
