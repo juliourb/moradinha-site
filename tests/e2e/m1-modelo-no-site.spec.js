@@ -112,7 +112,47 @@ test.describe("Metodologia: O modelo em cada cidade", () => {
     await expect(page.locator('#met-quadro-qualidade tr[data-medida="ajuste_area"]')).toHaveCount(1);
     await page.locator("#modelo-em-cada-cidade").scrollIntoViewIfNeeded();
     await page.locator("#met-modelo-cidades").screenshot({ path: join(PASTA, "metodologia-modelo-em-cada-cidade.png") });
+
+    // um componente por vez
+    await expect(page.locator("#met-modelo-cidades")).toContainText("cômodo");
+    await page.click('#met-modelo-comp button[data-v="onus"]');
+    await expect(page.locator("#met-modelo-cidades")).toContainText("pode ter ônus");
+    await expect(page.locator("#met-modelo-pesos")).toHaveAttribute("data-componente", "onus");
+    await expect(page.locator("#met-modelo-pesos thead th")).toHaveCount(3);
+    await page.locator("#met-modelo-cidades").screenshot({ path: join(PASTA, "metodologia-pesos-onus.png") });
+
+    // a416a54 ainda tem a máscara D17 por peso: sem curva (E86)
+    await expect(page.locator("button.link-curva")).toHaveCount(0);
+    await expect(page.locator("#met-curvas-aviso")).toBeVisible();
     await page.locator("#met-quadro-qualidade").screenshot({ path: join(PASTA, "metodologia-quadro-qualidade.png") });
+    const r = await new AxeBuilder({ page }).include("#met-modelo-cidades").analyze();
+    expect(r.violations.filter((v) => ["serious", "critical"].includes(v.impact))).toEqual([]);
+    expect(erros).toEqual([]);
+  });
+
+  test("pop-up da curva com modelo.json que declara a máscara por domicílios (simulado)", async ({ page }) => {
+    const erros = observarErros(page);
+    await page.route("**/modelo.json", async (rota) => {
+      const r = await rota.fetch();
+      const m = await r.json();
+      await rota.fulfill({ response: r, json: { ...m, mascara_d17: "domicilios" } });
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/metodologia.html?dominio=al_rm_maceio&edicao=a416a54");
+    await page.waitForSelector('#met-modelo-cidades[data-pronto="true"]', { timeout: 40000 });
+    await page.click('#met-modelo-comp button[data-v="onus"]');
+    // pop-up da curva: categorias (espécie) e território (luz noturna, só Maceió)
+    await page.click('button.link-curva[data-variavel="d0200"]');
+    await expect(page.locator("#met-curva-backdrop")).toBeVisible();
+    await expect(page.locator('#met-curva-grafico svg[data-grafico="curva-modelo"] rect')).not.toHaveCount(0);
+    await expect(page.locator("#met-curva-dialog .ajuda")).toHaveCount(1);
+    await page.locator("#met-curva-dialog").screenshot({ path: join(PASTA, "metodologia-curva-especie-onus.png") });
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#met-curva-backdrop")).toBeHidden();
+    await page.click('button.link-curva[data-variavel="luz_allangle"]');
+    await expect(page.locator("#met-curva-grafico .curva-legenda span")).toHaveCount(2); // 1 cidade (span + amostra de cor)
+    await page.locator("#met-curva-dialog").screenshot({ path: join(PASTA, "metodologia-curva-luz-onus.png") });
+    await page.click("#met-curva-fechar");
     const r = await new AxeBuilder({ page }).include("#met-modelo-cidades").analyze();
     expect(r.violations.filter((v) => ["serious", "critical"].includes(v.impact))).toEqual([]);
     expect(erros).toEqual([]);
