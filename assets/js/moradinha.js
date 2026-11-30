@@ -108843,7 +108843,8 @@ function resumoModeloCidades(cidades, componentes = COMPONENTES_MODELO2) {
   return { treino, colunas, variaveis: ordenadas, curvasLiberadas };
 }
 function curvasComMascaraPorDomicilios(modelo) {
-  return modelo?.mascara_d17 === "domicilios";
+  const usados = Object.values(modelo ?? {}).filter((m4) => m4?.usado === true);
+  return usados.length > 0 && usados.every((m4) => m4.mascara_d17 === "domicilios");
 }
 function limitesFaixa(rotulo2) {
   const m4 = String(rotulo2 ?? "").trim().match(/^[([]\s*([^,]+?)\s*,\s*([^)\]]+?)\s*[)\]]$/);
@@ -109512,7 +109513,7 @@ async function iniciarMetodologia() {
   ajustarQuadroQualidade(manifesto);
   await Promise.all([renderizarTextosAnalises(manifesto, edicao.origem), renderizarModeloCidades($7("met-modelo-cidades"), catalogo)]);
   if (["#medidas-de-qualidade", "#agrupamentos", "#cadastro-unico", "#modelo-em-cada-cidade"].includes(window.location.hash)) $7(window.location.hash.slice(1))?.scrollIntoView();
-  await renderizarRastreio($7("met-rastreio"), manifesto, edicao.origem, "6cac2d96da7b6aefb43e5ff5e0dd23f77b6e9155");
+  await renderizarRastreio($7("met-rastreio"), manifesto, edicao.origem, "6bb5155ae4d3b571d80dd71ff5721cebf1197c6b");
   renderizarInterna($7("met-interna"), modelo);
 }
 

@@ -65,7 +65,8 @@ describe("O modelo em cada cidade", () => {
     expect(r.curvasLiberadas).toBe(false);
     expect(doc.querySelectorAll("button.link-curva")).toHaveLength(0);
     expect(doc.querySelector("#met-curvas-aviso")).not.toBeNull();
-    const liberado = resumoModeloCidades(CIDADES.map((c) => ({ ...c, modelo: { ...c.modelo, mascara_d17: "domicilios" } })));
+    const marcar = (m) => Object.fromEntries(Object.entries(m).map(([k, v]) => [k, { ...v, mascara_d17: "domicilios" }]));
+    const liberado = resumoModeloCidades(CIDADES.map((c) => ({ ...c, modelo: marcar(c.modelo) })));
     expect(liberado.curvasLiberadas).toBe(true);
     const docL = new DOMParser().parseFromString(`<div>${montarModeloCidadesHtml(liberado, "onus")}</div>`, "text/html");
     expect(docL.querySelectorAll("button.link-curva")).toHaveLength(11);
