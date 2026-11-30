@@ -16,6 +16,7 @@ export const MEDIDAS_QUALIDADE = [
   "qualidade_dado",
   "ressalva_ap",
   "cv_ap",
+  "ajuste_area",
   "imputacao",
   "estoque",
   "hex_novo",

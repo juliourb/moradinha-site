@@ -56,6 +56,11 @@ incerteza declarada. Quanto déficit há só se diz para o domínio; o mapa diz 
 </section>
 </div>
 
+### O modelo em cada cidade {#modelo-em-cada-cidade}
+
+<div class="como-ler">O modelo usado em 2022 por cidade, lido da edição padrão de cada uma: com quantos domicílios da amostra do Censo ele aprendeu, que desenho foi usado em cada componente e quanto pesa cada variável. O EBM (Explainable Boosting Machine) é um modelo que soma uma contribuição por característica do domicílio ou do território; o peso diz quanto cada característica conta nessa soma. Como cada modelo se saiu nos testes está em Confiabilidade.</div>
+<div id="met-modelo-cidades"><p class="empty">Carregando os modelos…</p></div>
+
 {{< include textos/metodologia/qualidade.qmd >}}
 
 ::: {#met-analises}

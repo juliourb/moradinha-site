@@ -230,6 +230,17 @@ export async function carregarPacoteCompleto(origem) {
   return { manifesto, totais, qualidade, linhas, ap, contornosAp, contornosMunicipios, contornosFcu, contornosRecortes };
 }
 
+/** O contrato do pacote é ao menos `minimo` ("1.4" ≥ "1.3"; compara número a número)? */
+export function contratoAoMenos(manifesto, minimo) {
+  const a = String(manifesto?.contrato ?? "0").split(".").map(Number);
+  const b = String(minimo).split(".").map(Number);
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const d = (a[i] ?? 0) - (b[i] ?? 0);
+    if (d !== 0) return d > 0;
+  }
+  return true;
+}
+
 /** O pacote traz agrupamentos e Cadastro Único (contrato 1.2)? */
 export function temAnalises(manifesto) {
   const arquivos = manifesto?.arquivos ?? {};

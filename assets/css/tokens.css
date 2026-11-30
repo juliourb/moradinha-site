@@ -735,3 +735,19 @@ table.conta-area tr.ajuste th, table.conta-area tr.ajuste td { font-weight: 700;
 table.conta-area tr.resultado th, table.conta-area tr.resultado td { font-weight: 700; border-top: 2px solid var(--ink); }
 table.conta-area .alerta { color: var(--crit); }
 .nota-conta { font-size: 11px; color: var(--muted); margin: 2px 0 4px; line-height: 1.35; }
+
+/* Ajuste da área no tema Qualidade (legenda com faixas fixas) */
+.legend-ajuste .legend-row .faixa .sub { color: var(--muted); }
+.legend .note a { color: var(--accent); }
+
+/* Metodologia: O modelo em cada cidade */
+table.ponte.tabela-pesos { min-width: 560px; }
+table.ponte.tabela-pesos thead th { font-size: 12px; color: var(--muted) !important; text-align: right; }
+table.ponte.tabela-pesos thead th:first-child { text-align: left; }
+table.ponte.tabela-pesos thead th[scope="colgroup"] { text-align: center; border-bottom: 1px solid var(--line); }
+table.ponte.tabela-pesos td.num { text-align: right; position: relative; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.ponte.tabela-pesos td.vazio { color: var(--muted) !important; }
+table.ponte.tabela-pesos .peso-barra { display: inline-block; vertical-align: middle; width: calc(var(--w) * 0.6); max-width: 60px; height: 8px; margin-right: 6px; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 2px; }
+table.ponte.tabela-pesos tr.soma-territorio th, table.ponte.tabela-pesos tr.soma-territorio td { border-top: 2px solid var(--line); font-weight: 600; }
+#met-modelo-treino td.num { text-align: right; font-variant-numeric: tabular-nums; }
+ul.avisos-modelo { margin: 10px 0 4px; padding-left: 18px; font-size: 13px; line-height: 1.45; }
