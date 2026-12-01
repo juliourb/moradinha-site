@@ -350,8 +350,8 @@ var require_earcut = __commonJS({
     function onSegment(p4, q4, r3) {
       return q4.x <= Math.max(p4.x, r3.x) && q4.x >= Math.min(p4.x, r3.x) && q4.y <= Math.max(p4.y, r3.y) && q4.y >= Math.min(p4.y, r3.y);
     }
-    function sign2(num) {
-      return num > 0 ? 1 : num < 0 ? -1 : 0;
+    function sign2(num2) {
+      return num2 > 0 ? 1 : num2 < 0 ? -1 : 0;
     }
     function intersectsPolygon(a5, b12) {
       var p4 = a5;
@@ -3657,39 +3657,39 @@ function unsignedBigNumToString(a5) {
 }
 var BN = class _BN {
   /** @nocollapse */
-  static new(num, isSigned) {
+  static new(num2, isSigned) {
     switch (isSigned) {
       case true:
-        return new SignedBigNum(num);
+        return new SignedBigNum(num2);
       case false:
-        return new UnsignedBigNum(num);
+        return new UnsignedBigNum(num2);
     }
-    switch (num.constructor) {
+    switch (num2.constructor) {
       case Int8Array:
       case Int16Array:
       case Int32Array:
       case BigInt64Array:
-        return new SignedBigNum(num);
+        return new SignedBigNum(num2);
     }
-    if (num.byteLength === 16) {
-      return new DecimalBigNum(num);
+    if (num2.byteLength === 16) {
+      return new DecimalBigNum(num2);
     }
-    return new UnsignedBigNum(num);
+    return new UnsignedBigNum(num2);
   }
   /** @nocollapse */
-  static signed(num) {
-    return new SignedBigNum(num);
+  static signed(num2) {
+    return new SignedBigNum(num2);
   }
   /** @nocollapse */
-  static unsigned(num) {
-    return new UnsignedBigNum(num);
+  static unsigned(num2) {
+    return new UnsignedBigNum(num2);
   }
   /** @nocollapse */
-  static decimal(num) {
-    return new DecimalBigNum(num);
+  static decimal(num2) {
+    return new DecimalBigNum(num2);
   }
-  constructor(num, isSigned) {
-    return _BN.new(num, isSigned);
+  constructor(num2, isSigned) {
+    return _BN.new(num2, isSigned);
   }
 };
 
@@ -6626,22 +6626,22 @@ var MemoizedVector = class _MemoizedVector extends Vector {
     const get3 = this.get;
     const set7 = this.set;
     const slice3 = this.slice;
-    const cache2 = new Array(this.length);
+    const cache3 = new Array(this.length);
     Object.defineProperty(this, "get", {
       value(index) {
-        const cachedValue = cache2[index];
+        const cachedValue = cache3[index];
         if (cachedValue !== void 0) {
           return cachedValue;
         }
         const value2 = get3.call(this, index);
-        cache2[index] = value2;
+        cache3[index] = value2;
         return value2;
       }
     });
     Object.defineProperty(this, "set", {
       value(index, value2) {
         set7.call(this, index, value2);
-        cache2[index] = value2;
+        cache3[index] = value2;
       }
     });
     Object.defineProperty(this, "slice", {
@@ -7965,8 +7965,8 @@ var Uint642 = class _Uint64 extends BaseInt64 {
     return _Uint64.fromString(typeof val === "string" ? val : val.toString(), out_buffer);
   }
   /** @nocollapse */
-  static fromNumber(num, out_buffer = new Uint32Array(2)) {
-    return _Uint64.fromString(num.toString(), out_buffer);
+  static fromNumber(num2, out_buffer = new Uint32Array(2)) {
+    return _Uint64.fromString(num2.toString(), out_buffer);
   }
   /** @nocollapse */
   static fromString(str5, out_buffer = new Uint32Array(2)) {
@@ -8028,8 +8028,8 @@ var Int642 = class _Int64 extends BaseInt64 {
     return _Int64.fromString(typeof val === "string" ? val : val.toString(), out_buffer);
   }
   /** @nocollapse */
-  static fromNumber(num, out_buffer = new Uint32Array(2)) {
-    return _Int64.fromString(num.toString(), out_buffer);
+  static fromNumber(num2, out_buffer = new Uint32Array(2)) {
+    return _Int64.fromString(num2.toString(), out_buffer);
   }
   /** @nocollapse */
   static fromString(str5, out_buffer = new Uint32Array(2)) {
@@ -8154,8 +8154,8 @@ var Int128 = class _Int128 {
     return _Int128.fromString(typeof val === "string" ? val : val.toString(), out_buffer);
   }
   /** @nocollapse */
-  static fromNumber(num, out_buffer = new Uint32Array(4)) {
-    return _Int128.fromString(num.toString(), out_buffer);
+  static fromNumber(num2, out_buffer = new Uint32Array(4)) {
+    return _Int128.fromString(num2.toString(), out_buffer);
   }
   /** @nocollapse */
   static fromString(str5, out_buffer = new Uint32Array(4)) {
@@ -13992,8 +13992,8 @@ var libh3 = (function(libh32) {
   function _emscripten_get_heap_size() {
     return HEAP8.length;
   }
-  function _emscripten_memcpy_big(dest, src, num) {
-    HEAPU8.set(HEAPU8.subarray(src, src + num), dest);
+  function _emscripten_memcpy_big(dest, src, num2) {
+    HEAPU8.set(HEAPU8.subarray(src, src + num2), dest);
   }
   function ___setErrNo(value2) {
     if (Module["___errno_location"]) {
@@ -27301,12 +27301,12 @@ function h3IndexToSplitLong(h3Index) {
   var lower2 = parseInt(h3Index.substring(h3Index.length - 8), BASE_16);
   return [lower2, upper];
 }
-function hexFrom32Bit(num) {
-  if (num >= 0) {
-    return num.toString(BASE_16);
+function hexFrom32Bit(num2) {
+  if (num2 >= 0) {
+    return num2.toString(BASE_16);
   }
-  num = num & 2147483647;
-  var tempStr = zeroPad(8, num.toString(BASE_16));
+  num2 = num2 & 2147483647;
+  var tempStr = zeroPad(8, num2.toString(BASE_16));
   var topNum = (parseInt(tempStr[0], BASE_16) + 8).toString(BASE_16);
   tempStr = topNum + tempStr.substring(1);
   return tempStr;
@@ -27544,7 +27544,7 @@ function indexarComunidades(geojson) {
   }
   const naCaixa = (i3, c3) => !(c3[2] < i3.caixa[0] || c3[0] > i3.caixa[2] || c3[3] < i3.caixa[1] || c3[1] > i3.caixa[3]);
   const nomes = (lista) => [...new Set(lista.map((i3) => i3.nome))].sort((a5, b12) => String(a5).localeCompare(String(b12), "pt-BR"));
-  const cache2 = /* @__PURE__ */ new Map();
+  const cache3 = /* @__PURE__ */ new Map();
   return {
     total: itens.length,
     /** Nomes das comunidades que contêm o ponto [longitude, latitude]. */
@@ -27555,7 +27555,7 @@ function indexarComunidades(geojson) {
     },
     /** Nomes das comunidades que tocam o hexágono. */
     noHexagono(h32) {
-      if (cache2.has(h32)) return cache2.get(h32);
+      if (cache3.has(h32)) return cache3.get(h32);
       const hex2 = cellToBoundary(h32, true);
       const centro = cellToLatLng(h32).reverse();
       const xs2 = hex2.map((p4) => p4[0]);
@@ -27565,7 +27565,7 @@ function indexarComunidades(geojson) {
         (p4) => dentroDoPoligono(centro, p4) || hex2.some((v4) => dentroDoPoligono(v4, p4)) || p4[0].some((v4, k5) => dentroDoAnel(v4, hex2) || k5 > 0 && hex2.some((h4, n3) => n3 > 0 && cruzam(p4[0][k5 - 1], v4, hex2[n3 - 1], h4)))
       );
       const r3 = nomes(itens.filter((i3) => naCaixa(i3, c3) && toca(i3)));
-      cache2.set(h32, r3);
+      cache3.set(h32, r3);
       return r3;
     }
   };
@@ -84039,12 +84039,12 @@ var PipelineFactory = class _PipelineFactory {
   }
   release(pipeline) {
     const hash = pipeline.hash;
-    const cache2 = pipeline instanceof ComputePipeline ? this._computePipelineCache : this._renderPipelineCache;
-    cache2[hash].useCount--;
-    if (cache2[hash].useCount === 0) {
+    const cache3 = pipeline instanceof ComputePipeline ? this._computePipelineCache : this._renderPipelineCache;
+    cache3[hash].useCount--;
+    if (cache3[hash].useCount === 0) {
       if (this.destroyPolicy === "unused") {
-        cache2[hash].pipeline.destroy();
-        delete cache2[hash];
+        cache3[hash].pipeline.destroy();
+        delete cache3[hash];
       }
     }
   }
@@ -89425,18 +89425,18 @@ var GL_PARAMETER_SETTERS = {
   },
   viewport: (gl2, value2) => gl2.viewport(...value2)
 };
-function getValue(glEnum, values, cache2) {
-  return values[glEnum] !== void 0 ? values[glEnum] : cache2[glEnum];
+function getValue(glEnum, values, cache3) {
+  return values[glEnum] !== void 0 ? values[glEnum] : cache3[glEnum];
 }
 var GL_COMPOSITE_PARAMETER_SETTERS = {
-  blendEquation: (gl2, values, cache2) => gl2.blendEquationSeparate(getValue(32777, values, cache2), getValue(34877, values, cache2)),
-  blendFunc: (gl2, values, cache2) => gl2.blendFuncSeparate(getValue(32969, values, cache2), getValue(32968, values, cache2), getValue(32971, values, cache2), getValue(32970, values, cache2)),
-  polygonOffset: (gl2, values, cache2) => gl2.polygonOffset(getValue(32824, values, cache2), getValue(10752, values, cache2)),
-  sampleCoverage: (gl2, values, cache2) => gl2.sampleCoverage(getValue(32938, values, cache2), getValue(32939, values, cache2)),
-  stencilFuncFront: (gl2, values, cache2) => gl2.stencilFuncSeparate(1028, getValue(2962, values, cache2), getValue(2967, values, cache2), getValue(2963, values, cache2)),
-  stencilFuncBack: (gl2, values, cache2) => gl2.stencilFuncSeparate(1029, getValue(34816, values, cache2), getValue(36003, values, cache2), getValue(36004, values, cache2)),
-  stencilOpFront: (gl2, values, cache2) => gl2.stencilOpSeparate(1028, getValue(2964, values, cache2), getValue(2965, values, cache2), getValue(2966, values, cache2)),
-  stencilOpBack: (gl2, values, cache2) => gl2.stencilOpSeparate(1029, getValue(34817, values, cache2), getValue(34818, values, cache2), getValue(34819, values, cache2))
+  blendEquation: (gl2, values, cache3) => gl2.blendEquationSeparate(getValue(32777, values, cache3), getValue(34877, values, cache3)),
+  blendFunc: (gl2, values, cache3) => gl2.blendFuncSeparate(getValue(32969, values, cache3), getValue(32968, values, cache3), getValue(32971, values, cache3), getValue(32970, values, cache3)),
+  polygonOffset: (gl2, values, cache3) => gl2.polygonOffset(getValue(32824, values, cache3), getValue(10752, values, cache3)),
+  sampleCoverage: (gl2, values, cache3) => gl2.sampleCoverage(getValue(32938, values, cache3), getValue(32939, values, cache3)),
+  stencilFuncFront: (gl2, values, cache3) => gl2.stencilFuncSeparate(1028, getValue(2962, values, cache3), getValue(2967, values, cache3), getValue(2963, values, cache3)),
+  stencilFuncBack: (gl2, values, cache3) => gl2.stencilFuncSeparate(1029, getValue(34816, values, cache3), getValue(36003, values, cache3), getValue(36004, values, cache3)),
+  stencilOpFront: (gl2, values, cache3) => gl2.stencilOpSeparate(1028, getValue(2964, values, cache3), getValue(2965, values, cache3), getValue(2966, values, cache3)),
+  stencilOpBack: (gl2, values, cache3) => gl2.stencilOpSeparate(1029, getValue(34817, values, cache3), getValue(34818, values, cache3), getValue(34819, values, cache3))
 };
 var GL_HOOKED_SETTERS = {
   // GENERIC SETTERS
@@ -89657,11 +89657,11 @@ function setGLParameters(gl2, parameters) {
       }
     }
   }
-  const cache2 = gl2.state && gl2.state.cache;
-  if (cache2) {
+  const cache3 = gl2.state && gl2.state.cache;
+  if (cache3) {
     for (const key in compositeSetters) {
       const compositeSetter = GL_COMPOSITE_PARAMETER_SETTERS[key];
-      compositeSetter(gl2, parameters, cache2);
+      compositeSetter(gl2, parameters, cache3);
     }
   }
 }
@@ -106902,7 +106902,7 @@ function blocoQualidade(linha, estado) {
   }
   return `<div class="sub" style="margin-top:10px">Qualidade deste hex\xE1gono</div><div class="pills">${itens.join("")}</div>`;
 }
-function renderizarHexagono(el2, estado, linhas, apMap, manifesto, totais, { comunidades = null, analises = null, enderecoComparacao = null } = {}) {
+function renderizarHexagono(el2, estado, linhas, apMap, manifesto, totais, { comunidades = null, analises = null, enderecoComparacao = null, abrirFicha: abrirFicha2 = null } = {}) {
   const linha = estado.selecionado ? linhas.get(estado.selecionado) : null;
   if (!linha) {
     el2.innerHTML = `<h2>Hex\xE1gono</h2><p class="empty">Clique num hex\xE1gono do mapa ou do ranking para ver a estimativa, a faixa, as marcas e a conta da \xE1rea de pondera\xE7\xE3o (AP).</p>`;
@@ -106930,6 +106930,7 @@ function renderizarHexagono(el2, estado, linhas, apMap, manifesto, totais, { com
   }
   el2.innerHTML = `<h2>Hex\xE1gono <span class="num" style="font-family:var(--body);font-size:12px;color:var(--muted)">${linha.h3}</span></h2>
    <div class="pills">${pills.join("")}</div>
+   ${abrirFicha2 ? `<p class="acao-ficha"><button type="button" class="botao-ficha" id="f1-ver-ficha">Ver ficha do hex\xE1gono</button><span class="sub"> a conta de 2022, do modelo ao mapa, e o que cada vari\xE1vel somou</span></p>` : ""}
    <dl class="num"><dt>\xC1rea de pondera\xE7\xE3o (AP)</dt><dd>${ap2?.ap_nome ?? linha.apCod}</dd><dt>Munic\xEDpio</dt><dd>${linha.municipioNome}</dd><dt>Domic\xEDlios em ${periodoRotulo}</dt><dd>${dom == null ? "sigilo" : formatar(dom, 1)}</dd>${pesoHtml}</dl>
    <header class="graf-cab"><span class="sub">Estimativa e faixa de 95% em ${periodoRotulo} (domic\xEDlios)</span></header>
    <div class="grafico-dica">Cada linha \xE9 um componente do d\xE9ficit neste hex\xE1gono: o ponto \xE9 a estimativa e a barra clara \xE9 a faixa de 95%. Passe o mouse numa linha para ver os valores.</div>
@@ -106947,1666 +106948,110 @@ function renderizarHexagono(el2, estado, linhas, apMap, manifesto, totais, { com
    ${analises?.diferenca ? blocoDiferenca({ analises, linhas, linha, apMap, manifesto, componente: estado.componente, endereco: enderecoComparacao }) : analises ? blocoCadunico(analises, analises.cadHex(linha.h3), linha.dom[analises.cadunico.periodo_comparacao] ?? null, "no hex\xE1gono", manifesto) : ""}`;
   instalarAjudas(el2);
   ligarDicaPorAtributos(el2);
+  const botao = el2.querySelector("#f1-ver-ficha");
+  if (botao) botao.onclick = () => abrirFicha2(linha.h3, botao);
 }
 
-// src/js/graficos/qualidade.js
-function css5(nome) {
-  return getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
-}
-function renderizarHistogramaQualidade(box, estado, linhasArr, apMap, aoClicarBarra) {
-  if (box.closest(".dcard")?.classList.contains("min")) return;
-  const tipo = TIPO_MEDIDA[estado.medida_qualidade];
-  const { W: W4, H: H4 } = medidasGrafico(box, 260, 300, 104);
-  const m4 = { l: 38, r: 8, t: 6, b: 28 };
-  const svg = create("svg").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", "100%").attr("role", "img").attr("aria-label", "Distribui\xE7\xE3o da medida de qualidade");
-  if (tipo === "categorica") {
-    const contagem = rollup(
-      linhasArr.map((l3) => valorMedidaQualidade(l3, estado.periodo, estado.medida_qualidade, estado.componente, apMap)).filter((v4) => v4 != null),
-      (v4) => v4.length,
-      (v4) => v4
-    );
-    const dados = [...contagem.entries()];
-    const x6 = band().domain(dados.map((d3) => d3[0])).range([m4.l, W4 - m4.r]).padding(0.25);
-    const y6 = linear2().domain([0, max(dados, (d3) => d3[1]) || 1]).nice().range([H4 - m4.b, m4.t]);
-    svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y6).ticks(4));
-    svg.append("g").selectAll("rect").data(dados).join("rect").attr("x", (d3) => x6(d3[0])).attr("width", x6.bandwidth()).attr("y", (d3) => y6(d3[1])).attr("height", (d3) => y6(0) - y6(d3[1])).attr("fill", css5("--accent")).call((sel) => ligarDica(sel, (d3) => htmlDica({ titulo: String(d3[0]), valor: `${formatar(d3[1], 0)} hex\xE1gonos`, base: `de ${formatar(sum(dados, (e70) => e70[1]), 0)} hex\xE1gonos` })));
-    marcarGrafico(svg.node(), "histograma-qualidade");
-    svg.append("g").selectAll("text").data(dados).join("text").attr("x", (d3) => x6(d3[0]) + x6.bandwidth() / 2).attr("y", H4 - 10).attr("text-anchor", "middle").text((d3) => d3[0]);
-    box.replaceChildren(svg.node());
-    return;
-  }
-  const vs9 = linhasArr.map((l3) => valorMedidaQualidade(l3, estado.periodo, estado.medida_qualidade, estado.componente, apMap)).filter((v4) => v4 != null);
-  if (tipo === "faixas_ajuste") {
-    if (!vs9.length) {
-      box.innerHTML = `<p class="empty">Sem ajuste da \xE1rea: este componente n\xE3o usa modelo.</p>`;
-      return;
-    }
-    renderizarHistogramaAjuste(box, svg, vs9, estado, W4, H4, m4, aoClicarBarra);
-    return;
-  }
-  if (!vs9.length) {
-    box.innerHTML = `<p class="empty">Sem faixa para esta combina\xE7\xE3o (total ou precariedade provis\xF3ria n\xE3o t\xEAm incerteza).</p>`;
-    return;
-  }
-  const minimo = min(vs9);
-  const p99 = quantile(vs9.slice().sort(ascending), 0.99) ?? max(vs9);
-  const constante = Math.abs(median(vs9)) > 0 && (max(vs9) - minimo) / Math.abs(median(vs9)) < 0.01;
-  const folga = constante ? Math.abs(median(vs9)) * 0.05 : 0;
-  const x5 = (constante ? linear2().domain([minimo - folga, max(vs9) + folga]) : linear2().domain([minimo, p99]).nice()).range([m4.l, W4 - m4.r]);
-  const bins = bin().domain(x5.domain()).thresholds(constante ? [] : 20)(vs9.map((v4) => Math.min(v4, x5.domain()[1] - 1e-9)));
-  const ultimoBin = bins.at(-1);
-  const y5 = linear2().domain([0, max(bins, (b12) => b12.length) || 1]).nice().range([H4 - m4.b, m4.t]);
-  const faixaAtual = estado.faixa_hist?.[0] ?? null;
-  const faixaSelecionada = (b12) => !faixaAtual || b12.x0 < (faixaAtual[1] ?? Infinity) && b12.x1 > faixaAtual[0];
-  const passoX = tickStep(...x5.domain(), 4);
-  const casasX = Math.max(2, Math.min(4, -Math.floor(Math.log10(passoX))));
-  const marcasX = x5.ticks(4);
-  const repetem = constante || new Set(marcasX.map((v4) => formatar(v4, casasX))).size < marcasX.length;
-  svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H4 - m4.b})`).call(axisBottom(x5).tickValues(repetem ? [median(vs9)] : marcasX).tickFormat((v4) => repetem ? `\u2248 ${formatar(v4, 2)} (quase n\xE3o varia)` : formatar(v4, casasX)));
-  svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).ticks(4).tickFormat((v4) => formatar(v4, 0)));
-  svg.append("g").selectAll("rect").data(bins).join("rect").attr("x", (b12) => x5(b12.x0) + 0.5).attr("width", (b12) => Math.max(0, x5(b12.x1) - x5(b12.x0) - 1)).attr("y", m4.t).attr("height", H4 - m4.b - m4.t).attr("fill", "transparent").style("cursor", "pointer").on("click", (e70, b12) => {
-    e70.stopPropagation();
-    aoClicarBarra([[b12.x0, b12 === ultimoBin ? null : b12.x1]]);
-  }).call(
-    (sel) => ligarDica(
-      sel,
-      (b12) => htmlDica({
-        titulo: b12 === ultimoBin ? `${formatar(b12.x0, 2)} ou mais (p99 ou mais)` : `${formatar(b12.x0, 2)} a ${formatar(b12.x1, 2)}`,
-        valor: `${formatar(b12.length, 0)} hex\xE1gonos`,
-        base: `de ${formatar(vs9.length, 0)} hex\xE1gonos`
-      })
-    )
-  );
-  marcarGrafico(svg.node(), "histograma-qualidade");
-  svg.on("click", () => aoClicarBarra([]));
-  svg.append("g").selectAll("rect").data(bins).join("rect").attr("x", (b12) => x5(b12.x0) + 0.5).attr("width", (b12) => Math.max(0, x5(b12.x1) - x5(b12.x0) - 1)).attr("y", (b12) => y5(b12.length)).attr("height", (b12) => y5(0) - y5(b12.length)).attr("fill", css5("--accent")).attr("stroke", (b12) => faixaSelecionada(b12) && faixaAtual ? css5("--ink") : "none").attr("stroke-width", 2).attr("opacity", (b12) => faixaSelecionada(b12) ? 1 : 0.35).style("pointer-events", "none");
-  svg.append("text").attr("x", W4 - m4.r).attr("y", m4.t + 8).attr("text-anchor", "end").attr("font-size", 9).attr("fill", css5("--muted")).text(constante ? "" : "p99 ou mais \u2192");
-  box.replaceChildren(svg.node());
-}
-function renderizarHistogramaAjuste(box, svg, vs9, estado, W4, H4, m4, aoClicarBarra) {
-  const passo = 0.05;
-  const ordenados = vs9.slice().sort(ascending);
-  const p99 = quantileSorted(ordenados, 0.99) ?? ordenados.at(-1);
-  const topo = Math.max(1.3, Math.ceil((p99 + 1e-9) / passo) * passo);
-  const limiares = range(0, topo + 1e-9, passo).map((v4) => Math.round(v4 * 100) / 100);
-  const x5 = linear2().domain([0, topo]).range([m4.l, W4 - m4.r]);
-  const bins = bin().domain([0, topo]).thresholds(limiares)(vs9.map((v4) => Math.min(Math.max(v4, 0), topo - 1e-9)));
-  const ultimoBin = bins.at(-1);
-  const y5 = linear2().domain([0, max(bins, (b12) => b12.length) || 1]).nice().range([H4 - m4.b, m4.t]);
-  const faixaAtual = estado.faixa_hist?.[0] ?? null;
-  const selecionada = (b12) => !faixaAtual || b12.x0 < (faixaAtual[1] ?? Infinity) && b12.x1 > faixaAtual[0];
-  const corBin = (b12) => FAIXAS_AJUSTE[indiceFaixaAjuste((b12.x0 + b12.x1) / 2)].cor;
-  svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H4 - m4.b})`).call(axisBottom(x5).tickValues([0, 0.5, 0.8, 1, 1.25, ...topo >= 2 ? [2] : []].filter((v4) => v4 <= topo)).tickFormat((v4) => formatar(v4, 2)));
-  svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).ticks(4).tickFormat((v4) => formatar(v4, 0)));
-  svg.append("g").selectAll("rect").data(bins).join("rect").attr("x", (b12) => x5(b12.x0) + 0.5).attr("width", (b12) => Math.max(0, x5(b12.x1) - x5(b12.x0) - 1)).attr("y", m4.t).attr("height", H4 - m4.b - m4.t).attr("fill", "transparent").style("cursor", "pointer").on("click", (e70, b12) => {
-    e70.stopPropagation();
-    aoClicarBarra([[b12.x0, b12 === ultimoBin ? null : b12.x1]]);
-  }).call((sel) => ligarDica(sel, (b12) => htmlDica({
-    titulo: b12 === ultimoBin ? `${formatar(b12.x0, 2)} ou mais` : `${formatar(b12.x0, 2)} a ${formatar(b12.x1, 2)}`,
-    valor: `${formatar(b12.length, 0)} hex\xE1gonos`,
-    base: FAIXAS_AJUSTE[indiceFaixaAjuste((b12.x0 + b12.x1) / 2)].leitura
-  })));
-  marcarGrafico(svg.node(), "histograma-qualidade");
-  svg.on("click", () => aoClicarBarra([]));
-  svg.append("g").selectAll("rect").data(bins).join("rect").attr("x", (b12) => x5(b12.x0) + 0.5).attr("width", (b12) => Math.max(0, x5(b12.x1) - x5(b12.x0) - 1)).attr("y", (b12) => y5(b12.length)).attr("height", (b12) => y5(0) - y5(b12.length)).attr("fill", corBin).attr("stroke", (b12) => selecionada(b12) && faixaAtual ? css5("--ink") : css5("--muted")).attr("stroke-width", (b12) => selecionada(b12) && faixaAtual ? 2 : 0.4).attr("opacity", (b12) => selecionada(b12) ? 1 : 0.35).style("pointer-events", "none");
-  svg.append("line").attr("class", "linha-um").attr("x1", x5(1)).attr("x2", x5(1)).attr("y1", m4.t).attr("y2", H4 - m4.b).attr("stroke", css5("--ink")).attr("stroke-dasharray", "3,3");
-  const aDireita = x5(1) < (W4 - m4.r) * 0.55;
-  svg.append("text").attr("x", x5(1) + (aDireita ? 3 : -3)).attr("y", m4.t + 8).attr("text-anchor", aDireita ? "start" : "end").attr("font-size", 9).attr("fill", css5("--muted")).text("1 = igual \xE0 amostra");
-  box.replaceChildren(svg.node());
-}
-function quadranteAtivo(estado) {
-  const q4 = estado.quadrante;
-  if (!q4 || q4.componente !== estado.componente || q4.periodo !== estado.periodo || q4.medida_qualidade !== estado.medida_qualidade) return null;
-  return q4.id;
-}
-function renderizarDispersao(box, estado, linhasArr, apMap, aoSelecionar, aoClicarQuadrante) {
-  if (box.closest(".dcard")?.classList.contains("min")) return;
-  const ehCv = estado.medida_qualidade === "cv_ap";
-  const dados = dadosDeficitIncerteza(
-    linhasArr,
-    (l3) => valorHex(l3, estado.componente, estado.periodo, "absoluto"),
-    (l3) => ehCv ? valorMedidaQualidade(l3, estado.periodo, "cv_ap", estado.componente, apMap) : incertezaHex(l3, estado.componente, estado.periodo),
-    ehCv
-  );
-  if (!dados) {
-    box.innerHTML = `<p class="empty">Sem faixa para esta combina\xE7\xE3o (total ou precariedade provis\xF3ria n\xE3o t\xEAm incerteza).</p>`;
-    return;
-  }
-  const { pontos, corteX, corteY, quadrantes, log: log4 } = dados;
-  const nomeY = ehCv ? "CV da AP (%)" : "incerteza";
-  const decY = ehCv ? 0 : 2;
-  const qAtivo = quadranteAtivo(estado);
-  const halo = (sel) => sel.attr("stroke", css5("--surface")).attr("stroke-width", 3).attr("paint-order", "stroke").attr("stroke-linejoin", "round");
-  const { W: W4, H: H4 } = medidasGrafico(box, 260, 300, 176);
-  const [y0, y1] = extent([...pontos.map((d3) => d3.y), corteY]);
-  const folgaY = (y1 - y0 || Math.abs(y1) || 1) * 0.12;
-  const dominioY = [y0 >= 0 ? Math.max(0, y0 - folgaY) : y0 - folgaY, y1 + folgaY];
-  const quaseConstante = Math.abs(corteY) > 0 && (y1 - y0) / Math.abs(corteY) < 0.01;
-  const passoY = tickStep(...dominioY, 4);
-  const casasY = quaseConstante ? decY : Math.max(0, Math.min(3, -Math.floor(Math.log10(passoY))));
-  const marcasY = quaseConstante ? [corteY] : ticks(...dominioY, 4);
-  const larguraRotulo = Math.max(...marcasY.map((v4) => formatar(v4, casasY).length + (quaseConstante ? 2 : 0)), 3);
-  const m4 = { l: Math.max(36, 10 + 6 * larguraRotulo), r: 10, t: 14, b: 32 };
-  const [x0, x1] = extent(pontos, (d3) => d3.x);
-  const x5 = (log4 ? log().domain([Math.max(1, x0), Math.max(x1, x0 * 10)]) : linear2().domain([0, x1])).nice().range([m4.l, W4 - m4.r]);
-  const y5 = linear2().domain(dominioY).range([H4 - m4.b, m4.t]);
-  const cx2 = Math.max(m4.l, Math.min(W4 - m4.r, x5(corteX)));
-  const cy2 = Math.max(m4.t, Math.min(H4 - m4.b, y5(corteY)));
-  const svg = create("svg").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", "100%").attr("role", "img").attr("aria-label", `D\xE9ficit por ${nomeY}, com quatro quadrantes${log4 ? "; eixo do d\xE9ficit em escala log" : ""}`);
-  const rects = [
-    { id: "aa", x: cx2, y: m4.t, w: W4 - m4.r - cx2, h: cy2 - m4.t },
-    { id: "ba", x: m4.l, y: m4.t, w: cx2 - m4.l, h: cy2 - m4.t },
-    { id: "ab", x: cx2, y: cy2, w: W4 - m4.r - cx2, h: H4 - m4.b - cy2 },
-    { id: "bb", x: m4.l, y: cy2, w: cx2 - m4.l, h: H4 - m4.b - cy2 }
-  ];
-  svg.append("g").attr("class", "quadrantes").selectAll("rect").data(rects).join("rect").attr("class", (r3) => `quadrante q-${r3.id}`).attr("data-quadrante", (r3) => r3.id).attr("x", (r3) => r3.x).attr("y", (r3) => r3.y).attr("width", (r3) => Math.max(0, r3.w)).attr("height", (r3) => Math.max(0, r3.h)).attr("fill", (r3) => r3.id === "aa" ? css5("--warn-soft") : "transparent").attr("opacity", (r3) => r3.id === "aa" ? 0.75 : 1).attr("stroke", (r3) => qAtivo === r3.id ? css5("--accent") : r3.id === "aa" ? css5("--warn") : "none").attr("stroke-width", (r3) => qAtivo === r3.id ? 2 : 1).attr("aria-current", (r3) => qAtivo === r3.id ? "true" : null).style("cursor", "pointer").on("click", (e70, r3) => {
-    e70.stopPropagation();
-    aoClicarQuadrante?.(qAtivo === r3.id ? null : r3.id);
-  }).call((sel) => ligarDica(sel, (r3) => htmlDica({
-    titulo: NOME_QUADRANTE[r3.id][0].toUpperCase() + NOME_QUADRANTE[r3.id].slice(1),
-    valor: `${formatar(quadrantes[r3.id].n, 0)} hex\xE1gonos \xB7 ${formatar(100 * quadrantes[r3.id].parteDeficit, 1)}% do d\xE9ficit`,
-    base: qAtivo === r3.id ? "clique para tirar o filtro do mapa" : "clique para mostrar s\xF3 estes hex\xE1gonos no mapa"
-  })));
-  const potencia10 = (v4) => Math.abs(Math.log10(v4) - Math.round(Math.log10(v4))) < 1e-9;
-  svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H4 - m4.b})`).call(axisBottom(x5).ticks(4).tickFormat((v4) => log4 && !potencia10(v4) ? "" : formatar(v4, 0)));
-  svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).tickValues(marcasY).tickFormat((v4) => (quaseConstante ? "\u2248 " : "") + formatar(v4, casasY)));
-  svg.append("text").attr("class", "rotulo-eixo").attr("x", W4 - m4.r).attr("y", H4 - 3).attr("text-anchor", "end").attr("font-size", 9).attr("fill", css5("--muted")).text(`d\xE9ficit do hex\xE1gono (domic\xEDlios${log4 ? ", escala log" : ""})`);
-  if (quaseConstante) svg.select("g.quadrantes").remove();
-  const linhaCor = css5("--ink");
-  svg.append("line").attr("class", "corte corte-x").attr("x1", cx2).attr("x2", cx2).attr("y1", m4.t).attr("y2", H4 - m4.b).attr("stroke", linhaCor).attr("stroke-dasharray", "3,3");
-  if (!quaseConstante) svg.append("line").attr("class", "corte corte-y").attr("x1", m4.l).attr("x2", W4 - m4.r).attr("y1", cy2).attr("y2", cy2).attr("stroke", linhaCor).attr("stroke-dasharray", "3,3");
-  svg.append("text").attr("class", "rotulo-corte corte-x").attr("x", cx2).attr("y", m4.t - 3).attr("text-anchor", cx2 > W4 / 2 ? "end" : "start").attr("font-size", 8.5).attr("fill", css5("--muted")).call(halo).text(`mediana do d\xE9ficit: ${formatar(corteX, 1)}`);
-  if (!quaseConstante) svg.append("text").attr("class", "rotulo-corte corte-y").attr("x", m4.l + 3).attr("y", cy2 - 3).attr("text-anchor", "start").attr("font-size", 8.5).attr("fill", css5("--muted")).call(halo).text(ehCv ? `limiar do protocolo: CV de ${CORTE_CV_PROTOCOLO}%` : `mediana da incerteza: ${formatar(corteY, 2)}`);
-  const gp2 = svg.append("g").attr("class", "pontos").selectAll("circle").data(pontos).join("circle").attr("cx", (d3) => x5(d3.x)).attr("cy", (d3) => y5(d3.y)).attr("r", 2.4).attr("fill", css5("--accent")).attr("opacity", (d3) => qAtivo && d3.quadrante !== qAtivo ? 0.15 : 0.6).style("cursor", "pointer").on("click", (e70, d3) => {
-    e70.stopPropagation();
-    aoSelecionar(d3.l.h3);
-  });
-  ligarDica(gp2, (d3) => htmlDica({
-    titulo: `Hex\xE1gono ${d3.l.h3.slice(-8)}${d3.l.municipioNome ? ` \xB7 ${d3.l.municipioNome}` : ""}`,
-    valor: `d\xE9ficit ${formatar(d3.x, 1)} \xB7 ${nomeY} ${formatar(d3.y, decY)}`,
-    base: quaseConstante ? void 0 : `quadrante: ${NOME_QUADRANTE[d3.quadrante]}`
-  }));
-  const cantos = { ba: [m4.l + 3, m4.t + 10], aa: [cx2 + 4, m4.t + 10], bb: [m4.l + 3, H4 - m4.b - 14], ab: [cx2 + 4, H4 - m4.b - 14] };
-  for (const [id3, [tx2, ty2]] of Object.entries(quaseConstante ? {} : cantos)) {
-    const q4 = quadrantes[id3];
-    const t5 = svg.append("text").attr("class", `quadrante-contagem q-${id3}`).attr("x", tx2).attr("y", ty2).attr("font-size", 9).attr("font-weight", id3 === "aa" ? 700 : 400).style("fill", id3 === "aa" ? css5("--ink") : css5("--muted")).style("pointer-events", "none").call(halo);
-    t5.append("tspan").text(`${formatar(q4.n, 0)} hex.`);
-    t5.append("tspan").attr("x", tx2).attr("dy", 10).text(`${formatar(100 * q4.parteDeficit, 0)}% do d\xE9ficit`);
-  }
-  marcarGrafico(svg.node(), "dispersao");
-  box.replaceChildren(svg.node());
-  if (quaseConstante) {
-    const nota = document.createElement("p");
-    nota.className = "nota-grafico nota-quadrantes";
-    nota.textContent = `Quadrantes escondidos: a ${ehCv ? "medida" : "incerteza"} \xE9 praticamente igual em todos os hex\xE1gonos (\u2248 ${formatar(corteY, decY)}), ent\xE3o separar em \u201Cmais\u201D e \u201Cmenos\u201D n\xE3o diz nada.`;
-    box.appendChild(nota);
-  }
-}
-function renderizarComposicao(box, manifesto, linhasArr, apMap, estado) {
-  if (box.closest(".dcard")?.classList.contains("min")) return;
-  const categorias = ["ok", "ressalva", "sigilo", "sem_dado"];
-  const NOME_CAT = { ok: "sem ressalva", ressalva: "com ressalva", sigilo: "em sigilo", sem_dado: "sem dado" };
-  const cores = { ok: css5("--ok"), ressalva: css5("--warn"), sigilo: css5("--muted"), sem_dado: css5("--line") };
-  const dados = manifesto.periodos.map((p4) => {
-    const somas = { ok: 0, ressalva: 0, sigilo: 0, sem_dado: 0 };
-    for (const l3 of linhasArr) {
-      const q4 = l3.qualidadeBase[p4.id];
-      const dom = l3.dom[p4.id];
-      if (q4 === "sem_dado" || dom == null) {
-        somas.sem_dado += 0;
-        continue;
-      }
-      if (q4 === "parcial_sigilo") somas.sigilo += dom;
-      else {
-        const ap2 = apMap.get(l3.apCod);
-        const comp = estado.componente === "total" ? ap2?.componentes?.coabitacao : ap2?.componentes?.[estado.componente];
-        if (comp?.ressalva) somas.ressalva += dom;
-        else somas.ok += dom;
-      }
-    }
-    const total = somas.ok + somas.ressalva + somas.sigilo + somas.sem_dado || 1;
-    return { id: p4.id, lab: p4.rotulo, fracoes: categorias.map((c3) => somas[c3] / total) };
-  });
-  const { W: W4, H: H4 } = medidasGrafico(box, 260, 300, 122);
-  const m4 = { l: 10, r: 10, t: 8, b: 22 };
-  const x5 = band().domain(dados.map((d3) => d3.id)).range([m4.l, W4 - m4.r]).padding(0.3);
-  const y5 = linear2().domain([0, 1]).range([H4 - m4.b, m4.t]);
-  const svg = create("svg").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", "100%").attr("role", "img").attr("aria-label", "Composi\xE7\xE3o da qualidade por per\xEDodo");
-  svg.append("g").selectAll("text").data(dados).join("text").attr("x", (d3) => x5(d3.id) + x5.bandwidth() / 2).attr("y", (_d3, i3) => yRotuloPeriodo(i3, x5.step(), H4 - 8)).attr("text-anchor", "middle").text((d3) => rotuloCurto(d3.lab));
-  for (const d3 of dados) {
-    let acum = 0;
-    categorias.forEach((cat, i3) => {
-      const altura = y5(acum) - y5(acum + d3.fracoes[i3]);
-      svg.append("rect").attr("x", x5(d3.id)).attr("width", x5.bandwidth()).attr("y", y5(acum + d3.fracoes[i3])).attr("height", Math.max(0, altura)).attr("fill", cores[cat]).datum({ lab: d3.lab, cat, fracao: d3.fracoes[i3] }).call((sel) => ligarDica(sel, (e70) => htmlDica({ titulo: e70.lab, valor: `${NOME_CAT[e70.cat]}: ${formatar(e70.fracao * 100, 1)}%`, base: "% dos domic\xEDlios dos hex\xE1gonos" })));
-      acum += d3.fracoes[i3];
-    });
-  }
-  marcarGrafico(svg.node(), "composicao");
-  box.replaceChildren(svg.node());
-}
-function renderizarEstoque(box, manifesto, linhasArr) {
-  if (box.closest(".dcard")?.classList.contains("min")) return;
-  const st3 = manifesto.periodos.map((p4) => {
-    const vs9 = linhasArr.map((l3) => l3.qualidade[p4.id]?.gEstoque).filter((v4) => v4 != null).sort(ascending);
-    const q4 = (f4) => quantileSorted(vs9, f4);
-    return { id: p4.id, lab: p4.rotulo, n: vs9.length, critico: p4.marcas?.includes("fonte_estoque_diferente"), q10: q4(0.1), q25: q4(0.25), q50: q4(0.5), q75: q4(0.75), q90: q4(0.9) };
-  });
-  const { W: W4, H: H4 } = medidasGrafico(box, 260, 300, 122);
-  const m4 = { l: 36, r: 6, t: 8, b: 22 };
-  const x5 = band().domain(st3.map((s4) => s4.id)).range([m4.l, W4 - m4.r]).padding(0.35);
-  const eixo = eixoSerie([...st3.map((s4) => ({ lo: s4.q10, hi: s4.q90 })), 1], 4);
-  const y5 = linear2().domain(eixo.dominio).range([H4 - m4.b, m4.t]);
-  const svg = create("svg").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", "100%").attr("role", "img").attr("aria-label", "Estoque dividido por 2022, por per\xEDodo");
-  svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).tickValues(eixo.marcas).tickFormat((v4) => formatar(v4, 2)));
-  marcarEixoSemZero(svg, eixo, m4.l, H4 - m4.b, W4 - m4.r);
-  svg.append("line").attr("x1", m4.l).attr("x2", W4 - m4.r).attr("y1", y5(1)).attr("y2", y5(1)).attr("stroke", css5("--line")).attr("stroke-dasharray", "2,3");
-  svg.append("g").selectAll("text").data(st3).join("text").attr("x", (s4) => x5(s4.id) + x5.bandwidth() / 2).attr("y", (_s3, i3) => yRotuloPeriodo(i3, x5.step(), H4 - 8)).attr("text-anchor", "middle").text((s4) => rotuloCurto(s4.lab));
-  const col = (s4) => s4.critico ? css5("--crit") : css5("--ink");
-  const g5 = svg.append("g").selectAll("g").data(st3).join("g");
-  g5.filter((s4) => s4.q10 != null).append("line").attr("x1", (s4) => x5(s4.id) + x5.bandwidth() / 2).attr("x2", (s4) => x5(s4.id) + x5.bandwidth() / 2).attr("y1", (s4) => y5(s4.q10)).attr("y2", (s4) => y5(s4.q90)).attr("stroke", col);
-  g5.filter((s4) => s4.q25 != null).append("rect").attr("x", (s4) => x5(s4.id)).attr("width", x5.bandwidth()).attr("y", (s4) => y5(s4.q75)).attr("height", (s4) => y5(s4.q25) - y5(s4.q75)).attr("fill", css5("--surface")).attr("stroke", col).attr("rx", 3);
-  ligarDica(
-    g5,
-    (s4) => s4.q50 == null ? htmlDica({ titulo: s4.lab, valor: "sem dado" }) : htmlDica({ titulo: s4.lab, valor: `mediana ${formatar(s4.q50, 2)} \xD7 o estoque de 2022`, base: `p25\u2013p75: ${formatar(s4.q25, 2)} a ${formatar(s4.q75, 2)} \xB7 ${formatar(s4.n, 0)} hex\xE1gonos` })
-  );
-  marcarGrafico(svg.node(), "estoque");
-  box.replaceChildren(svg.node());
-}
-
-// src/js/explorador.js
-var NOME_MEDIDA_QUALIDADE2 = {
-  incerteza: "Incerteza",
-  qualidade_dado: "Qualidade do dado",
-  ressalva_ap: "Ressalva da AP",
-  cv_ap: "Precis\xE3o da amostra (CV)",
-  ajuste_area: "Ajuste da \xE1rea",
-  imputacao: "Parte imputada",
-  estoque: "Mudan\xE7a do estoque",
-  hex_novo: "Hex\xE1gono novo"
-};
-var CLAB6 = { total: "Total", coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
-function $4(id3) {
-  return document.getElementById(id3);
-}
-async function iniciarExplorador() {
-  const painel = $4("pane-resultados");
-  if (!painel) return;
-  const catalogo = await carregarJSON(".", "catalogo.json");
-  const { edicao } = escolherDominioEEdicao(catalogo);
-  const dados = await carregarPacoteCompleto(edicao.origem);
-  const { manifesto, totais, linhas, ap: ap2 } = dados;
-  const linhasArr = [...linhas.values()];
-  const modelo = await carregarJSON(edicao.origem, "modelo.json").catch(() => null);
-  ap2.componentesComModelo = lerComponentesComModelo(modelo);
-  const comAjuste = temAjusteArea(ap2);
-  const comAnalises = temAnalises(manifesto);
-  let analises = null;
-  const comunidades = dados.contornosFcu ? indexarComunidades(dados.contornosFcu) : null;
-  const dock = $4("f1-dock");
-  const inicial = estadoInicial(manifesto);
-  if (inicial.medida_qualidade === "ajuste_area" && !comAjuste) inicial.medida_qualidade = "incerteza";
-  const loja = criarLoja(inicial);
-  window.__moradinhaSelecionarHex = (h32) => loja.definir({ selecionado: h32 });
-  window.__moradinhaEstado = () => loja.obter();
-  const elementosPergunta = {
-    question: $4("f1-question"),
-    segTema: $4("f1-seg-tema"),
-    ctlMedida: $4("f1-ctl-medida"),
-    ctlMedidaQualidade: $4("f1-ctl-medida-qualidade"),
-    selMedidaQualidade: $4("f1-sel-medida-qualidade"),
-    explicacaoMedidaQualidade: $4("f1-medida-qualidade-explicacao"),
-    segMedida: $4("f1-seg-med"),
-    segComponente: $4("f1-seg-comp"),
-    selPeriodo: $4("f1-sel-per"),
-    selComparar: $4("f1-sel-cmp"),
-    ctlMais: $4("f1-ctl-mais")
-  };
-  function ehMedidaConstante(id3) {
-    return medidaConstante(linhasArr, loja.obter().periodo, id3, loja.obter().componente, ap2);
-  }
-  const { sincronizar: sincronizarPergunta } = ligarPergunta(
-    elementosPergunta,
-    manifesto,
-    loja,
-    ehMedidaConstante,
-    () => analises?.diferenca?.periodo,
-    (id3) => id3 !== "ajuste_area" || comAjuste
-  );
-  const elementosMapa = {
-    deckA: $4("f1-deckA"),
-    deckB: $4("f1-deckB"),
-    divider: $4("f1-divider"),
-    labA: $4("f1-labA"),
-    labB: $4("f1-labB"),
-    legend: $4("f1-legend"),
-    basefail: $4("f1-basefail"),
-    layers: $4("f1-layers"),
-    mapboxEl: $4("f1-mapbox"),
-    tooltip: $4("f1-tooltip"),
-    aoSelecionar: (h32) => loja.definir({ selecionado: h32 }),
-    aoMudarRelativoModo: (relativo_modo) => loja.definir({ relativo_modo }),
-    aoFiltrarClasse: (filtro_classe) => loja.definir({ filtro_classe })
-  };
-  const mapa = criarMapa({
-    elementos: elementosMapa,
-    manifesto,
-    linhas,
-    ap: ap2,
-    totais,
-    contornosAp: dados.contornosAp,
-    contornosMunicipios: dados.contornosMunicipios,
-    contornosFcu: dados.contornosFcu,
-    contornosRecortes: dados.contornosRecortes,
-    comunidades,
-    obterAnalises: () => analises
-  });
-  window.__moradinhaMapas = mapa.instanciasMapLibre;
-  const elementosResposta = { lab: $4("f1-ans-lab"), big: $4("f1-ans-big"), range: $4("f1-ans-range"), pills: $4("f1-ans-pills"), cards: $4("f1-cards") };
-  const elDetail = $4("f1-detail");
-  function obterValorMapa(estado) {
-    if (estado.tema === "qualidade") {
-      return { fn: (l3, periodo) => valorMedidaQualidade(l3, periodo, estado.medida_qualidade, estado.componente, ap2), tipo: TIPO_MEDIDA[estado.medida_qualidade] };
-    }
-    if (estado.tema === "agrupamentos") {
-      return { fn: (l3, periodo) => analises?.mapa(estado.componente, estado.medida, periodo).get(l3.h3)?.classe ?? null, tipo: "agrupamentos" };
-    }
-    if (estado.tema === "diferenca") {
-      return { fn: (l3) => analises?.diferenca?.classe(l3, estado.componente) ?? null, tipo: "diferenca" };
-    }
-    return { fn: (l3, periodo) => valorHex(l3, estado.componente, periodo, estado.medida), tipo: "deficit" };
-  }
-  function rotuloLegenda(estado) {
-    if (estado.tema === "qualidade" && estado.medida_qualidade === "ajuste_area" && estado.componente === "total") return `${NOME_MEDIDA_QUALIDADE2.ajuste_area} \xB7 Total (mostra a coabita\xE7\xE3o)`;
-    if (estado.tema === "qualidade") return `${NOME_MEDIDA_QUALIDADE2[estado.medida_qualidade]} \xB7 ${CLAB6[estado.componente]}`;
-    const unidade = estado.medida === "relativo" ? "relativo (% dos domic\xEDlios)" : "absoluto (domic\xEDlios)";
-    if (estado.tema === "agrupamentos") return `Agrupamentos \xB7 ${CLAB6[estado.componente]} \xB7 ${estado.medida}`;
-    if (estado.tema === "diferenca") return "Diferen\xE7a: moradinha \u2212 MDS, por 100 domic\xEDlios";
-    return `${CLAB6[estado.componente]} \xB7 ${unidade}`;
-  }
-  function renderizarGraficos(estado) {
-    const dock2 = $4("f1-dock");
-    if (dock2.hidden || dock2.classList.contains("collapsed")) return;
-    if (estado.conjunto_graficos === 2) {
-      renderizarGraficosGrupos(estado);
-    } else if (estado.conjunto_graficos === 0) {
-      renderizarHistograma($4("f1-hist"), estado, linhasArr, (faixa) => loja.definir({ faixa_hist: faixa }));
-      renderizarRanking($4("f1-rank"), estado, linhasArr, ap2, (h32) => loja.definir({ selecionado: h32 }));
-      renderizarSerie($4("f1-series"), estado, manifesto, totais, (periodo) => loja.definir({ periodo, faixa_hist: [] }));
-      renderizarCaixas($4("f1-boxes"), estado, manifesto, linhasArr, (periodo) => loja.definir({ periodo, faixa_hist: [] }));
-      renderizarCorrelacao($4("f1-corr"), estado, manifesto, linhasArr, (periodo) => loja.definir({ periodo, faixa_hist: [] }));
-    } else {
-      renderizarHistogramaQualidade($4("f1-qhist"), estado, linhasArr, ap2, (faixa) => loja.definir({ faixa_hist: faixa }));
-      renderizarDispersao($4("f1-disp"), estado, linhasArr, ap2, (h32) => loja.definir({ selecionado: h32 }), (id3) => {
-        const e70 = loja.obter();
-        loja.definir({ quadrante: id3 ? { id: id3, componente: e70.componente, periodo: e70.periodo, medida_qualidade: e70.medida_qualidade } : null });
-      });
-      renderizarComposicao($4("f1-comp"), manifesto, linhasArr, ap2, estado);
-      renderizarEstoque($4("f1-estoque"), manifesto, linhasArr);
-    }
-  }
-  function renderizarGraficosGrupos(estado) {
-    if (!analises) {
-      for (const id3 of ["f1-porque", "f1-gcomp", "f1-gserie", "f1-gcad"]) $4(id3).innerHTML = `<p class="empty">Carregando os agrupamentos\u2026</p>`;
-      return;
-    }
-    const grupos = analises.grupos(estado.componente, estado.medida, estado.periodo, linhas, ap2);
-    const { grupo } = grupoEmFoco(grupos, estado.selecionado);
-    const mudarComponente = (componente) => loja.definir({ componente, faixa_hist: [] });
-    renderizarPorque($4("f1-porque"), estado, analises, linhas, ap2, grupo, (h32) => loja.definir({ selecionado: h32 }));
-    renderizarComposicaoGrupo($4("f1-gcomp"), estado, analises, grupo, mudarComponente);
-    renderizarSerieGrupo($4("f1-gserie"), estado, manifesto, analises, grupo, (periodo) => loja.definir({ periodo, faixa_hist: [] }));
-    renderizarCadunicoGrupo($4("f1-gcad"), estado, manifesto, analises, grupo, mudarComponente);
-  }
-  function filtroQuadrante(estado) {
-    const q4 = estado.tema === "qualidade" ? quadranteAtivo(estado) : null;
-    if (!q4) return null;
-    const ehCv = estado.medida_qualidade === "cv_ap";
-    const dados2 = dadosDeficitIncerteza(
-      linhasArr,
-      (l3) => valorHex(l3, estado.componente, estado.periodo, "absoluto"),
-      (l3) => ehCv ? valorMedidaQualidade(l3, estado.periodo, "cv_ap", estado.componente, ap2) : incertezaHex(l3, estado.componente, estado.periodo),
-      ehCv
-    );
-    return dados2 ? new Set(dados2.pontos.filter((d3) => d3.quadrante === q4).map((d3) => d3.l.h3)) : null;
-  }
-  function renderizarRecorteAtivo(estado) {
-    const el2 = $4("f1-recorte-ativo");
-    const faixa = estado.tema === "agrupamentos" || estado.tema === "diferenca" ? null : estado.faixa_hist?.[0];
-    const q4 = estado.tema === "qualidade" ? quadranteAtivo(estado) : null;
-    if (estado.tema === "agrupamentos" && estado.filtro_classe) {
-      el2.textContent = `Filtro ativo: destaque para "${NOME_CLASSE[estado.filtro_classe]}". Clique de novo na linha da legenda para tirar.`;
-      el2.removeAttribute("hidden");
-      return;
-    }
-    if (q4) {
-      el2.textContent = `Filtro ativo: hex\xE1gonos com ${NOME_QUADRANTE[q4]} (gr\xE1fico D\xE9ficit \xD7 incerteza). Clique de novo no quadrante ou em "Limpar" para remover.`;
-      el2.removeAttribute("hidden");
-      return;
-    }
-    if (!faixa) {
-      el2.setAttribute("hidden", "");
-      return;
-    }
-    const ehAjuste = estado.tema === "qualidade" && estado.medida_qualidade === "ajuste_area";
-    const isRel = !ehAjuste && estado.medida === "relativo";
-    const dec = ehAjuste ? 2 : isRel ? 1 : 0;
-    const unidade = isRel ? " %" : "";
-    const [lo2, hi2] = faixa;
-    el2.textContent = `Filtro ativo: hex\xE1gonos entre ${lo2.toLocaleString("pt-BR", { minimumFractionDigits: dec, maximumFractionDigits: dec })}${unidade} e ${hi2 == null ? "ou mais" : `${hi2.toLocaleString("pt-BR", { minimumFractionDigits: dec, maximumFractionDigits: dec })}${unidade}`}. Clique fora das barras do histograma ou em "Limpar" para remover.`;
-    el2.removeAttribute("hidden");
-  }
-  function renderizarAvisoMapa(estado) {
-    const el2 = $4("f1-aviso-mapa");
-    const semModelo = estado.tema === "qualidade" && estado.medida_qualidade === "ajuste_area" && !ap2.componentesComModelo.has(componenteDoAjuste(estado.componente));
-    if (semModelo) {
-      const alvo2 = ["onus", "coabitacao"].find((c3) => ap2.componentesComModelo.has(c3));
-      el2.hidden = false;
-      $4("f1-aviso-mapa-txt").textContent = `${CLAB6[componenteDoAjuste(estado.componente)]} n\xE3o usa modelo nesta cidade: vale uma taxa \xFAnica, sem ajuste da \xE1rea.`;
-      const btn2 = $4("f1-aviso-mapa-btn");
-      btn2.hidden = !alvo2;
-      if (alvo2) {
-        btn2.textContent = `Ver ${CLAB6[alvo2]}`;
-        btn2.onclick = () => loja.definir({ componente: alvo2, faixa_hist: [] });
-      }
-      return;
-    }
-    $4("f1-aviso-mapa-btn").hidden = false;
-    const semFaixa = estado.tema === "qualidade" && estado.medida_qualidade === "incerteza" && estado.componente === "total";
-    el2.hidden = !semFaixa;
-    if (!semFaixa) return;
-    const alvo = componenteMaior(totais, estado.periodo) ?? "coabitacao";
-    $4("f1-aviso-mapa-txt").textContent = "O total n\xE3o tem faixa de incerteza; escolha um componente.";
-    const btn = $4("f1-aviso-mapa-btn");
-    btn.textContent = `Ver ${CLAB6[alvo]}`;
-    btn.onclick = () => loja.definir({ componente: alvo, faixa_hist: [] });
-  }
-  function ladoCortina(estado) {
-    if (estado.tema === "diferenca") return null;
-    const alvo = alvoComparacao(estado);
-    if (!alvo) return null;
-    const rot = (id3) => manifesto.periodos.find((p4) => p4.id === id3)?.rotulo ?? id3;
-    if (alvo.tipo === "periodo") return { periodo: alvo.periodo, estado, obterValor: obterValorMapa(estado).fn, rotulo: rot(alvo.periodo) };
-    const estadoB = { ...estado, componente: alvo.componente };
-    return {
-      periodo: estado.periodo,
-      estado: estadoB,
-      obterValor: obterValorMapa(estadoB).fn,
-      rotulo: `${CLAB6[alvo.componente]} \xB7 ${rot(estado.periodo)}`,
-      rotuloA: `${CLAB6[estado.componente]} \xB7 ${rot(estado.periodo)}`
-    };
-  }
-  function renderTudo(estado) {
-    const semGraficos = estado.tema === "diferenca";
-    dock.hidden = semGraficos;
-    painel.classList.toggle("dock-off", semGraficos || dock.classList.contains("collapsed"));
-    sincronizarPergunta(estado);
-    renderizarAvisoMapa(estado);
-    renderizarRecorteAtivo(estado);
-    const { fn: obterValor, tipo } = obterValorMapa(estado);
-    mapa.renderizar(estado, obterValor, rotuloLegenda(estado), tipo, filtroQuadrante(estado), ladoCortina(estado));
-    mapa.renderizarCamadasUI(
-      estado,
-      (id3, ligado) => loja.definir({ camadas: { ...loja.obter().camadas, [id3]: ligado } }),
-      (opacidade) => loja.definir({ opacidade }),
-      (mapa_base) => loja.definir({ mapa_base })
-    );
-    const mudarComponente = (componente) => loja.definir({ componente, faixa_hist: [] });
-    const enderecoComparacao = `${urlDaPaginaIrma("metodologia.html")}#cadastro-unico`;
-    if (estado.tema === "diferenca") {
-      renderizarRespostaDiferenca(elementosResposta, estado, analises, manifesto, mudarComponente, enderecoComparacao);
-      renderizarPainelDiferenca(elDetail, estado, { analises, linhas, apMap: ap2, manifesto, comunidades, blocoComunidade, endereco: enderecoComparacao });
-    } else if (estado.tema === "agrupamentos") {
-      renderizarRespostaGrupos(elementosResposta, estado, analises, manifesto, mudarComponente, `${urlDaPaginaIrma("metodologia.html")}#agrupamentos`);
-      renderizarPainelGrupo(elDetail, estado, {
-        analises,
-        manifesto,
-        linhas,
-        apMap: ap2,
-        comunidades,
-        aoSelecionar: (h32) => {
-          loja.definir({ selecionado: h32 });
-          mapa.moverPara(h32);
-        }
-      });
-    } else {
-      renderizarResposta(elementosResposta, estado, manifesto, totais, mudarComponente);
-      renderizarHexagono(elDetail, estado, linhas, ap2, manifesto, totais, { comunidades, analises, enderecoComparacao });
-    }
-    renderizarGraficos(estado);
-    salvarLocalStorage(estado);
-  }
-  $4("f1-hist-limpar").onclick = () => loja.definir({ faixa_hist: [] });
-  $4("f1-qhist-limpar").onclick = () => loja.definir({ faixa_hist: [], quadrante: null });
-  const dockToggle = $4("f1-dock-toggle");
-  const corpoDeficit = $4("f1-dock-body-deficit");
-  const corpoQualidade = $4("f1-dock-body-qualidade");
-  const titulo = $4("f1-dock-titulo");
-  const pontosEl = $4("f1-carrossel-pontos");
-  const corpoGrupos = $4("f1-dock-body-agrupamentos");
-  const conjuntos = [
-    { corpo: corpoDeficit, nome: "D\xE9ficit" },
-    { corpo: corpoQualidade, nome: "Qualidade" },
-    ...comAnalises ? [{ corpo: corpoGrupos, nome: "Agrupamentos" }] : []
-  ];
-  pontosEl.innerHTML = conjuntos.map((c3, i3) => `<button type="button" data-i="${i3}" aria-label="Conjunto ${c3.nome}"></button>`).join("");
-  function atualizarCarrossel(estado) {
-    conjuntos.forEach((c3, i3) => c3.corpo.hidden = i3 !== estado.conjunto_graficos);
-    titulo.textContent = `Gr\xE1ficos ligados ao mapa \u2014 ${conjuntos[estado.conjunto_graficos]?.nome ?? "D\xE9ficit"}`;
-    pontosEl.querySelectorAll("button").forEach((b12) => b12.setAttribute("aria-current", String(Number(b12.dataset.i) === estado.conjunto_graficos)));
-  }
-  pontosEl.querySelectorAll("button").forEach((b12) => b12.onclick = () => loja.definir({ conjunto_graficos: Number(b12.dataset.i) }));
-  const girar = (passo) => loja.definir({ conjunto_graficos: (loja.obter().conjunto_graficos + passo + conjuntos.length) % conjuntos.length });
-  $4("f1-carrossel-prev").onclick = () => girar(-1);
-  $4("f1-carrossel-next").onclick = () => girar(1);
-  dockToggle.onclick = () => {
-    const colapsado = dock.classList.toggle("collapsed");
-    painel.classList.toggle("dock-off", colapsado);
-    dockToggle.textContent = colapsado ? "Mostrar gr\xE1ficos" : "Minimizar todos";
-    dockToggle.setAttribute("aria-expanded", String(!colapsado));
-    if (!colapsado) renderizarGraficos(loja.obter());
-  };
-  document.querySelectorAll(".dcard header .iconbtn[aria-label^='Minimizar']").forEach((b12) => {
-    b12.onclick = () => {
-      const card = b12.closest(".dcard");
-      const min6 = card.classList.toggle("min");
-      b12.textContent = min6 ? "+" : "\u2013";
-      renderizarGraficos(loja.obter());
-    };
-  });
-  let rt3;
-  new ResizeObserver(() => {
-    clearTimeout(rt3);
-    rt3 = setTimeout(() => renderizarGraficos(loja.obter()), 120);
-  }).observe(dock);
-  const maisBtn = $4("f1-mais-btn");
-  const maisMenu = $4("f1-mais-menu");
-  maisBtn.onclick = () => {
-    const aberto = maisMenu.hasAttribute("hidden");
-    if (aberto) maisMenu.removeAttribute("hidden");
-    else maisMenu.setAttribute("hidden", "");
-    maisBtn.setAttribute("aria-expanded", String(aberto));
-  };
-  document.addEventListener("click", (e70) => {
-    if (!$4("f1-ctl-mais").contains(e70.target) && !maisMenu.hasAttribute("hidden") && matchMedia("(max-width: 1599.98px)").matches) {
-      maisMenu.setAttribute("hidden", "");
-      maisBtn.setAttribute("aria-expanded", "false");
-    }
-  });
-  document.addEventListener("keydown", (e70) => {
-    if (e70.key === "Escape" && !maisMenu.hasAttribute("hidden")) {
-      maisMenu.setAttribute("hidden", "");
-      maisBtn.setAttribute("aria-expanded", "false");
-    }
-  });
-  $4("f1-link-quadro-qualidade").href = `${urlDaPaginaIrma("metodologia.html")}#medidas-de-qualidade`;
-  const ampliar = ligarAmpliar(dock, () => renderizarGraficos(loja.obter()));
-  let selecaoAnterior = loja.obter().selecionado;
-  let conjuntoAnterior = loja.obter().conjunto_graficos;
-  loja.assinar((estado) => {
-    const fecharAmpliado = estado.selecionado !== selecaoAnterior || estado.conjunto_graficos !== conjuntoAnterior;
-    selecaoAnterior = estado.selecionado;
-    conjuntoAnterior = estado.conjunto_graficos;
-    if (fecharAmpliado) ampliar.fechar();
-    atualizarCarrossel(estado);
-    renderTudo(estado);
-  });
-  atualizarCarrossel(loja.obter());
-  renderTudo(loja.obter());
-  if (comAnalises) {
-    const botaoTema = elementosPergunta.segTema.querySelector('button[data-v="agrupamentos"]');
-    try {
-      analises = await carregarAnalises(edicao.origem, manifesto);
-      botaoTema.hidden = false;
-      if (analises.diferenca) elementosPergunta.segTema.querySelector('button[data-v="diferenca"]').hidden = false;
-      painel.dataset.analises = "prontas";
-      if (loja.obter().tema === "diferenca") {
-        loja.definir(analises.diferenca ? ajustesDaDiferenca(loja.obter(), analises.diferenca.periodo) : { tema: "deficit" });
-      } else renderTudo(loja.obter());
-    } catch (erro) {
-      console.warn("agrupamentos e Cadastro \xDAnico n\xE3o carregaram", erro);
-      if (["agrupamentos", "diferenca"].includes(loja.obter().tema)) loja.definir({ tema: "deficit", conjunto_graficos: 0 });
-    }
-  }
-}
-
-// src/js/util/rotulos.js
-var ROTULOS = Object.freeze({
-  rusticos: "r\xFAsticos",
-  improvisados: "improvisados (Cad\xDAnico)",
-  comodos: "c\xF4modos",
-  unidade_convivente: "fam\xEDlias conviventes",
-  pnadc: "domic\xEDlios na PNADc",
-  habitacao_precaria: "habita\xE7\xE3o prec\xE1ria",
-  atencao_basica: "aten\xE7\xE3o b\xE1sica (equipamentos)",
-  contagem_edificios: "contagem de edifica\xE7\xF5es",
-  escolas_pub: "escolas p\xFAblicas",
-  fracao_fcu: "fra\xE7\xE3o em FCU (favelas e comunidades urbanas)",
-  fracao_urbanizada: "fra\xE7\xE3o urbanizada",
-  luz_allangle: "luz noturna",
-  estoque: "estoque de domic\xEDlios",
-  d0200: "esp\xE9cie do domic\xEDlio",
-  d0150: "n\xFAmero de moradores",
-  d0260: "abastecimento de \xE1gua",
-  d0270: "banheiros",
-  d0250: "esgotamento sanit\xE1rio",
-  d0310: "destino do lixo"
-});
-function rotulo(chave) {
-  if (chave == null) return chave;
-  return ROTULOS[chave] ?? chave;
-}
-
-// src/js/ui/fjp.js
-var NOME_INDICADOR = {
-  total: "Total",
-  habitacao_precaria: "Habita\xE7\xE3o prec\xE1ria",
-  coabitacao: "Coabita\xE7\xE3o",
-  onus: "\xD4nus excessivo com aluguel",
-  domicilios: "Domic\xEDlios"
-};
-var AJUDA = "Cada linha compara um indicador do d\xE9ficit em tr\xEAs n\xFAmeros: o que a FJP publica sem a parte do Cad\xDAnico (que a PNADc n\xE3o capta), o que o moradinha reconstr\xF3i na PNADc com a faixa de 95%, e o total que ficou no mapa. Passe o mouse num n\xFAmero para ver de onde vem.";
-function renderizarFjp(el2, referenciaFjp, { titulo = "h3" } = {}) {
-  const itens = fjpTresValores(referenciaFjp ?? []);
-  if (!itens.length) {
-    el2.innerHTML = `<p class="empty">Sem refer\xEAncia da FJP neste pacote.</p>`;
-    return;
-  }
-  const anoRef = itens[0]?.ano_ref;
-  const texto = `Compara\xE7\xE3o com a FJP${anoRef != null ? `, ${anoRef}` : ""}`;
-  const num = (v4) => v4 == null ? "\u2014" : formatar(v4, 0);
-  const cab = titulo === "h3" ? `<h3>${texto}</h3>` : `<header class="graf-cab"><span class="sub">${texto}</span></header>`;
-  const linhas = itens.map((item) => {
-    const nome = NOME_INDICADOR[item.indicador] ?? rotulo(item.indicador);
-    const faixaTxt = item.faixa ? `faixa de 95%: ${formatar(item.faixa.inf, 0)} a ${formatar(item.faixa.sup, 0)}` : "sem faixa de 95%";
-    const dentro = item.dentro == null ? "" : ` \xB7 o valor da FJP sem Cad\xDAnico cai ${item.dentro ? "dentro" : "fora"} da faixa`;
-    const obs = item.cadUnico > 0 && item.fjp_publicado != null && ["total", "habitacao_precaria"].includes(item.indicador) ? `<div class="fjp-sub fjp-obs">A FJP publica ${formatar(item.fjp_publicado, 0)}, dos quais ${formatar(item.cadUnico, 0)} s\xE3o improvisados do Cad\xDAnico, que a PNADc n\xE3o capta.</div>` : "";
-    const fonte = item.fjp_publicado != null ? `<div class="fjp-sub">${item.fjp_fonte}${item.fjp_tabela ? `, ${item.fjp_tabela}` : ""}${item.fjp_pagina ? `, p. ${item.fjp_pagina}` : ""}${item.fjp_url ? ` \xB7 <a href="${item.fjp_url}" target="_blank" rel="noopener">link</a>` : ""}</div>` : "";
-    const dica2 = (coluna, valor, faixa, base) => `data-dica-titulo="${attr(nome)} \xB7 ${attr(coluna)}" data-dica-valor="${attr(valor)}"${faixa ? ` data-dica-faixa="${attr(faixa)}"` : ""}${base ? ` data-dica-base="${attr(base)}"` : ""}`;
-    return `<div class="fjp-linha">
-        <h4>${nome}</h4>
-        <div class="fjp-colunas">
-          <div class="fjp-col" ${dica2("FJP compar\xE1vel", item.semCadUnico == null ? "a preencher" : num(item.semCadUnico), null, item.fjp_fonte)}><div class="k">FJP compar\xE1vel (sem Cad\xDAnico)</div>
-            <div class="v ${item.semCadUnico == null ? "a-preencher" : ""}" data-num="${item.semCadUnico ?? ""}">${item.semCadUnico == null ? "a preencher" : num(item.semCadUnico)}</div>
-          </div>
-          <div class="fjp-col" ${dica2("reconstru\xE7\xE3o na PNADc", num(item.reconstrucao_pnadc), item.faixa ? `${formatar(item.faixa.inf, 0)} a ${formatar(item.faixa.sup, 0)}` : null, item.faixa ? null : "sem faixa de 95%")}><div class="k">Reconstru\xE7\xE3o do moradinha na PNADc</div>
-            <div class="v" data-num="${item.reconstrucao_pnadc ?? ""}">${num(item.reconstrucao_pnadc)}</div>
-            <div class="fjp-sub">${faixaTxt}${dentro}</div>
-          </div>
-          <div class="fjp-col" ${dica2("total do mapa", num(item.mapa), null, "soma dos hex\xE1gonos")}><div class="k">Total do mapa</div>
-            <div class="v" data-num="${item.mapa ?? ""}">${num(item.mapa)}</div>
-          </div>
-        </div>
-        ${obs}
-        <div class="fjp-sub" style="margin-top:6px">${item.explicacao}</div>
-        ${fonte}
-      </div>`;
-  }).join("");
-  el2.innerHTML = `${cab}<div class="grafico-dica">${AJUDA}</div><div data-grafico="tabela-fjp">${linhas}</div>`;
-  instalarAjudas(el2);
-  ligarDicaPorAtributos(el2);
-}
-
-// src/js/visaoGeral.js
-var GRAVIDADE_ORDEM = ["crit", "warn", "info"];
-var NOME_GRAVIDADE = { crit: "Cr\xEDtico", warn: "Aten\xE7\xE3o", info: "Informativo" };
-function $5(id3) {
-  return document.getElementById(id3);
-}
-function css6(nome) {
-  return getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
-}
-function primeiraMinuscula(texto) {
-  return texto ? texto[0].toLowerCase() + texto.slice(1) : texto;
-}
-function sparkline2(c3) {
-  const serie = c3.serie;
-  const ok2 = serie.filter((v4) => v4 != null);
-  if (!ok2.length) return null;
-  const W4 = 300;
-  const H4 = 64;
-  const m4 = { l: 48, r: 16, t: 7, b: 17 };
-  const eixo = eixoSerie(serie.map((v4, i3) => ({ v: v4, lo: c3.faixas?.[i3]?.[0] ?? null, hi: c3.faixas?.[i3]?.[1] ?? null })), 2);
-  const [lo2, hi2] = eixo.dominio;
-  m4.l = margemEsquerda([formatar(hi2, 0), formatar(lo2, 0)], m4.l, 11);
-  const x5 = point().domain(serie.map((_v3, i3) => i3)).range([m4.l, W4 - m4.r]);
-  const y5 = linear2().domain(eixo.dominio).range([H4 - m4.b, m4.t]);
-  const linha = line().defined((v4) => v4 != null).x((_v3, i3) => x5(i3)).y((v4) => y5(v4));
-  const svg = create("svg").attr("class", "spark").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", W4).attr("height", H4).attr("role", "img").attr("aria-label", `S\xE9rie de ${c3.rotulo}, ${c3.anos[0]} a ${c3.anos.at(-1)}`);
-  svg.append("path").attr("d", linha(serie)).attr("fill", "none").attr("stroke", css6("--accent")).attr("stroke-width", 1.6);
-  const rot = (txt, px2, py2, anchor) => svg.append("text").attr("x", px2).attr("y", py2).attr("text-anchor", anchor).attr("font-size", 11).attr("fill", css6("--ink")).text(txt);
-  rot(formatar(hi2, 0), m4.l - 5, m4.t + 4, "end");
-  rot(formatar(lo2, 0), m4.l - 5, H4 - m4.b + 2, "end");
-  if (eixo.naoComecaEmZero) {
-    svg.node().insertAdjacentHTML("beforeend", svgQuebraEixo(m4.l + 5, H4 - m4.b + 2, css6("--muted")));
-    svg.attr("aria-label", `${svg.attr("aria-label")} (${NOTA_EIXO_SEM_ZERO})`);
-  }
-  rot(c3.anos[0], m4.l, H4 - 3, "middle");
-  rot(c3.anos.at(-1), W4 - m4.r, H4 - 3, "middle");
-  const pts = serie.map((v4, i3) => ({ v: v4, i: i3, ano: c3.anos[i3], faixa: c3.faixas?.[i3] ?? null })).filter((d3) => d3.v != null);
-  const bolas = svg.append("g").selectAll("circle").data(pts).join("circle").attr("cx", (d3) => x5(d3.i)).attr("cy", (d3) => y5(d3.v)).attr("r", 3).attr("fill", css6("--accent"));
-  svg.append("g").selectAll("rect").data(pts).join("rect").attr("x", (d3) => x5(d3.i) - 14).attr("width", 28).attr("y", 0).attr("height", H4).attr("fill", "transparent");
-  ligarDica(
-    svg.selectAll("rect"),
-    (d3) => htmlDica({ titulo: d3.ano, valor: `${formatar(d3.v, 0)} domic\xEDlios`, faixa: d3.faixa ? `${formatar(d3.faixa[0], 0)} a ${formatar(d3.faixa[1], 0)}` : null, base: d3.faixa ? null : "sem faixa de 95% para este indicador" })
-  );
-  marcarGrafico(svg.node(), "mini-serie");
-  void bolas;
-  return svg.node();
-}
-function renderizarMensagem(el2, manifesto, totais) {
-  const ano = periodoRecenteAno(manifesto);
-  const media = periodoRecenteMedia(manifesto);
-  const cartoes = dadosCartoesBI(manifesto, totais);
-  const total = cartoes.find((c3) => c3.componente === "total");
-  const maior = componenteMaior(totais, ano.id);
-  const marca = marcaMaisImportante(totais, ano.id);
-  const linha1 = `${manifesto.nome}: o d\xE9ficit habitacional total \xE9 de <b data-num="${total.absolutoAno}">${formatar(total.absolutoAno, 0)}</b> domic\xEDlios (<span data-num="${total.relativoAno}">${formatarPercentual(total.relativoAno, 2)}</span>) em ${ano.rotulo}${media ? `, e de ${formatar(total.absolutoMedia, 0)} (${formatarPercentual(total.relativoMedia, 2)}) na ${media.rotulo.toLowerCase()}` : ""}.`;
-  const linha2 = maior ? `O maior componente \xE9 ${NOME_COMPONENTE2[maior]}.` : "";
-  const linha3 = marca ? `${CLAB3[marca.componente]} com ${primeiraMinuscula(rotuloMarca(marca.codigo))}.` : "";
-  el2.innerHTML = [linha1, linha2, linha3].filter(Boolean).join("<br>");
-}
-function renderizarCartoes(el2, manifesto, totais) {
-  const cartoes = dadosCartoesBI(manifesto, totais);
-  const rotuloAno = periodoRecenteAno(manifesto).rotulo;
-  el2.innerHTML = "";
-  for (const c3 of cartoes) {
-    const card = document.createElement("article");
-    card.className = "cartao-bi";
-    card.dataset.componente = c3.componente;
-    card.innerHTML = `<header><span class="k">${c3.rotulo} \xB7 ${rotuloAno}</span></header>
-      <button type="button" class="cartao-corpo">
-        <span class="cb-vr"><span class="v" data-num="${c3.absolutoAno ?? ""}">${formatar(c3.absolutoAno, 0)}</span>
-        <span class="r" data-num="${c3.relativoAno ?? ""}">${formatarPercentual(c3.relativoAno, 2)}</span>
-        <span class="rl">dos domic\xEDlios</span>
-        <span class="pills">${(c3.marcas ?? []).map((m4) => `<span class="pill marca-ico ${classeMarca(m4)}" role="img" aria-label="${rotuloMarca(m4)}" title="${rotuloMarca(m4)}">${classeMarca(m4) === "info" ? "i" : "!"}</span>`).join("")}</span></span>
-        <span class="spark-slot"></span>
-      </button>`;
-    card.querySelector("header").appendChild(
-      criarAjuda("Evolu\xE7\xE3o do total do indicador por ano. O eixo vertical vai da menor \xE0 maior ponta da faixa de 95% (ou do valor, quando n\xE3o h\xE1 faixa), com folga, e nem sempre come\xE7a em zero; passe o mouse num ponto para ver o ano, o valor e, quando houver, a faixa de 95%.")
-    );
-    const svg = sparkline2(c3);
-    if (svg) card.querySelector(".spark-slot").appendChild(svg);
-    card.onclick = (e70) => {
-      if (e70.target.closest(".ajuda")) return;
-      const ano = periodoRecenteAno(manifesto);
-      prepararNavegacaoResultados({ tema: "deficit", medida: "absoluto", componente: c3.componente, periodo: ano.id });
-      irParaPagina("resultados.html");
-    };
-    el2.appendChild(card);
-  }
-}
-function renderizarMarcas(el2, totais) {
-  const marcas = marcasDoDominio(totais);
-  const grupos = /* @__PURE__ */ new Map();
-  for (const m4 of marcas) {
-    const grav = classeMarca(m4.codigo);
-    if (!grupos.has(grav)) grupos.set(grav, []);
-    grupos.get(grav).push(m4);
-  }
-  el2.innerHTML = GRAVIDADE_ORDEM.filter((g5) => grupos.has(g5)).map(
-    (g5) => `<div class="marca-grupo"><h3>${NOME_GRAVIDADE[g5]}</h3>${grupos.get(g5).map((m4) => `<div class="marca-item"><span class="pill ${g5}">${rotuloMarca(m4.codigo)}</span> \u2014 ${m4.componentes.map((c3) => CLAB3[c3] ?? c3).join(", ")}</div>`).join("")}</div>`
-  ).join("");
-}
-function renderizarCitar(el2, manifesto, totais) {
-  const linhas = linhasParaCitar(manifesto, totais);
-  el2.querySelector("tbody").innerHTML = linhas.map(
-    (l3, i3) => `<tr>
-        <td>${l3.componente === "total" ? "D\xE9ficit total" : `D\xE9ficit de ${NOME_COMPONENTE2[l3.componente]}`}</td>
-        <td>${l3.periodoRotulo}</td>
-        <td class="num" data-num="${l3.total}">${formatar(l3.total, 0)} domic\xEDlios</td>
-        <td>${manifesto.edicao}</td>
-        <td><button type="button" class="iconbtn" data-i="${i3}">Copiar</button></td>
-      </tr>`
-  ).join("");
-  el2.querySelectorAll("button[data-i]").forEach((b12) => {
-    b12.onclick = async () => {
-      const texto = linhas[Number(b12.dataset.i)].texto;
-      try {
-        await navigator.clipboard.writeText(texto);
-        b12.textContent = "Copiado!";
-        setTimeout(() => b12.textContent = "Copiar", 1500);
-      } catch {
-      }
-    };
-  });
-}
-async function iniciarVisaoGeral() {
-  const painel = $5("pane-visaogeral");
-  if (!painel) return;
-  const catalogo = await carregarJSON(".", "catalogo.json");
-  const { edicao } = escolherDominioEEdicao(catalogo);
-  const [dados, referenciaFjp] = await Promise.all([
-    carregarPacoteCompleto(edicao.origem),
-    carregarJSON(edicao.origem, "referencia_fjp.json")
-  ]);
-  const { manifesto, totais, linhas, ap: ap2 } = dados;
-  const linhasArr = [...linhas.values()];
-  renderizarMensagem($5("f2-mensagem"), manifesto, totais);
-  renderizarCartoes($5("f2-cartoes"), manifesto, totais);
-  renderizarFjp($5("f2-fjp"), referenciaFjp);
-  renderizarMarcas($5("f2-marcas"), totais);
-  renderizarCitar($5("f2-citar"), manifesto, totais);
-  const { periodoRecente } = criarMiniMapa({
-    container: $5("f2-minimapa"),
-    manifesto,
-    linhas,
-    ap: ap2,
-    totais,
-    tooltip: $5("f2-minimapa-tooltip"),
-    aoClicarHexagono: (h32) => {
-      prepararNavegacaoResultados({ tema: "deficit", medida: "relativo", componente: "total", periodo: periodoRecente, selecionado: h32 });
-      irParaPagina("resultados.html");
-    }
-  });
-  const periodo = manifesto.periodos.find((p4) => p4.id === periodoRecente);
-  $5("f2-minimapa-sub").textContent = `D\xE9ficit relativo total, ${periodo?.rotulo ?? periodoRecente}.`;
-  const anoRecente = periodoRecenteAno(manifesto);
-  $5("f2-ressalva-relativo").textContent = fraseRessalvaRelativo(linhasArr, totais, "total", anoRecente.id);
-  const backdrop = $5("f2-detalhes-backdrop");
-  document.body.appendChild(backdrop);
-  let detalhesRenderizados = false;
-  function renderizarDetalhes() {
-    if (detalhesRenderizados) return;
-    detalhesRenderizados = true;
-    renderizarPainelDetalhe($5("f2-det-total"), manifesto, totais, "total", "Total");
-    renderizarPainelDetalhe($5("f2-det-coabitacao"), manifesto, totais, "coabitacao", "Coabita\xE7\xE3o");
-    renderizarPainelDetalhe($5("f2-det-onus"), manifesto, totais, "onus", "\xD4nus");
-    renderizarPainelDetalhe($5("f2-det-precariedade"), manifesto, totais, "precariedade", "Precariedade");
-    $5("f2-det-frase-ruido").textContent = fraseRuidoAnual(manifesto, totais);
-    $5("f2-det-concentracao-titulo").firstChild.textContent = `Curva de concentra\xE7\xE3o \u2014 Total, ${anoRecente.rotulo}`;
-    renderizarCurvaConcentracao($5("f2-det-concentracao"), linhasArr, "total", anoRecente.id);
-  }
-  function abrirDetalhes() {
-    backdrop.removeAttribute("hidden");
-    renderizarDetalhes();
-    $5("f2-detalhes-fechar").focus();
-  }
-  function fecharDetalhes() {
-    backdrop.setAttribute("hidden", "");
-    $5("f2-detalhes-btn").focus();
-  }
-  $5("f2-detalhes-btn").onclick = abrirDetalhes;
-  $5("f2-detalhes-fechar").onclick = fecharDetalhes;
-  backdrop.addEventListener("click", (e70) => {
-    if (e70.target === backdrop) fecharDetalhes();
-  });
-  document.addEventListener("keydown", (e70) => {
-    if (e70.key === "Escape" && !backdrop.hasAttribute("hidden")) fecharDetalhes();
-  });
-}
-
-// src/js/ui/cadunicoComparacao.js
-var CLAB7 = { coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
-var NOME_NIVEL = { ap: "\xE1reas de pondera\xE7\xE3o", hexagono: "hex\xE1gonos" };
-var NOME_FAIXA = { todas: "Todas", baixa: "Cobertura baixa", media: "Cobertura m\xE9dia", alta: "Cobertura alta" };
-var FAIXAS = ["todas", "baixa", "media", "alta"];
-var CLASSE_LEITURA = { concordam: "ok", "concordam em parte": "warn", "quase n\xE3o concordam": "crit" };
-function css7(nome) {
-  return getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
-}
-var correlacao = (v4) => formatar(Math.abs(v4) < 5e-3 ? 0 : v4, 2);
-function frasePrincipal(cad) {
-  const { componente, indicador, nivel } = cad.regra.principal;
-  const r3 = cad.comparacao.find((x5) => x5.componente === componente && x5.indicador === indicador && x5.nivel === nivel && x5.faixa_cobertura === "todas");
-  const rotulo2 = cad.indicadores.find((i3) => i3.id === indicador)?.rotulo ?? indicador;
-  if (!r3 || r3.spearman == null) {
-    return `Compara\xE7\xE3o principal (${CLAB7[componente].toLowerCase()} \xD7 \u201C${rotulo2}\u201D, por ${NOME_NIVEL[nivel]}): sem unidades suficientes para calcular.`;
-  }
-  return `Compara\xE7\xE3o principal (${CLAB7[componente].toLowerCase()} \xD7 \u201C${rotulo2}\u201D, por ${NOME_NIVEL[nivel]}): correla\xE7\xE3o de Spearman ${correlacao(r3.spearman)} em ${formatar(r3.n, 0)} ${NOME_NIVEL[nivel]} \u2014 ${r3.leitura}.`;
-}
-function resumoDiferenca(cad, dif, ano) {
-  if (!dif) return "";
-  const corpo = ["onus", "coabitacao", "precariedade"].filter((c3) => dif.componentes.includes(c3)).map((c3) => {
-    const r3 = dif.resumo(c3);
-    const cem = (f4) => f4 == null ? "\u2014" : formatar(100 * f4, 0);
-    return `<tr data-componente="${c3}"><th scope="row">${CLAB7[c3]}<br><span class="note">${escapar(dif.indicador(c3)?.rotulo ?? "")}</span></th>
-        <td class="num">${formatar(r3.taxa_moradinha, 1)}</td><td class="num">${formatar(r3.taxa_mds, 1)}</td><td class="num"><b>${textoDelta(r3.delta)}</b></td>
-        <td class="num">${formatar(r3.mediana_abs, 1)}</td><td class="num">${cem(r3.frac_mds_maior)}</td><td class="num">${cem(r3.frac_parecidos)}</td></tr>`;
-  }).join("");
-  const nAp = Math.max(0, ...dif.componentes.map((c3) => dif.resumo(c3).n_ap));
-  return `<h3 id="f3-dif-titulo">Quanto diferem (medida principal)</h3>
-    <div class="tabela-rolavel"><table class="ponte" id="f3-dif-tabela"><thead><tr><th></th><th>Taxa moradinha</th><th>Taxa MDS</th><th>Delta moradinha \u2212 MDS</th><th>Metade das AP difere at\xE9</th><th>AP com MDS maior, em cada 100</th><th>AP parecidas, em cada 100</th></tr></thead><tbody>${corpo}</tbody></table></div>
-    <div class="como-ler">${ano}. Taxas por 100 domic\xEDlios no dom\xEDnio inteiro: moradinha sobre os domic\xEDlios do mapa; MDS (Minist\xE9rio do Desenvolvimento e Assist\xEAncia Social) sobre os domic\xEDlios ocupados do Censo 2022. AP = \xE1rea de pondera\xE7\xE3o (at\xE9 ${formatar(nAp, 0)} com compara\xE7\xE3o); \u201CMDS maior\u201D conta qualquer diferen\xE7a; \u201Cparecidas\u201D = at\xE9 ${formatar(dif.faixa, 0)} pontos para um lado ou outro.</div>
-    <h3>Apoio: a ordem das \xE1reas \xE9 a mesma?</h3>`;
-}
-function renderizarComparacaoCadunico(el2, { analises, linhas, apMap, manifesto }) {
-  const cad = analises.cadunico;
-  const ano = manifesto.periodos.find((p4) => p4.id === cad.periodo_comparacao)?.rotulo ?? cad.periodo_comparacao;
-  const escolha = { indicador: cad.regra.principal.indicador, nivel: cad.regra.principal.nivel, faixa: "todas" };
-  const linha = (indicador, nivel, faixa) => cad.comparacao.find((x5) => x5.indicador === indicador && x5.nivel === nivel && x5.faixa_cobertura === faixa);
-  const c3 = cad.cobertura;
-  const retrato = String(cad.retrato).split("-").reverse().join("/");
-  const corpoTabela = cad.indicadores.flatMap(
-    (ind) => ["ap", "hexagono"].map((nivel, i3) => {
-      const celulas = FAIXAS.map((faixa) => {
-        const r3 = linha(ind.id, nivel, faixa);
-        if (!r3) return `<td class="note">\u2014</td>`;
-        const faixaCob = r3.cobertura_min == null ? "" : `${formatar(r3.cobertura_min, 0)} a ${formatar(r3.cobertura_max, 0)} fam\xEDlias por 100 domic\xEDlios`;
-        return `<td><button type="button" class="celcad ${CLASSE_LEITURA[r3.leitura] ?? ""}" data-indicador="${attr(ind.id)}" data-nivel="${nivel}" data-faixa="${faixa}" data-dica-titulo="${attr(`${NOME_FAIXA[faixa]} \xB7 ${NOME_NIVEL[nivel]}`)}" data-dica-valor="${attr(r3.spearman == null ? "sem unidades suficientes" : `Spearman ${correlacao(r3.spearman)}`)}" data-dica-base="${attr(`${formatar(r3.n, 0)} ${NOME_NIVEL[nivel]}${faixaCob ? ` \xB7 ${faixaCob}` : ""}`)}"><span class="numero">${r3.spearman == null ? "\u2014" : correlacao(r3.spearman)}</span><span class="palavra">${r3.leitura}</span></button></td>`;
-      }).join("");
-      const cabeca = i3 === 0 ? `<th scope="rowgroup" rowspan="2">${CLAB7[ind.componente]} no mapa \xD7<br><span class="note">${escapar(ind.rotulo)}</span></th>` : "";
-      return `<tr>${cabeca}<th scope="row">por ${nivel === "ap" ? "AP" : "hex\xE1gono"}</th>${celulas}</tr>`;
-    })
-  ).join("");
-  el2.innerHTML = `${resumoDiferenca(cad, analises.diferenca, ano)}
-    <p class="sub" id="f3-resposta-cad">${escapar(frasePrincipal(cad))}</p>
-    <div class="como-ler"><b>A regra, definida antes de olhar o resultado:</b> correla\xE7\xE3o de Spearman (compara s\xF3 a ordem: quem tem mais num lado tamb\xE9m tem mais no outro; 1 = mesma ordem, 0 = sem rela\xE7\xE3o) de ${formatar(cad.regra.limiar_forte, 1)} ou mais = \u201Cconcordam\u201D; de ${formatar(cad.regra.limiar_parcial, 1)} at\xE9 ${formatar(cad.regra.limiar_forte, 1)} = \u201Cconcordam em parte\u201D; abaixo disso = \u201Cquase n\xE3o concordam\u201D. S\xF3 entram \xE1reas com ${formatar(cad.min_familias, 0)} fam\xEDlias ou mais e compara\xE7\xF5es com ${formatar(cad.regra.min_unidades, 0)} \xE1reas ou mais. AP = \xE1rea de pondera\xE7\xE3o.</div>
-    <div class="tabela-rolavel"><table class="grade-cad"><thead><tr><th></th><th></th>${FAIXAS.map((f4) => `<th>${NOME_FAIXA[f4]}</th>`).join("")}</tr></thead><tbody>${corpoTabela}</tbody></table></div>
-    <div class="como-ler">Cobertura = fam\xEDlias do cadastro por 100 domic\xEDlios do mapa. As tr\xEAs faixas dividem as \xE1reas em ter\xE7os, da menor para a maior cobertura. Clique numa c\xE9lula para ver os pontos dela abaixo.</div>
-    <h3>Ponto a ponto</h3>
-    <div class="ctl-cad">
-      <label>Indicador do cadastro <select id="f3-cad-ind">${cad.indicadores.map((i3) => `<option value="${attr(i3.id)}">${CLAB7[i3.componente]}: ${escapar(i3.rotulo)}</option>`).join("")}</select></label>
-      <div class="seg" role="group" aria-label="Unidade da compara\xE7\xE3o" id="f3-cad-nivel"><button type="button" data-v="ap">Por AP</button><button type="button" data-v="hexagono">Por hex\xE1gono</button></div>
-      <div class="seg" role="group" aria-label="Faixa de cobertura" id="f3-cad-faixa">${FAIXAS.map((f4) => `<button type="button" data-v="${f4}">${NOME_FAIXA[f4]}</button>`).join("")}</div>
-    </div>
-    <div class="grafico-dica">Cada ponto \xE9 uma \xE1rea: na horizontal, o que o mapa diz (d\xE9ficit do componente por 100 domic\xEDlios); na vertical, a parte das fam\xEDlias do cadastro naquela situa\xE7\xE3o. As duas medidas n\xE3o s\xE3o a mesma coisa nem a mesma popula\xE7\xE3o: espera-se que andem juntas, n\xE3o que tenham o mesmo valor. Passe o mouse num ponto para ver os n\xFAmeros.</div>
-    <div id="f3-cad-grafico"></div>
-    <p class="note" id="f3-cad-leitura"></p>
-    <div class="como-ler">Cadastro \xDAnico de ${ano} (retrato de ${retrato}), do Minist\xE9rio do Desenvolvimento e Assist\xEAncia Social. O minist\xE9rio publica por setor censit\xE1rio; ${formatar(c3.setores, 0)} setores foram repartidos nos hex\xE1gonos pelos endere\xE7os residenciais do CNEFE (Cadastro Nacional de Endere\xE7os para Fins Estat\xEDsticos): ${formatar(c3.setores_por_endereco, 0)} pelos endere\xE7os, ${formatar(c3.setores_por_area, 0)} pela \xE1rea e ${formatar(c3.setores_sem_hexagono, 0)} sem hex\xE1gono. ${formatarPercentual(c3.fracao_alocada == null ? null : 100 * c3.fracao_alocada, 1)} das fam\xEDlias ficaram em algum hex\xE1gono. O cadastro n\xE3o entrou no treino do modelo. Um cadastro depende de quem procurou se cadastrar: discord\xE2ncia n\xE3o prova que o mapa erra, e concord\xE2ncia n\xE3o prova que acerta.</div>`;
-  const $8 = (id3) => el2.querySelector(`#${id3}`);
-  function desenhar() {
-    const { indicador, nivel, faixa } = escolha;
-    $8("f3-cad-ind").value = indicador;
-    for (const b12 of $8("f3-cad-nivel").querySelectorAll("button")) b12.setAttribute("aria-pressed", String(b12.dataset.v === nivel));
-    for (const b12 of $8("f3-cad-faixa").querySelectorAll("button")) {
-      b12.setAttribute("aria-pressed", String(b12.dataset.v === faixa));
-      b12.disabled = b12.dataset.v !== "todas" && !linha(indicador, nivel, b12.dataset.v);
-    }
-    for (const b12 of el2.querySelectorAll(".celcad")) {
-      if (b12.dataset.indicador === indicador && b12.dataset.nivel === nivel && b12.dataset.faixa === faixa) b12.setAttribute("aria-current", "true");
-      else b12.removeAttribute("aria-current");
-    }
-    const ind = cad.indicadores.find((i3) => i3.id === indicador);
-    const todos = pontosComparacao(analises, linhas, apMap, indicador, nivel);
-    const caixa = $8("f3-cad-grafico");
-    const r3 = linha(indicador, nivel, faixa);
-    $8("f3-cad-leitura").textContent = r3 ? `${NOME_FAIXA[faixa]}, ${formatar(r3.n, 0)} ${NOME_NIVEL[nivel]}: ${r3.spearman == null ? "sem unidades suficientes para calcular" : `Spearman ${correlacao(r3.spearman)} \u2014 ${r3.leitura}`}.` : "";
-    if (!todos.length) {
-      caixa.innerHTML = `<p class="empty">Nenhuma \xE1rea com fam\xEDlias suficientes neste indicador.</p>`;
-      return;
-    }
-    const W4 = Math.max(280, caixa.clientWidth || 640);
-    const H4 = Math.min(420, Math.max(260, W4 * 0.5));
-    const m4 = { l: 46, r: 12, t: 18, b: 36 };
-    const x5 = linear2().domain([0, max(todos, (d3) => d3.modelo) || 1]).nice().range([m4.l, W4 - m4.r]);
-    const y5 = linear2().domain([0, max(todos, (d3) => d3.cadastro) || 1]).nice().range([H4 - m4.b, m4.t]);
-    const svg = create("svg").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", "100%").attr("role", "img").attr("aria-label", "Mapa e Cadastro \xDAnico, \xE1rea por \xE1rea");
-    svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H4 - m4.b})`).call(axisBottom(x5).ticks(6).tickFormat((v4) => formatar(v4, x5.domain()[1] < 5 ? 1 : 0)));
-    svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).ticks(5).tickFormat((v4) => formatar(v4, y5.domain()[1] < 5 ? 1 : 0)));
-    svg.append("text").attr("x", W4 - m4.r).attr("y", H4 - 4).attr("text-anchor", "end").text(`mapa: ${CLAB7[ind.componente].toLowerCase()} por 100 domic\xEDlios`);
-    svg.append("text").attr("x", 4).attr("y", 11).text("cadastro: % das fam\xEDlias");
-    const dentro = (d3) => faixa === "todas" || d3.faixa === faixa;
-    const gp2 = svg.append("g").selectAll("circle").data([...todos].sort((a5, b12) => dentro(a5) - dentro(b12))).join("circle").attr("cx", (d3) => x5(d3.modelo)).attr("cy", (d3) => y5(d3.cadastro)).attr("r", nivel === "ap" ? 4 : 2.5).attr("data-dentro", (d3) => String(dentro(d3))).attr("fill", (d3) => dentro(d3) ? css7("--accent") : css7("--muted")).attr("opacity", (d3) => dentro(d3) ? 0.7 : 0.12);
-    ligarDica(gp2, (d3) => htmlDica({
-      titulo: nivel === "ap" ? d3.nome : `Hex\xE1gono ${d3.id.slice(-8)} \xB7 ${d3.nome}`,
-      valor: `mapa ${formatar(d3.modelo, 1)} por 100 domic\xEDlios \xB7 cadastro ${formatarPercentual(d3.cadastro, 1)} das fam\xEDlias`,
-      base: `${formatar(d3.familias, 0)} fam\xEDlias \xB7 cobertura ${formatar(d3.cobertura, 0)} por 100 domic\xEDlios`
-    }));
-    marcarGrafico(svg.node(), "comparacao-cadunico");
-    caixa.replaceChildren(svg.node());
-  }
-  $8("f3-cad-ind").onchange = (e70) => {
-    Object.assign(escolha, { indicador: e70.target.value, faixa: "todas" });
-    desenhar();
-  };
-  for (const b12 of $8("f3-cad-nivel").querySelectorAll("button")) {
-    b12.onclick = () => {
-      Object.assign(escolha, { nivel: b12.dataset.v, faixa: "todas" });
-      desenhar();
-    };
-  }
-  for (const b12 of $8("f3-cad-faixa").querySelectorAll("button")) {
-    b12.onclick = () => {
-      escolha.faixa = b12.dataset.v;
-      desenhar();
-    };
-  }
-  for (const b12 of el2.querySelectorAll(".celcad")) {
-    b12.onclick = () => {
-      Object.assign(escolha, { indicador: b12.dataset.indicador, nivel: b12.dataset.nivel, faixa: b12.dataset.faixa });
-      desenhar();
-    };
-  }
-  instalarAjudas(el2);
-  ligarDicaPorAtributos(el2);
-  desenhar();
-  let largura = 0;
-  new ResizeObserver(() => {
-    const w4 = $8("f3-cad-grafico").clientWidth;
-    if (w4 && w4 !== largura) {
-      largura = w4;
-      desenhar();
-    }
-  }).observe($8("f3-cad-grafico"));
-}
-
-// src/js/dados/confiabilidade.js
-var COMPONENTES_MODELO = ["coabitacao", "onus", "precariedade"];
-var CLAB8 = { coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
-var INDICADOR_FJP_POR_COMPONENTE = { coabitacao: "coabitacao", onus: "onus", precariedade: "habitacao_precaria" };
-function veredictoPergunta1(qualidade, referenciaFjp, componente) {
-  const pontePonto = (qualidade.ponte ?? []).find((p4) => p4.indicador === componente);
-  const numero2 = pontePonto?.razao ?? null;
-  const indicadorFjp = INDICADOR_FJP_POR_COMPONENTE[componente];
-  const item = fjpTresValores(referenciaFjp ?? []).find((i3) => i3.indicador === indicadorFjp);
-  const fjpDentro = item?.dentro ?? null;
-  const ponteDentro = numero2 == null ? null : numero2 >= 0.8 && numero2 <= 1.25;
-  let veredicto = null;
-  if (fjpDentro != null && ponteDentro != null) {
-    const nOk = (fjpDentro ? 1 : 0) + (ponteDentro ? 1 : 0);
-    veredicto = nOk === 2 ? "bate" : nOk === 1 ? "em parte" : "n\xE3o bate";
-  }
-  return { veredicto, numero: numero2 };
-}
-function veredictoPergunta2(modeloComponente) {
-  if (!modeloComponente) return { veredicto: null, numero: null, motivo: null, usado: null };
-  const numero2 = modeloComponente.ganho?.razao != null ? 100 * modeloComponente.ganho.razao : null;
-  const a5 = modeloComponente.ganho?.razao != null && modeloComponente.ganho.razao <= 0.9;
-  const ordem = modeloComponente.ordem;
-  const b12 = ordem != null && ordem.spearman_modelo > ordem.spearman_base && ordem.spearman_modelo > 0.6;
-  const c3 = ordem != null && ordem.top20_modelo > ordem.top20_base;
-  const cobertura = modeloComponente.confianca?.cobertura_d;
-  const d3 = cobertura != null && cobertura.modelo > cobertura.base;
-  const viesAp = (modeloComponente.vies ?? []).filter((v4) => v4.grupo_tipo === "tipo de AP");
-  const e70 = viesAp.length > 0 && viesAp.every((v4) => v4.razao_somas >= 0.9 && v4.razao_somas <= 1.1);
-  let veredicto;
-  if (!a5) veredicto = "n\xE3o";
-  else veredicto = a5 && b12 && c3 && d3 && e70 ? "sim" : "em parte";
-  return { veredicto, numero: numero2, motivo: modeloComponente.motivo ?? null, usado: modeloComponente.usado };
-}
-var MARCAS_COMPARABILIDADE = /* @__PURE__ */ new Set([
-  "fonte_estoque_diferente",
-  "media_inclui_fonte_diferente",
-  "mudanca_no_ruido",
-  "precariedade_provisoria_sem_faixa"
+// src/js/dados/ficha.js
+var ARQUIVOS_FICHA = Object.freeze([
+  "ficha_conta.parquet",
+  "ficha_setores.parquet",
+  "ficha_perfil.parquet",
+  "ficha_contrib.parquet"
 ]);
-function veredictoPergunta3(manifesto, totais, componente) {
-  const linhasPorPeriodo = new Map(totais.totais.filter((t5) => t5.componente === componente && t5.no_mapa === true).map((t5) => [t5.periodo, t5]));
-  const mudancasComponente = (totais.mudancas ?? []).filter((m4) => m4.componente === componente);
-  let marcados = 0;
-  for (const p4 of manifesto.periodos) {
-    const marcasPeriodo = p4.marcas ?? [];
-    const marcasLinha = linhasPorPeriodo.get(p4.id)?.marcas ?? [];
-    const mudancaAqui = mudancasComponente.some((m4) => m4.para === p4.id && (m4.marcas ?? []).includes("mudanca_no_ruido"));
-    const temMarca = [...marcasPeriodo, ...marcasLinha].some((m4) => MARCAS_COMPARABILIDADE.has(m4)) || mudancaAqui;
-    if (temMarca) marcados++;
-  }
-  const total = manifesto.periodos.length;
-  return { veredicto: marcados === 0 ? "sim" : "em parte", numero: total > 0 ? marcados / total : null, marcados, total };
+var COMPONENTES_FICHA = Object.freeze(["coabitacao", "onus", "precariedade"]);
+var QUASE_ZERO = 1e-9;
+var num = (v4) => v4 == null ? null : Number(v4);
+function temFicha(manifesto) {
+  return contratoAoMenos(manifesto, "1.6") && ARQUIVOS_FICHA.every((a5) => a5 in (manifesto?.arquivos ?? {}));
 }
-function veredictoPergunta4(achados) {
-  return { veredicto: null, numero: achadosPublicos(achados).reduce((s4, g5) => s4 + g5.itens.length, 0) };
-}
-function rotuloUso(uso) {
-  if (uso == null) return "sem dado";
-  if (uso === "do ano") return "do pr\xF3prio ano";
-  return uso;
-}
-function variaveisUsadas(modelo) {
-  const usadas = /* @__PURE__ */ new Set();
-  for (const c3 of COMPONENTES_MODELO) {
-    const m4 = modelo?.[c3];
-    if (m4?.usado) for (const v4 of m4.importancia ?? []) usadas.add(v4.variavel);
-  }
-  return usadas;
-}
-var ehVariavelDaCasa = (v4) => /^d\d{4}$/.test(v4);
-var entraNoMapa = (variavel, usadas) => variavel.startsWith("estoque") || usadas.has(variavel);
-var periodoAncora = (manifesto) => manifesto.periodos.find((p4) => p4.tipo === "ano")?.id;
-function usoNoPeriodo(fonte, periodo, ancora) {
-  const uso = fonte.uso_por_periodo?.[periodo];
-  if (uso != null || periodo !== ancora) return uso;
-  const outros = Object.values(fonte.uso_por_periodo ?? {});
-  if (!outros.length) return uso;
-  return outros.every((u3) => u3 === "fixa do Censo") ? "fixa do Censo" : "do ano";
-}
-function matrizOqueFalta(qualidade, manifesto, modelo = null) {
-  const usadas = variaveisUsadas(modelo);
-  const fontes = (qualidade.fontes ?? []).filter((f4) => !usadas.size || entraNoMapa(f4.variavel, usadas));
-  const ancora = periodoAncora(manifesto);
-  return fontes.map((f4) => ({
-    variavel: f4.variavel,
-    celulas: manifesto.periodos.map((p4) => ({ periodo: p4.id, uso: rotuloUso(usoNoPeriodo(f4, p4.id, ancora)) }))
-  }));
-}
-function variaveisNaoUsadas(qualidade, modelo) {
-  const usadas = variaveisUsadas(modelo);
-  if (!usadas.size) return [];
-  return (qualidade.fontes ?? []).map((f4) => f4.variavel).filter((v4) => !entraNoMapa(v4, usadas));
-}
-function modelosLeemSoOCenso(modelo) {
-  const usadas = [...variaveisUsadas(modelo)];
-  return usadas.length > 0 && usadas.every(ehVariavelDaCasa);
-}
-var BLOCOS_MODELO = [
-  {
-    chave: "ganho",
-    titulo: "O modelo ajuda?",
-    significado: 'Compara o modelo com o jeito mais simples de repartir o total: dar a todas as \xE1reas a mesma taxa. "Erra 42% menos" quer dizer que, nas \xE1reas deixadas de fora do treino, o erro m\xE9dio do modelo \xE9 58% do erro dessa reparti\xE7\xE3o simples.'
-  },
-  {
-    chave: "ordem",
-    titulo: "Acha onde est\xE1?",
-    significado: "Mede se o modelo p\xF5e as \xE1reas na ordem certa, da que tem mais d\xE9ficit para a que tem menos. 1 \xE9 a ordem perfeita; perto de 0, a ordem \xE9 aleat\xF3ria. O top 20% diz que parte do d\xE9ficit real cai nas 20% de \xE1reas que o modelo aponta como piores."
-  },
-  {
-    chave: "calibracao",
-    titulo: "Erra o tamanho?",
-    significado: "Quando o modelo diz que uma \xE1rea tem 3% de domic\xEDlios em d\xE9ficit, ela tem mesmo 3%? Pontos sobre a diagonal = acerta o tamanho; inclina\xE7\xE3o menor que 1 = exagera nas \xE1reas altas e subestima nas baixas."
-  },
-  {
-    chave: "vies",
-    titulo: "Erra para quem?",
-    significado: "Mostra se o erro se concentra em algum grupo: acima de 1, o modelo p\xF5e d\xE9ficit demais naquele grupo; abaixo de 1, de menos. A faixa entre 0,90 e 1,10 \xE9 a toler\xE2ncia do protocolo."
-  },
-  {
-    chave: "curvas",
-    titulo: "Por qu\xEA?",
-    significado: "O modelo (EBM, Explainable Boosting Machine) soma uma contribui\xE7\xE3o por caracter\xEDstica do domic\xEDlio ou do territ\xF3rio; a import\xE2ncia diz quanto cada vari\xE1vel pesa no total. As curvas ficam recolhidas nesta edi\xE7\xE3o."
-  },
-  {
-    chave: "confianca",
-    titulo: "Quanto confiar nesses n\xFAmeros?",
-    significado: "Com poucas \xE1reas, cada m\xE9trica oscila; os intervalos mostram quanto. O Moran dos res\xEDduos diz se os erros se agrupam no mapa (se sim, falta ao modelo alguma informa\xE7\xE3o espacial). A cobertura diz em quantas \xE1reas o modelo cai dentro do intervalo de 95% da amostra \u2014 um teste exigente, porque pede ao modelo a precis\xE3o da pr\xF3pria amostra."
-  }
-];
-function blocoModelo(modeloComponente) {
-  const { configuracao, usado, motivo, treino, ganho, ordem, calibracao, vies, curvas, importancia, confianca } = modeloComponente;
-  return { configuracao, usado, motivo, treino, ganho, ordem, calibracao, vies, curvas, importancia, confianca };
-}
-function achadosPublicos(achados) {
-  const grupos = /* @__PURE__ */ new Map();
-  for (const a5 of achados) {
-    if (!a5.publico) continue;
-    if (!grupos.has(a5.situacao)) grupos.set(a5.situacao, []);
-    grupos.get(a5.situacao).push(a5);
-  }
-  return [...grupos.entries()].map(([situacao, itens]) => ({ situacao, itens }));
-}
-function limiteEixoP99(valores) {
-  const vs9 = valores.filter((v4) => v4 != null).sort(ascending);
-  if (!vs9.length) return 1;
-  return quantileSorted(vs9, 0.99) || vs9.at(-1) || 1;
-}
-var ESCALA_SPEARMAN = { min: 0.8, max: 1 };
-var SPEARMAN_QUASE_IGUAL = 0.99;
-function menorSpearman(spearman2) {
-  let menor = null;
-  for (const { matriz } of Object.values(spearman2 ?? {})) {
-    matriz.forEach(
-      (linha, i3) => linha.forEach((v4, j4) => {
-        if (i3 !== j4 && v4 != null && (menor == null || v4 < menor)) menor = v4;
-      })
-    );
-  }
-  return menor;
-}
-function escalaSpearman(spearman2) {
-  const menor = menorSpearman(spearman2);
-  return menor != null && menor >= SPEARMAN_QUASE_IGUAL ? { min: SPEARMAN_QUASE_IGUAL, max: 1 } : ESCALA_SPEARMAN;
-}
-function posicaoSpearman(v4, escala = ESCALA_SPEARMAN) {
-  if (v4 == null) return null;
-  return Math.max(0, Math.min(1, (v4 - escala.min) / (escala.max - escala.min)));
-}
-function periodoMenosParecido(spearman2, manifesto) {
-  const anos = manifesto.periodos.filter((p4) => p4.tipo === "ano");
-  const somas = new Map(anos.map((p4) => [p4.id, { soma: 0, n: 0 }]));
-  for (const { periodos, matriz } of Object.values(spearman2 ?? {})) {
-    periodos.forEach((pi5, i3) => {
-      if (!somas.has(pi5)) return;
-      periodos.forEach((pj2, j4) => {
-        if (i3 === j4 || !somas.has(pj2) || matriz[i3][j4] == null) return;
-        const acc = somas.get(pi5);
-        acc.soma += matriz[i3][j4];
-        acc.n += 1;
-      });
-    });
-  }
-  let pior = null;
-  for (const p4 of anos) {
-    const { soma, n: n3 } = somas.get(p4.id);
-    if (!n3) continue;
-    const media = soma / n3;
-    if (!pior || media < pior.media) pior = { periodo: p4, media };
-  }
-  if (!pior) return null;
-  return { ...pior, fonteDiferente: pior.periodo.marcas?.includes("fonte_estoque_diferente") ?? false };
-}
-function fraseAnoMenosParecido(spearman2, manifesto) {
-  const r3 = periodoMenosParecido(spearman2, manifesto);
-  if (!r3) return "";
-  return `${r3.periodo.rotulo} \xE9 o ano que menos se parece com os outros: a ordem dos hex\xE1gonos muda${r3.fonteDiferente ? " porque o estoque vem de outra fonte" : ""}.`;
-}
-var tresCasas = (v4) => v4.toLocaleString("pt-BR", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
-function fraseSerie(spearman2, manifesto, modelo = null) {
-  const menor = menorSpearman(spearman2);
-  if (menor == null || menor < SPEARMAN_QUASE_IGUAL) return fraseAnoMenosParecido(spearman2, manifesto);
-  const frase = `A ordem dos hex\xE1gonos quase n\xE3o muda entre os per\xEDodos: o menor valor \xE9 ${tresCasas(menor)} (1 = mesma ordem).`;
-  if (!modelosLeemSoOCenso(modelo)) return frase;
-  return `${frase} Neste dom\xEDnio, os modelos em uso leem s\xF3 dados da casa no Censo 2022; de um per\xEDodo para outro, o que muda de um hex\xE1gono para outro \xE9 o n\xFAmero de domic\xEDlios.`;
-}
-function spearmanContraBase(spearman2, manifesto) {
-  const anos = manifesto.periodos.filter((p4) => p4.tipo === "ano");
-  const base = anos[0]?.id;
-  return Object.entries(spearman2 ?? {}).map(([componente, { periodos, matriz }]) => {
-    const ib2 = periodos.indexOf(base);
-    const pontos = anos.filter((p4) => p4.id !== base).map((p4) => ({ periodo: p4, valor: ib2 < 0 || periodos.indexOf(p4.id) < 0 ? null : matriz[ib2][periodos.indexOf(p4.id)] })).filter((d3) => d3.valor != null);
-    return { componente, base: anos[0], pontos };
-  });
-}
-
-// src/js/confiabilidade.js
-var NOME_INDICADOR_FJP = { total: "Total", habitacao_precaria: "Habita\xE7\xE3o prec\xE1ria", precariedade: "Precariedade", coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus excessivo com aluguel", domicilios: "Domic\xEDlios" };
-function dica(titulo, valor, base) {
-  return `data-dica-titulo="${attr(titulo)}" data-dica-valor="${attr(valor)}"${base ? ` data-dica-base="${attr(base)}"` : ""}`;
-}
-function $6(id3) {
-  return document.getElementById(id3);
-}
-function css8(nome) {
-  return getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
-}
-function renderizarFontes(el2, manifesto) {
-  el2.innerHTML = `<div class="timeline-fontes">${manifesto.periodos.map((p4) => {
-    const fonte = rotuloFonteEstoque(p4.fonte_estoque);
-    const troca = p4.marcas?.includes("fonte_estoque_diferente") || p4.marcas?.includes("media_inclui_fonte_diferente");
-    const marcasTxt = (p4.marcas ?? []).map((m4) => rotuloMarca(m4)).join("; ");
-    return `<span class="passo${troca ? " troca" : ""}" ${dica(p4.rotulo, fonte, marcasTxt || null)}>${p4.rotulo}: ${fonte}</span>`;
-  }).join("")}</div>`;
-  marcarGrafico(el2, "tabela-fontes");
-}
-function renderizarSigilo(el2, sigilo) {
-  el2.innerHTML = `
-    <div class="cartao-f3" ${dica("Sem dado (sigilo total)", `${formatar(sigilo.hex_sem_dado, 0)} hex\xE1gonos`, "hex\xE1gonos sem nenhum dado public\xE1vel")}><div class="k">Sem dado (sigilo total)</div><div class="v" data-num="${sigilo.hex_sem_dado}">${formatar(sigilo.hex_sem_dado, 0)} hex\xE1gonos</div></div>
-    <div class="cartao-f3" ${dica("Parte em sigilo", `${formatar(sigilo.hex_parcial, 0)} hex\xE1gonos`, "hex\xE1gonos com alguma parte em sigilo")}><div class="k">Parte em sigilo</div><div class="v" data-num="${sigilo.hex_parcial}">${formatar(sigilo.hex_parcial, 0)} hex\xE1gonos</div></div>`;
-  marcarGrafico(el2, "cartoes-sigilo");
-}
-function renderizarAps(el2, aps) {
-  el2.innerHTML = aps.map(
-    (a5) => `<div class="cartao-f3" ${dica(CLAB8[a5.componente] ?? a5.componente, `${formatar(a5.n_aps, 0)} APs`, `${formatar(a5.n_ressalva, 0)} com ressalva \xB7 ${formatar(a5.n_sem_direta, 0)} sem amostra direta`)}><div class="k">${CLAB8[a5.componente] ?? a5.componente}</div>
-        <div class="v" data-num="${a5.n_aps}">${formatar(a5.n_aps, 0)} APs</div>
-        <div class="sub">${formatar(a5.n_ressalva, 0)} com ressalva \xB7 ${formatar(a5.n_sem_direta, 0)} sem amostra direta</div></div>`
-  ).join("");
-  marcarGrafico(el2, "cartoes-aps");
-}
-function renderizarPonte(el2, ponte) {
-  el2.innerHTML = `<table class="ponte"><thead><tr><th>Indicador</th><th>PNADc</th><th>Censo</th><th>Raz\xE3o</th><th>Leitura</th></tr></thead><tbody>${ponte.map(
-    (p4) => `<tr ${dica(NOME_INDICADOR_FJP[p4.indicador] ?? rotulo(p4.indicador), `PNADc ${p4.pnadc == null ? "\u2014" : formatar(p4.pnadc, 1)} \xB7 Censo ${p4.censo == null ? "\u2014" : formatar(p4.censo, 1)} \xB7 raz\xE3o ${p4.razao == null ? "\u2014" : formatar(p4.razao, 2)}`, p4.leitura)}>
-        <td>${NOME_INDICADOR_FJP[p4.indicador] ?? rotulo(p4.indicador)}</td>
-        <td data-num="${p4.pnadc ?? ""}">${p4.pnadc == null ? "\u2014" : `${formatar(p4.pnadc, 1)} (EP ${formatar(p4.pnadc_ep, 1)})`}</td>
-        <td data-num="${p4.censo ?? ""}">${p4.censo == null ? "\u2014" : formatar(p4.censo, 1)}</td>
-        <td data-num="${p4.razao ?? ""}">${p4.razao == null ? "\u2014" : formatar(p4.razao, 2)}</td>
-        <td class="sub">${p4.leitura}</td>
-      </tr>`
-  ).join("")}</tbody></table>`;
-  marcarGrafico(el2, "tabela-ponte");
-}
-function renderizarCnefe(el2, cnefe) {
-  if (!cnefe) {
-    el2.innerHTML = `<p class="empty">Sem dado de CNEFE neste pacote.</p>`;
-    return;
-  }
-  el2.innerHTML = `
-    <div class="cartao-f3" ${dica("Endere\xE7os", formatar(cnefe.enderecos, 0), "endere\xE7os do CNEFE no dom\xEDnio")}><div class="k">Endere\xE7os</div><div class="v" data-num="${cnefe.enderecos}">${formatar(cnefe.enderecos, 0)}</div></div>
-    <div class="cartao-f3" ${dica("Hex\xE1gonos sem endere\xE7o", formatar(cnefe.hex_sem_endereco, 0), `${formatar(cnefe.domicilios_nesses_hex, 0)} domic\xEDlios nesses hex\xE1gonos`)}><div class="k">Hex\xE1gonos sem endere\xE7o</div><div class="v" data-num="${cnefe.hex_sem_endereco}">${formatar(cnefe.hex_sem_endereco, 0)}</div>
-      <div class="sub">${formatar(cnefe.domicilios_nesses_hex, 0)} domic\xEDlios nesses hex\xE1gonos</div></div>
-    <div class="cartao-f3" ${dica("Correla\xE7\xE3o com o hex\xE1gono", formatar(cnefe.correlacao_hex, 2), "correla\xE7\xE3o entre endere\xE7os e domic\xEDlios por hex\xE1gono")}><div class="k">Correla\xE7\xE3o com o hex\xE1gono</div><div class="v" data-num="${cnefe.correlacao_hex}">${formatar(cnefe.correlacao_hex, 2)}</div></div>`;
-  marcarGrafico(el2, "cartoes-cnefe");
-}
-function renderizarOqueFalta(el2, qualidade, manifesto, modelo) {
-  const matriz = matrizOqueFalta(qualidade, manifesto, modelo);
-  if (!matriz.length) {
-    el2.innerHTML = `<p class="empty">Sem lacunas registradas neste pacote.</p>`;
-    return;
-  }
-  const fora = variaveisNaoUsadas(qualidade, modelo);
-  const nota = fora.length ? `<p class="sub" id="f3-nao-usadas">Coletadas, mas n\xE3o usadas por nenhum modelo em uso neste dom\xEDnio: ${fora.map((v4) => rotulo(v4)).join(", ")}.</p>` : "";
-  el2.innerHTML = `<table class="grade-oquefalta"><thead><tr><th>Vari\xE1vel</th>${manifesto.periodos.map((p4) => `<th>${p4.rotulo}</th>`).join("")}</tr></thead><tbody>${matriz.map((linha) => `<tr><td>${rotulo(linha.variavel)}</td>${linha.celulas.map((c3, i3) => `<td ${dica(`${rotulo(linha.variavel)} \xB7 ${manifesto.periodos[i3]?.rotulo ?? ""}`, c3.uso)}>${c3.uso}</td>`).join("")}</tr>`).join("")}</tbody></table>${nota}`;
-  marcarGrafico(el2, "tabela-oquefalta");
-}
-var SECOES_VEREDITOS = ["f3-secao-dados", "f3-secao-modelo", "f3-secao-consistencia", "f3-secao-achados"];
-var SECAO_CADUNICO = "f3-secao-cadunico";
-var secaoAtual = 0;
-var celulaAtual = null;
-function sincronizarSecoes() {
-  SECOES_VEREDITOS.forEach((id3, i3) => {
-    const el2 = $6(id3);
-    if (!el2) return;
-    el2.hidden = i3 !== secaoAtual;
-  });
-  const botoes = [...document.querySelectorAll("button[data-secao]")];
-  const daSecao = botoes.filter((b12) => Number(b12.dataset.secao) === secaoAtual);
-  const escolhida = daSecao.includes(celulaAtual) ? celulaAtual : daSecao[0] ?? null;
-  botoes.forEach((b12) => {
-    b12.setAttribute("aria-expanded", String(b12 === escolhida));
-    if (b12 === escolhida) b12.setAttribute("aria-current", "true");
-    else b12.removeAttribute("aria-current");
-  });
-  document.querySelectorAll(".nav-lateral a").forEach((a5) => {
-    if (SECOES_VEREDITOS[secaoAtual] && a5.hash === `#${SECOES_VEREDITOS[secaoAtual]}`) a5.setAttribute("aria-current", "true");
-    else a5.removeAttribute("aria-current");
-  });
-}
-function irParaSecao(indice, { celula = null, rolar = true } = {}) {
-  const i3 = Math.max(0, Math.min(SECOES_VEREDITOS.length - 1, indice));
-  secaoAtual = i3;
-  celulaAtual = celula;
-  sincronizarSecoes();
-  const el2 = $6(SECOES_VEREDITOS[i3]);
-  if (rolar) el2?.scrollIntoView({ behavior: "smooth", block: "start" });
-  el2?.focus({ preventScroll: true });
-}
-function fecharSecao() {
-  secaoAtual = null;
-  celulaAtual = null;
-  sincronizarSecoes();
-}
-function classeVeredicto(v4) {
-  if (v4 === "sim" || v4 === "bate") return "ok";
-  if (v4 === "em parte") return "warn";
-  if (v4 === "n\xE3o" || v4 === "n\xE3o bate") return "crit";
-  return "";
-}
-function renderizarVereditos(el2, { qualidade, referenciaFjp, modelo, manifesto, totais, achados }) {
-  const componentes = ["coabitacao", "onus", "precariedade"];
-  const linhas = [
-    { pergunta: "1. Os n\xFAmeros de partida batem?", secaoIdx: 0, cels: componentes.map((c3) => ({ c: c3, ...veredictoPergunta1(qualidade, referenciaFjp, c3) })), fmt: (n3) => n3 == null ? "\u2014" : formatar(n3, 2) },
-    { pergunta: "2. O modelo p\xF5e o d\xE9ficit no lugar certo?", secaoIdx: 1, cels: componentes.map((c3) => ({ c: c3, ...veredictoPergunta2(modelo[c3]) })), fmt: (n3) => n3 == null ? "\u2014" : formatarPercentual(n3, 0) },
-    { pergunta: "3. A s\xE9rie \xE9 compar\xE1vel entre anos?", secaoIdx: 2, cels: componentes.map((c3) => ({ c: c3, ...veredictoPergunta3(manifesto, totais, c3) })), fmt: (_n2, cel) => cel.marcados == null ? "\u2014" : `${cel.marcados}/${cel.total}` }
-  ];
-  const p4 = veredictoPergunta4(achados);
-  const linhasHtml = linhas.map(
-    (l3) => `<tr><th scope="row">${l3.pergunta}</th>${l3.cels.map(
-      (cel) => `<td><button type="button" class="vereditocel ${classeVeredicto(cel.veredicto)}" data-secao="${l3.secaoIdx}" ${cel.usado === false && cel.motivo ? `title="N\xE3o adotado: ${cel.motivo}"` : ""}>
-            <span class="palavra">${cel.veredicto ?? "\u2014"}</span>
-            <span class="numero">${l3.fmt(cel.numero, cel)}</span>
-          </button></td>`
-    ).join("")}</tr>`
-  ).join("");
-  el2.innerHTML = `<table class="grade-vereditos"><thead><tr><th></th>${componentes.map((c3) => `<th>${CLAB8[c3]}</th>`).join("")}</tr></thead>
-    <tbody>${linhasHtml}
-      <tr><th scope="row">4. O que ainda n\xE3o sabemos</th><td colspan="${componentes.length}"><button type="button" class="vereditocel" data-secao="3"><span class="numero">${formatar(p4.numero, 0)} achados p\xFAblicos</span></button></td></tr>
-    </tbody></table>`;
-  el2.querySelectorAll("button[data-secao]").forEach((b12) => {
-    b12.onclick = () => irParaSecao(Number(b12.dataset.secao), { celula: b12 });
-  });
-  return { veredictoPergunta1Cels: linhas[0].cels, veredictoPergunta2Cels: linhas[1].cels, veredictoPergunta3Cels: linhas[2].cels };
-}
-function ligarNavegacaoSecoes() {
-  document.addEventListener("keydown", (e70) => {
-    if (secaoAtual == null || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName ?? "")) return;
-    if (e70.key === "ArrowRight") irParaSecao(secaoAtual + 1);
-    else if (e70.key === "ArrowLeft") irParaSecao(secaoAtual - 1);
-  });
-  document.querySelectorAll(".nav-lateral a").forEach((a5) => {
-    a5.addEventListener("click", (e70) => {
-      const i3 = SECOES_VEREDITOS.indexOf(a5.hash.slice(1));
-      if (i3 < 0) return;
-      e70.preventDefault();
-      irParaSecao(i3);
-    });
-  });
-  SECOES_VEREDITOS.forEach((id3) => {
-    const h22 = $6(id3)?.querySelector("h2");
-    if (!h22) return;
-    h22.style.cursor = "pointer";
-    h22.title = "Clique no t\xEDtulo para fechar esta se\xE7\xE3o";
-    h22.onclick = (e70) => {
-      if (e70.target.closest("a")) return;
-      fecharSecao();
-    };
-    const fechar = document.createElement("button");
-    fechar.type = "button";
-    fechar.className = "iconbtn secao-fechar";
-    fechar.textContent = "Fechar se\xE7\xE3o \xD7";
-    fechar.onclick = fecharSecao;
-    h22.insertAdjacentElement("afterend", fechar);
-  });
-  const hash = SECOES_VEREDITOS.indexOf(window.location.hash.slice(1));
-  irParaSecao(hash >= 0 ? hash : 0, { rolar: hash >= 0 });
-}
-function fraseResposta(cels, rotuloVerbo) {
-  const partes = cels.map((c3) => `${CLAB8[c3.c]} ${c3.veredicto ?? "\u2014"}`);
-  return `${rotuloVerbo}: ${partes.join("; ")}.`;
-}
-function linhaPergunta(titulo, respostaHtml, significado, { recolhido = false } = {}) {
-  const corpo = `<div class="resposta">${respostaHtml}</div><div class="significado">${significado}</div>`;
-  if (recolhido) {
-    return `<details class="pergunta-bloco"><summary>${titulo}</summary>${corpo}</details>`;
-  }
-  return `<div class="pergunta-bloco"><h4>${titulo}</h4>${corpo}</div>`;
-}
-function renderizarCalibracaoDecis(decis) {
-  if (!decis?.length) return "";
-  const W4 = 180;
-  const H4 = 180;
-  const m4 = { l: 32, r: 8, t: 8, b: 24 };
-  const max6 = max(decis, (d3) => Math.max(d3.previsto, d3.observado)) || 1;
-  const x5 = linear2().domain([0, max6 * 1.05]).range([m4.l, W4 - m4.r]);
-  const y5 = linear2().domain([0, max6 * 1.05]).range([H4 - m4.b, m4.t]);
-  const pontos = decis.map((d3) => `<circle cx="${x5(d3.previsto)}" cy="${y5(d3.observado)}" r="3.5" fill="${css8("--accent")}"/><circle cx="${x5(d3.previsto)}" cy="${y5(d3.observado)}" r="9" fill="transparent" data-dica-titulo="decil ${attr(d3.decil)}" data-dica-valor="previsto ${attr(formatar(d3.previsto, 1))} \xB7 observado ${attr(formatar(d3.observado, 1))}"/>`).join("");
-  const ticks2 = ticks(0, max6, 4);
-  const eixoY = ticks2.map((t5) => `<text x="${m4.l - 4}" y="${y5(t5)}" text-anchor="end" dominant-baseline="middle" font-size="9">${formatar(t5, 0)}</text>`).join("");
-  return `<header class="graf-cab" style="margin-top:6px"><span class="sub">Previsto \xD7 observado, por decil</span></header><div class="grafico-dica">Cada ponto \xE9 um d\xE9cimo das \xE1reas, do que o modelo prev\xEA menos ao que prev\xEA mais: o eixo horizontal \xE9 o previsto e o vertical, o observado na amostra. Pontos sobre a linha tracejada = o modelo acerta o tamanho. Passe o mouse num ponto.</div><svg data-grafico="calibracao" viewBox="0 0 ${W4} ${H4}" width="180" height="180" role="img" aria-label="Calibra\xE7\xE3o por decis: previsto contra observado">
-    <line x1="${x5(0)}" y1="${y5(0)}" x2="${x5(max6)}" y2="${y5(max6)}" stroke="${css8("--line")}" stroke-dasharray="3,3"/>
-    ${eixoY}
-    ${pontos}
-  </svg>`;
-}
-function renderizarViesComDestaque(vies) {
-  if (!vies?.length) return "<span class='empty'>Sem grupos de vi\xE9s registrados.</span>";
-  return vies.map((v4) => {
-    const fora = v4.razao_somas < 0.9 || v4.razao_somas > 1.1;
-    return `<span class="vies-pill${fora ? " fora" : ""}" title="${v4.grupo_tipo}">${v4.grupo}: ${formatar(v4.razao_somas, 2)}</span>`;
-  }).join(" ");
-}
-function graficoDobras(dobras) {
-  if (!dobras?.length) return "";
-  const W4 = 150;
-  const H4 = 96;
-  const m4 = { l: 30, r: 6, t: 8, b: 20 };
-  const x5 = point().domain(dobras.map((d3) => d3.dobra)).range([m4.l + 8, W4 - m4.r - 8]);
-  const painel = (titulo, chave, dominio, fmt) => {
-    const y5 = linear2().domain(dominio).nice().range([H4 - m4.b, m4.t]);
-    const ticks2 = y5.ticks(3);
-    const eixo = ticks2.map((v4) => `<line x1="${m4.l}" x2="${W4 - m4.r}" y1="${y5(v4)}" y2="${y5(v4)}" stroke="${css8("--line")}" stroke-width="0.5"/><text x="${m4.l - 4}" y="${y5(v4)}" text-anchor="end" dominant-baseline="middle" font-size="9">${fmt(v4)}</text>`).join("");
-    const eixoX = dobras.map((d3) => `<text x="${x5(d3.dobra)}" y="${H4 - 6}" text-anchor="middle" font-size="9">${d3.dobra}</text>`).join("");
-    const pontos = dobras.map((d3) => `<circle cx="${x5(d3.dobra)}" cy="${y5(d3[chave])}" r="3.5" fill="${css8("--accent")}"/><rect x="${x5(d3.dobra) - 11}" y="${m4.t}" width="22" height="${H4 - m4.b - m4.t}" fill="transparent" data-dica-titulo="dobra ${attr(d3.dobra)}" data-dica-valor="erro ${attr(formatar(d3.razao_erro, 2))} \xB7 Spearman ${attr(formatar(d3.spearman, 2))}" data-dica-base="1 = o erro do modelo \xE9 igual ao da linha de base; abaixo de 1, o modelo erra menos"/>`).join("");
-    return `<div class="dobras-painel"><div class="sub">${titulo}</div><svg viewBox="0 0 ${W4} ${H4}" width="${W4}" height="${H4}" role="img" aria-label="${titulo} por dobra">${eixo}${eixoX}${pontos}</svg></div>`;
+var ehDoCenso = (variavel) => /^d\d{4}$/.test(String(variavel));
+function indexarFicha({ conta, setores, perfil, contrib }) {
+  const porHex = /* @__PURE__ */ new Map();
+  const doHex = (h32) => {
+    if (!porHex.has(h32)) porHex.set(h32, { conta: {}, setores: [], perfil: [], contrib: {} });
+    return porHex.get(h32);
   };
-  const erros = dobras.map((d3) => d3.razao_erro);
-  const sps = dobras.map((d3) => d3.spearman);
-  return `<header class="graf-cab"><span class="sub">Erro e Spearman por dobra</span></header><div class="grafico-dica">Cada ponto \xE9 uma dobra da valida\xE7\xE3o (uma parte das \xE1reas deixada de fora do treino). \xC0 esquerda, a raz\xE3o do erro do modelo contra a linha de base (abaixo de 1, o modelo erra menos); \xE0 direita, o Spearman entre o previsto e o observado (quanto mais perto de 1, melhor a ordem). Passe o mouse num ponto.</div><div class="dobras-graficos" data-grafico="dobras">${painel("Raz\xE3o do erro", "razao_erro", [Math.min(0, ...erros), Math.max(1, ...erros)], (v4) => formatar(v4, 1))}${painel("Spearman", "spearman", [Math.min(...sps), 1], (v4) => formatar(v4, 2))}</div>`;
-}
-function montarModeloHtml(modeloComponenteBruto, enderecoModeloCidades = null) {
-  const m4 = blocoModelo(modeloComponenteBruto);
-  if (!m4.usado) {
-    return `<div class="pergunta-bloco"><div class="significado">${m4.motivo || "Nesta \xE1rea, o modelo n\xE3o superou a reparti\xE7\xE3o pela taxa m\xE9dia; o mapa usa a reparti\xE7\xE3o simples."}</div></div>`;
-  }
-  const ganhoResp = `raz\xE3o ${formatar(m4.ganho.razao, 2)} (IC ${formatar(m4.ganho.ic?.[0], 2)}\u2013${formatar(m4.ganho.ic?.[1], 2)})`;
-  const ordemResp = `Spearman modelo ${formatar(m4.ordem.spearman_modelo, 2)} \xB7 linha de base ${formatar(m4.ordem.spearman_base, 2)} \xB7 top 20% ${formatarPercentual(m4.ordem.top20_modelo * 100, 0)}`;
-  const calibResp = `inclina\xE7\xE3o ${formatar(m4.calibracao.inclinacao, 2)} (IC ${formatar(m4.calibracao.ic_inclinacao?.[0], 2)}\u2013${formatar(m4.calibracao.ic_inclinacao?.[1], 2)})${renderizarCalibracaoDecis(m4.calibracao.decis)}`;
-  const viesResp = renderizarViesComDestaque(m4.vies);
-  const linkCidades = enderecoModeloCidades ? `<div class="sub" style="margin-top:6px"><a class="link-modelo-cidades" href="${attr(enderecoModeloCidades)}">O modelo em cada cidade: treino e peso das vari\xE1veis, Macei\xF3 e S\xE3o Paulo lado a lado (Metodologia)</a></div>` : "";
-  const curvasResp = `<div class="sub">Os nomes das categorias entram na pr\xF3xima edi\xE7\xE3o (pend\xEAncia F7).</div><div class="sub" style="margin-top:6px">Import\xE2ncia: ${formatarListaImportancia(m4.importancia)}</div>${linkCidades}`;
-  const confiancaResp = `${graficoDobras(m4.confianca.dobras)}Moran dos res\xEDduos I=${formatar(m4.confianca.moran_residuos?.I, 2)} (p=${formatar(m4.confianca.moran_residuos?.p, 2)}) \xB7 cobertura (d): modelo ${formatarPercentual(m4.confianca.cobertura_d?.modelo * 100, 0)}, base ${formatarPercentual(m4.confianca.cobertura_d?.base * 100, 0)}`;
-  const respostas = { ganho: ganhoResp, ordem: ordemResp, calibracao: calibResp, vies: viesResp, curvas: curvasResp, confianca: confiancaResp };
-  return BLOCOS_MODELO.map((b12) => linhaPergunta(b12.titulo, respostas[b12.chave], b12.significado, { recolhido: b12.recolhido })).join("");
-}
-function renderizarModelo(el2, modeloComponenteBruto) {
-  el2.innerHTML = montarModeloHtml(modeloComponenteBruto, `${urlDaPaginaIrma("metodologia.html")}#modelo-em-cada-cidade`);
-  instalarAjudas(el2);
-  ligarDicaPorAtributos(el2);
-}
-function formatarImportancia(valor, soma) {
-  if (valor == null || !soma) return formatar(null);
-  const pct2 = 100 * valor / soma;
-  return pct2 < 0.1 ? "< 0,1%" : `${formatar(pct2, 1)}%`;
-}
-function formatarListaImportancia(importancia) {
-  const lista = importancia ?? [];
-  const soma = lista.reduce((s4, i3) => s4 + (i3.valor ?? 0), 0);
-  return lista.map((i3) => `${i3.rotulo} (${formatarImportancia(i3.valor, soma)})`).join(" \xB7 ");
-}
-function renderizarHeatmap(el2, spearman2, manifesto, modelo) {
-  const rotuloPeriodo2 = (id3) => manifesto.periodos.find((p4) => p4.id === id3)?.rotulo ?? id3;
-  const destaque = new Set(manifesto.periodos.filter((p4) => p4.marcas?.includes("fonte_estoque_diferente")).map((p4) => p4.id));
-  const escala = escalaSpearman(spearman2);
-  const minimo = formatar(escala.min, escala.min === 0.8 ? 1 : 2);
-  const cor = (v4) => v4 == null ? css8("--line") : rgb2(css8("--warn-soft"), css8("--accent"))(posicaoSpearman(v4, escala));
-  const matrizes = Object.entries(spearman2).map(([comp, { periodos, matriz }]) => {
-    const cel = (i3, j4) => {
-      const v4 = matriz[i3][j4];
-      const dest = destaque.has(periodos[i3]) || destaque.has(periodos[j4]) ? " destaque-periodo" : "";
-      return `<td class="hm-cel${dest}" style="background:${cor(v4)} !important;color:var(--ink) !important" data-num="${v4 ?? ""}" data-dica-titulo="${attr(CLAB8[comp] ?? comp)}: ${attr(rotuloPeriodo2(periodos[i3]))} \xD7 ${attr(rotuloPeriodo2(periodos[j4]))}" data-dica-valor="Spearman ${v4 == null ? "sem dado" : attr(formatar(v4, 3))}" ${v4 != null && v4 < escala.min ? `data-dica-base="abaixo de ${minimo} (fora da escala de cor)"` : ""}>${v4 == null ? "\u2014" : formatar(v4, 3)}</td>`;
+  const domHex = /* @__PURE__ */ new Map();
+  for (const l3 of conta) {
+    const comp = String(l3.componente);
+    doHex(l3.h3).conta[comp] = {
+      domicilios: num(l3.domicilios),
+      modelo: num(l3.modelo),
+      corte: num(l3.corte),
+      aposAjusteArea: num(l3.apos_ajuste_area),
+      aposParteOnus: num(l3.apos_parte_onus),
+      teto: num(l3.teto),
+      fatorTotal: num(l3.fator_total),
+      mapa: num(l3.mapa),
+      oculto: Boolean(l3.oculto)
     };
-    const th2 = (p4) => `<th class="${destaque.has(p4) ? "destaque-periodo" : ""}">${rotuloCurto(rotuloPeriodo2(p4))}</th>`;
-    return `<div class="hm-bloco"><header class="graf-cab"><h4>${CLAB8[comp] ?? comp}</h4></header>
-        <div class="grafico-dica">Cada c\xE9lula compara dois per\xEDodos: o quanto a ordem dos hex\xE1gonos (quem tem mais ou menos d\xE9ficit) se mant\xE9m entre eles. 1 = mesma ordem; cor mais forte = mais parecida. A escala de cor vai de ${minimo} a 1,0. Os per\xEDodos com estoque de outra fonte est\xE3o destacados.</div>
-        <table class="ponte hm" data-grafico="heatmap"><thead><tr><th></th>${periodos.map(th2).join("")}</tr></thead>
-        <tbody>${periodos.map((p4, i3) => `<tr>${th2(p4)}${periodos.map((_p3, j4) => cel(i3, j4)).join("")}</tr>`).join("")}</tbody></table></div>`;
-  }).join("");
-  const legenda2 = `<div class="hm-legenda" aria-label="Escala de cor do Spearman, de ${minimo} a 1,0"><span>${minimo} ou menos</span><span class="hm-rampa" style="background:linear-gradient(to right, ${css8("--warn-soft")}, ${css8("--accent")})"></span><span>1,0</span></div>`;
-  const frase = fraseSerie(spearman2, manifesto, modelo);
-  el2.innerHTML = `${frase ? `<p class="sub" id="f3-frase-spearman">${frase}</p>` : ""}${legenda2}
-    <div class="spearman-layout"><div class="hm-matrizes">${matrizes}</div><div class="hm-linhas" id="f3-spearman-linhas"></div></div>`;
-  renderizarSpearmanLinhas($6("f3-spearman-linhas"), spearman2, manifesto);
-  instalarAjudas(el2);
-  ligarDicaPorAtributos(el2);
-}
-var COR_COMPONENTE2 = { coabitacao: "--accent", onus: "--warn", precariedade: "--ink" };
-function renderizarSpearmanLinhas(el2, spearman2, manifesto) {
-  const series = spearmanContraBase(spearman2, manifesto);
-  const todos = series.flatMap((sr2) => sr2.pontos.map((p4) => p4.valor));
-  if (!todos.length) {
-    el2.innerHTML = "";
-    return;
+    if (l3.domicilios != null) domHex.set(l3.h3, Number(l3.domicilios));
   }
-  const base = series[0].base;
-  const anos = manifesto.periodos.filter((p4) => p4.tipo === "ano" && p4.id !== base.id);
-  const W4 = 300;
-  const H4 = 190;
-  const m4 = { l: 38, r: 10, t: 10, b: 24 };
-  const x5 = point().domain(anos.map((p4) => p4.id)).range([m4.l + 8, W4 - m4.r - 8]);
-  const escala = escalaSpearman(spearman2);
-  const piso = escala.min === 0.8 ? Math.min(escala.min, Math.floor((min(todos) - 0.01) * 20) / 20) : escala.min;
-  const casas2 = escala.min === 0.8 ? 2 : 3;
-  const y5 = linear2().domain([piso, 1]).range([H4 - m4.b, m4.t]);
-  const eixoY = ticks(y5.domain()[0], 1, 4).map((t5) => `<line x1="${m4.l}" x2="${W4 - m4.r}" y1="${y5(t5)}" y2="${y5(t5)}" stroke="${css8("--line")}" stroke-width="0.5"/><text x="${m4.l - 4}" y="${y5(t5)}" text-anchor="end" dominant-baseline="middle" font-size="9" fill="${css8("--muted")}">${formatar(t5, casas2)}</text>`).join("");
-  const eixoX = anos.map((p4) => `<text x="${x5(p4.id)}" y="${H4 - 8}" text-anchor="middle" font-size="9" fill="${css8("--muted")}">${p4.rotulo}</text>`).join("");
-  const linhas = series.map((sr2) => {
-    const cor = css8(COR_COMPONENTE2[sr2.componente] ?? "--accent");
-    const caminho = line().x((p4) => x5(p4.periodo.id)).y((p4) => y5(p4.valor))(sr2.pontos);
-    const pontos = sr2.pontos.map((p4) => `<circle cx="${x5(p4.periodo.id)}" cy="${y5(p4.valor)}" r="3.5" fill="${cor}"/><circle cx="${x5(p4.periodo.id)}" cy="${y5(p4.valor)}" r="9" fill="transparent" data-dica-titulo="${attr(CLAB8[sr2.componente] ?? sr2.componente)}: ${attr(p4.periodo.rotulo)} contra ${attr(base.rotulo)}" data-dica-valor="Spearman ${attr(formatar(p4.valor, 3))}"/>`).join("");
-    return `<path d="${caminho}" fill="none" stroke="${cor}" stroke-width="1.8"/>${pontos}`;
-  }).join("");
-  const chaves = series.map((sr2) => `<span class="hm-chave"><span class="sw" style="background:${css8(COR_COMPONENTE2[sr2.componente] ?? "--accent")}"></span>${CLAB8[sr2.componente] ?? sr2.componente}</span>`).join("");
-  el2.innerHTML = `<header class="graf-cab"><h4>Cada ano contra ${base.rotulo}</h4></header>
-    <div class="grafico-dica">Spearman de cada ano contra ${base.rotulo}, uma linha por componente: quanto mais baixa a linha, menos a ordem dos hex\xE1gonos se parece com a de ${base.rotulo}. Passe o mouse num ponto para ver o valor.</div>
-    <svg data-grafico="spearman-linhas" viewBox="0 0 ${W4} ${H4}" width="100%" role="img" aria-label="Spearman de cada ano contra ${base.rotulo}, por componente">${eixoY}${eixoX}${linhas}</svg>
-    <div class="hm-chaves">${chaves}</div>`;
-}
-function renderizarRazoes(el2, razoes, manifesto) {
-  const rotuloPeriodo2 = (id3) => rotuloCurto(manifesto.periodos.find((p4) => p4.id === id3)?.rotulo ?? id3);
-  const porComponente = group(razoes, (r3) => r3.componente);
-  el2.innerHTML = [...porComponente.entries()].map(([comp, linhas]) => {
-    const limite = limiteEixoP99(linhas.flatMap((l3) => [l3.p95, l3.razao_total]));
-    const W4 = 260;
-    const H4 = 120;
-    const m4 = { l: 34, r: 8, t: 6, b: 28 };
-    const x5 = band().domain(linhas.map((l3) => l3.periodo)).range([m4.l, W4 - m4.r]).padding(0.35);
-    const y5 = linear2().domain([0, Math.max(limite * 1.1, 1)]).nice().range([H4 - m4.b, m4.t]);
-    const ticksY = ticks(0, y5.domain()[1], 4);
-    const eixoY = ticksY.map((t5) => `<text x="${m4.l - 4}" y="${y5(t5)}" text-anchor="end" dominant-baseline="middle" font-size="9">${formatar(t5, 1)}</text>`).join("");
-    const svg = `<svg data-grafico="razoes" viewBox="0 0 ${W4} ${H4}" width="100%" height="${H4}" role="img" aria-label="Raz\xE3o do total por hex\xE1gono, ${CLAB8[comp]}">
-        ${eixoY}
-        <line x1="${m4.l}" x2="${W4 - m4.r}" y1="${y5(1)}" y2="${y5(1)}" stroke="${css8("--line")}" stroke-dasharray="2,3"/>
-        ${linhas.map(
-      (l3) => `<line x1="${x5(l3.periodo) + x5.bandwidth() / 2}" x2="${x5(l3.periodo) + x5.bandwidth() / 2}" y1="${y5(Math.min(l3.p95, limite))}" y2="${y5(Math.min(l3.p5, limite))}" stroke="${css8("--ink")}" stroke-width="2"/>
-                <circle cx="${x5(l3.periodo) + x5.bandwidth() / 2}" cy="${y5(Math.min(l3.mediana, limite))}" r="3" fill="${css8("--accent")}"/><rect x="${x5(l3.periodo)}" y="${m4.t}" width="${x5.bandwidth()}" height="${H4 - m4.b - m4.t}" fill="transparent" data-dica-titulo="${attr(CLAB8[comp] ?? comp)}: ${attr(rotuloPeriodo2(l3.periodo))} \xF7 2022" data-dica-valor="mediana ${attr(formatar(l3.mediana, 2))} \xB7 raz\xE3o dos totais ${attr(formatar(l3.razao_total, 2))}" data-dica-faixa="${attr(formatar(l3.p5, 2))} a ${attr(formatar(l3.p95, 2))} (p5\u2013p95)" data-dica-base="${attr(formatar(l3.n_hexagonos, 0))} hex\xE1gonos"/>`
-    ).join("")}
-        ${linhas.map((l3, i3) => `<text x="${x5(l3.periodo) + x5.bandwidth() / 2}" y="${H4 - 6}" text-anchor="middle" font-size="9" transform="${linhas.length > 4 ? `rotate(-30, ${x5(l3.periodo) + x5.bandwidth() / 2}, ${H4 - 6})` : ""}">${rotuloPeriodo2(l3.periodo)}</text>`).join("")}
-      </svg>`;
-    return `<div class="mini"><header class="graf-cab"><h4>${CLAB8[comp] ?? comp}</h4></header><div class="grafico-dica">Ponto = mediana da raz\xE3o (ano \xF7 2022) do total por hex\xE1gono; haste = p5\u2013p95; linha pontilhada = sem mudan\xE7a (raz\xE3o 1). Passe o mouse numa coluna para ver os valores.</div>${svg}</div>`;
-  }).join("");
-  instalarAjudas(el2);
-  ligarDicaPorAtributos(el2);
-}
-function renderizarAchados(el2, achados) {
-  const grupos = achadosPublicos(achados);
-  el2.innerHTML = grupos.map(
-    (g5) => `<div class="achados-grupo"><h3>${g5.situacao}</h3>${g5.itens.map((a5) => `<div class="achado-item">${a5.texto}<div class="efeito">${a5.efeito}</div></div>`).join("")}</div>`
-  ).join("");
-}
-async function iniciarConfiabilidade() {
-  const painel = $6("pane-confiabilidade");
-  if (!painel) return;
-  const catalogo = await carregarJSON(".", "catalogo.json");
-  const { edicao } = escolherDominioEEdicao(catalogo);
-  const [manifesto, qualidade, modelo, consistencia, achados, totais, referenciaFjp] = await Promise.all([
-    carregarJSON(edicao.origem, "manifesto.json"),
-    carregarJSON(edicao.origem, "qualidade.json"),
-    carregarJSON(edicao.origem, "modelo.json"),
-    carregarJSON(edicao.origem, "consistencia.json"),
-    carregarJSON(edicao.origem, "achados.json"),
-    carregarJSON(edicao.origem, "totais.json"),
-    carregarJSON(edicao.origem, "referencia_fjp.json")
-  ]);
-  renderizarFjp($6("f3-fjp"), referenciaFjp, { titulo: "sub" });
-  renderizarPonte($6("f3-ponte-tabela"), qualidade.ponte);
-  renderizarFontes($6("f3-fontes-timeline"), manifesto);
-  renderizarSigilo($6("f3-sigilo-cartoes"), qualidade.sigilo);
-  renderizarCnefe($6("f3-cnefe-cartoes"), qualidade.cnefe);
-  renderizarAps($6("f3-aps-cartoes"), qualidade.aps);
-  renderizarHeatmap($6("f3-heatmap"), consistencia.spearman, manifesto, modelo);
-  renderizarRazoes($6("f3-razoes"), consistencia.razoes, manifesto);
-  renderizarAchados($6("f3-achados"), achados);
-  renderizarOqueFalta($6("f3-oquefalta"), qualidade, manifesto, modelo);
-  const comAnalises = temAnalises(manifesto);
-  if (comAnalises) {
-    SECOES_VEREDITOS.push(SECAO_CADUNICO);
-    document.querySelector(`.nav-lateral a[href$="#${SECAO_CADUNICO}"]`)?.removeAttribute("hidden");
-  } else {
-    $6(SECAO_CADUNICO)?.remove();
+  for (const l3 of setores) {
+    doHex(l3.h3).setores.push({ setor: String(l3.cd_setor), ap: String(l3.cd_ap), sigilo: Boolean(l3.sigilo), domicilios: num(l3.domicilios) });
   }
-  const { veredictoPergunta1Cels, veredictoPergunta2Cels, veredictoPergunta3Cels } = renderizarVereditos($6("f3-grade-vereditos"), {
-    qualidade,
-    referenciaFjp,
-    modelo,
-    manifesto,
-    totais,
-    achados
-  });
-  $6("f3-resposta-1").textContent = fraseResposta(veredictoPergunta1Cels, "Batem");
-  $6("f3-resposta-2").textContent = fraseResposta(veredictoPergunta2Cels, "Lugar certo");
-  $6("f3-resposta-3").textContent = fraseResposta(veredictoPergunta3Cels, "Compar\xE1vel");
-  $6("f3-resposta-4").textContent = `${veredictoPergunta4(achados).numero} achado(s) p\xFAblico(s) registrado(s).`;
-  instalarAjudas(painel);
-  ligarDicaPorAtributos(painel);
-  ligarNavegacaoSecoes();
-  const segComp = $6("f3-seg-comp");
-  function atualizarModelo(componente) {
-    segComp.querySelectorAll("button").forEach((b12) => b12.setAttribute("aria-pressed", String(b12.dataset.v === componente)));
-    renderizarModelo($6("f3-modelo-blocos"), modelo[componente]);
+  const somaMedia = /* @__PURE__ */ new Map();
+  for (const l3 of perfil) {
+    const linha = { variavel: String(l3.variavel), rotulo: String(l3.rotulo), valor: Number(l3.valor) };
+    doHex(l3.h3).perfil.push(linha);
+    const d3 = domHex.get(l3.h3);
+    if (!(d3 > 0)) continue;
+    const chave = ehDoCenso(linha.variavel) ? `${linha.variavel}\0${linha.rotulo}` : linha.variavel;
+    const s4 = somaMedia.get(chave) ?? { num: 0, den: 0 };
+    s4.num += d3 * linha.valor;
+    s4.den += d3;
+    somaMedia.set(chave, s4);
   }
-  segComp.querySelectorAll("button").forEach((b12) => b12.onclick = () => atualizarModelo(b12.dataset.v));
-  atualizarModelo("coabitacao");
-  if (comAnalises) {
-    try {
-      const [pacote, analises] = await Promise.all([carregarPacoteCompleto(edicao.origem), carregarAnalises(edicao.origem, manifesto)]);
-      renderizarComparacaoCadunico($6("f3-cadunico"), { analises, linhas: pacote.linhas, apMap: pacote.ap, manifesto });
-      painel.dataset.analises = "prontas";
-    } catch (erro) {
-      console.warn("a compara\xE7\xE3o com o Cadastro \xDAnico n\xE3o carregou", erro);
-      $6("f3-cadunico").innerHTML = `<p class="empty">N\xE3o foi poss\xEDvel carregar a compara\xE7\xE3o.</p>`;
-    }
+  for (const l3 of contrib) {
+    const h4 = doHex(l3.h3);
+    (h4.contrib[String(l3.componente)] ??= []).push({ variavel: String(l3.variavel), pontos: num(l3.pontos) });
   }
+  const mediaDominio = new Map([...somaMedia].map(([k5, s4]) => [k5, s4.den > 0 ? s4.num / s4.den : null]));
+  return { porHex, mediaDominio };
+}
+function etapasDaConta(c3, componente) {
+  if (!c3) return [];
+  const D5 = c3.domicilios;
+  const por100 = (v4) => v4 != null && D5 > 0 ? 100 * v4 / D5 : null;
+  const etapas = [{ id: "domicilios", valor: D5, por100: null }];
+  if (c3.modelo == null) return [...etapas, { id: "mapa", valor: c3.mapa, por100: por100(c3.mapa) }];
+  if (c3.corte != null && Math.abs(c3.corte) > QUASE_ZERO) etapas.push({ id: "sem_limite", valor: c3.modelo - c3.corte, por100: por100(c3.modelo - c3.corte) });
+  etapas.push({ id: componente === "precariedade" ? "taxa_unica" : "modelo", valor: c3.modelo, por100: por100(c3.modelo) });
+  etapas.push({ id: "ajuste_area", valor: c3.aposAjusteArea, por100: por100(c3.aposAjusteArea) });
+  if (componente === "onus") etapas.push({ id: "parte_onus", valor: c3.aposParteOnus, por100: por100(c3.aposParteOnus) });
+  if (c3.teto != null && Math.abs(c3.teto) > QUASE_ZERO) etapas.push({ id: "teto", valor: c3.teto, por100: null, soma: c3.aposParteOnus + c3.teto });
+  etapas.push({ id: "ajuste_total", valor: c3.fatorTotal, por100: null });
+  etapas.push({ id: "mapa", valor: c3.mapa, por100: por100(c3.mapa) });
+  return etapas;
+}
+function contribuicoes(h4, componente) {
+  const linhas = h4?.contrib?.[componente] ?? [];
+  const partida = linhas.find((l3) => l3.variavel === "ponto_de_partida")?.pontos ?? null;
+  const variaveis = linhas.filter((l3) => l3.variavel !== "ponto_de_partida" && l3.pontos != null).sort((a5, b12) => Math.abs(b12.pontos) - Math.abs(a5.pontos) || a5.variavel.localeCompare(b12.variavel));
+  const soma = partida == null ? null : partida + variaveis.reduce((s4, l3) => s4 + l3.pontos, 0);
+  return { partida, variaveis, soma };
+}
+function perfilDaVariavel(indice, h32, variavel) {
+  const h4 = indice.porHex.get(h32);
+  const linhas = (h4?.perfil ?? []).filter((l3) => l3.variavel === variavel);
+  const media = (l3) => indice.mediaDominio.get(ehDoCenso(variavel) ? `${variavel}\0${l3.rotulo}` : variavel) ?? null;
+  return {
+    oculta: linhas.length === 0,
+    linhas: linhas.map((l3) => ({ rotulo: l3.rotulo, valor: l3.valor, media: media(l3) }))
+  };
+}
+function nomeVariavel(modelo, variavel) {
+  for (const m4 of Object.values(modelo ?? {})) {
+    const r3 = (m4?.importancia ?? []).find((i3) => i3.variavel === variavel)?.rotulo;
+    if (r3) return r3;
+  }
+  return variavel;
 }
 
 // src/js/dados/metodologia.js
-var COMPONENTES_MODELO2 = ["coabitacao", "onus", "precariedade"];
-var CLAB9 = { coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
+var COMPONENTES_MODELO = ["coabitacao", "onus", "precariedade"];
+var CLAB6 = { coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
 function resolverEtapa(etapas, chave) {
   if (etapas.some((e70) => e70.id === chave)) return [chave];
   return etapas.filter((e70) => e70.saidas?.includes(chave)).map((e70) => e70.id);
@@ -108792,7 +107237,7 @@ function variaveisContinuas(curvas) {
   for (const c3 of curvas ?? []) if (/^[([]/.test(String(c3.rotulo ?? "").trim())) s4.add(c3.variavel);
   return s4;
 }
-function resumoModeloCidades(cidades, componentes = COMPONENTES_MODELO2) {
+function resumoModeloCidades(cidades, componentes = COMPONENTES_MODELO) {
   const treino = [];
   for (const componente of componentes) {
     for (const cidade of cidades) {
@@ -108849,9 +107294,9 @@ function curvasComMascaraPorDomicilios(modelo) {
 function limitesFaixa(rotulo2) {
   const m4 = String(rotulo2 ?? "").trim().match(/^[([]\s*([^,]+?)\s*,\s*([^)\]]+?)\s*[)\]]$/);
   if (!m4) return null;
-  const num = (t5) => /^-inf$/i.test(t5) ? -Infinity : /^\+?inf$/i.test(t5) ? Infinity : Number(t5);
-  const a5 = num(m4[1]);
-  const b12 = num(m4[2]);
+  const num2 = (t5) => /^-inf$/i.test(t5) ? -Infinity : /^\+?inf$/i.test(t5) ? Infinity : Number(t5);
+  const a5 = num2(m4[1]);
+  const b12 = num2(m4[2]);
   return Number.isNaN(a5) || Number.isNaN(b12) ? null : { a: a5, b: b12 };
 }
 function dadosCurva(cidades, componente, variavel) {
@@ -108915,7 +107360,7 @@ function nomesCurtos(nomes) {
 
 // src/js/graficos/curvaModelo.js
 var CORES_CIDADE = Object.freeze(["#1f7a72", "#c2560d", "#5e3c99", "#8a6d00", "#2f6aa8", "#a2361f"]);
-var css9 = (v4) => getComputedStyle(document.documentElement).getPropertyValue(v4).trim() || "#888";
+var css5 = (v4) => getComputedStyle(document.documentElement).getPropertyValue(v4).trim() || "#888";
 var sinal = (v4) => `${v4 > 0 ? "+" : v4 < 0 ? "\u2212" : ""}${formatar(Math.abs(v4), 2)}`;
 var fmtLimite = (v4) => Number.isFinite(v4) ? formatar(v4, Math.abs(v4) >= 100 ? 0 : Math.abs(v4) >= 1 ? 2 : 4) : v4 > 0 ? "+\u221E" : "\u2212\u221E";
 var rotuloFaixa = (p4) => `${fmtLimite(p4.a)} a ${fmtLimite(p4.b)}`;
@@ -108954,20 +107399,25 @@ function desenharCategorias(el2, dados, W4) {
   const svg = create("svg").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", "100%").attr("role", "img").attr("aria-label", `Curva de ${dados.rotulo}: pontos por 100 domic\xEDlios por categoria e cidade`);
   svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H4 - m4.b})`).call(axisBottom(x5).ticks(6).tickFormat((v4) => sinal(v4)));
   svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).tickSize(0).tickFormat((c3) => rotuloCategoria(dados, c3).eixo)).call((g6) => g6.select(".domain").remove());
-  svg.append("line").attr("x1", x5(0)).attr("x2", x5(0)).attr("y1", m4.t).attr("y2", H4 - m4.b).attr("stroke", css9("--ink")).attr("stroke-width", 1);
+  svg.append("line").attr("x1", x5(0)).attr("x2", x5(0)).attr("y1", m4.t).attr("y2", H4 - m4.b).attr("stroke", css5("--ink")).attr("stroke-width", 1);
   const linhas = dados.categorias.flatMap(
     (cat) => dados.series.map((s4, i3) => ({ cat, s: s4, i: i3, p: s4.pontos.find((q4) => q4.rotulo === cat) ?? null }))
   );
   const g5 = svg.append("g");
   g5.selectAll("rect").data(linhas.filter((d3) => d3.p)).join("rect").attr("x", (d3) => Math.min(x5(0), x5(d3.p.pontos))).attr("width", (d3) => Math.abs(x5(d3.p.pontos) - x5(0))).attr("y", (d3) => y5(d3.cat) + yi2(d3.s.id)).attr("height", yi2.bandwidth()).attr("fill", (d3) => CORES_CIDADE[d3.i % CORES_CIDADE.length]);
-  g5.selectAll("text.sem").data(linhas.filter((d3) => !d3.p)).join("text").attr("class", "sem").attr("x", x5(0) + 4).attr("y", (d3) => y5(d3.cat) + yi2(d3.s.id) + yi2.bandwidth() * 0.8).attr("font-size", 9).attr("fill", css9("--muted")).text((d3) => `${d3.s.cidade}: sem curva`);
+  g5.selectAll("text.sem").data(linhas.filter((d3) => !d3.p)).join("text").attr("class", "sem").attr("x", x5(0) + 4).attr("y", (d3) => y5(d3.cat) + yi2(d3.s.id) + yi2.bandwidth() * 0.8).attr("font-size", 9).attr("fill", css5("--muted")).text((d3) => `${d3.s.cidade}: sem curva`);
+  const fr2 = dados.posicao?.fracoes;
+  if (fr2) {
+    svg.append("g").attr("class", "posicao-hex").selectAll("text").data(dados.categorias.filter((c3) => fr2.has(c3))).join("text").attr("x", W4 - 4).attr("y", (c3) => y5(c3) + y5.bandwidth() / 2 + 4).attr("text-anchor", "end").attr("font-size", 11).attr("font-weight", (c3) => fr2.get(c3) > 0 ? 700 : 400).attr("fill", (c3) => fr2.get(c3) > 0 ? css5("--ink") : css5("--muted")).text((c3) => `${formatar(100 * fr2.get(c3), 0)}%`);
+    svg.append("text").attr("x", W4 - 4).attr("y", m4.t - 1).attr("text-anchor", "end").attr("font-size", 10).attr("fill", css5("--muted")).text("aqui");
+  }
   svg.append("g").selectAll("rect").data(dados.categorias).join("rect").attr("x", m4.l).attr("width", W4 - m4.l - m4.r).attr("y", (c3) => y5(c3)).attr("height", y5.bandwidth()).attr("fill", "transparent").call((sel) => ligarDica(sel, (c3) => htmlDica({
     titulo: rotuloCategoria(dados, c3).inteiro,
     valor: dados.series.map((s4) => {
       const p4 = s4.pontos.find((q4) => q4.rotulo === c3);
       return `${s4.cidade}: ${p4 ? sinal(p4.pontos) : "sem curva"}`;
     }).join(" \xB7 "),
-    base: "pontos por 100 domic\xEDlios"
+    base: fr2?.has(c3) ? `pontos por 100 domic\xEDlios \xB7 neste hex\xE1gono: ${formatar(100 * fr2.get(c3), 1)}% dos domic\xEDlios` : "pontos por 100 domic\xEDlios"
   })));
   marcarGrafico(svg.node(), "curva-modelo");
   el2.appendChild(svg.node());
@@ -108988,8 +107438,14 @@ function desenharContinua(el2, dados, W4) {
   const svg = create("svg").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", "100%").attr("role", "img").attr("aria-label", `Curva de ${dados.rotulo}: pontos por 100 domic\xEDlios por faixa de valor`);
   svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H4 - m4.b})`).call(axisBottom(x5).ticks(6).tickFormat((v4) => formatar(v4, Math.abs(x1 - x0) < 5 ? 2 : 0)));
   svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).ticks(5).tickFormat((v4) => sinal(v4)));
-  svg.append("line").attr("x1", m4.l).attr("x2", W4 - m4.r).attr("y1", y5(0)).attr("y2", y5(0)).attr("stroke", css9("--ink"));
-  svg.append("text").attr("x", (m4.l + W4 - m4.r) / 2).attr("y", H4 - 4).attr("text-anchor", "middle").attr("font-size", 11).attr("fill", css9("--muted")).text(`${dados.rotulo} (m\xE9dia da \xE1rea de pondera\xE7\xE3o${dados.unidade ? `; ${dados.unidade}` : ""})`);
+  svg.append("line").attr("x1", m4.l).attr("x2", W4 - m4.r).attr("y1", y5(0)).attr("y2", y5(0)).attr("stroke", css5("--ink"));
+  svg.append("text").attr("x", (m4.l + W4 - m4.r) / 2).attr("y", H4 - 4).attr("text-anchor", "middle").attr("font-size", 11).attr("fill", css5("--muted")).text(`${dados.rotulo} (m\xE9dia da \xE1rea de pondera\xE7\xE3o${dados.unidade ? `; ${dados.unidade}` : ""})`);
+  const vx2 = dados.posicao?.valor;
+  if (Number.isFinite(vx2)) {
+    const px2 = x5(Math.min(Math.max(vx2, x0), x1));
+    svg.append("line").attr("class", "posicao-hex").attr("x1", px2).attr("x2", px2).attr("y1", m4.t).attr("y2", H4 - m4.b).attr("stroke", css5("--ink")).attr("stroke-dasharray", "4 3");
+    svg.append("text").attr("x", px2 + 4).attr("y", m4.t + 10).attr("font-size", 11).attr("fill", css5("--ink")).text(`este hex\xE1gono: ${formatar(vx2, Math.abs(vx2) < 10 ? 2 : 0)}`);
+  }
   dados.series.forEach((s4, i3) => {
     const cor = CORES_CIDADE[i3 % CORES_CIDADE.length];
     const segs = s4.pontos.map((p4) => ({ ...p4, xa: x5(Math.max(p4.a, x0)), xb: x5(Math.min(p4.b, x1)), cidade: s4.cidade }));
@@ -108999,6 +107455,1870 @@ function desenharContinua(el2, dados, W4) {
   });
   marcarGrafico(svg.node(), "curva-modelo");
   el2.appendChild(svg.node());
+}
+
+// src/js/ui/ficha.js
+var CLAB7 = { coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
+var sinal2 = (v4) => v4 == null ? "\u2014" : Math.abs(v4) < 5e-3 ? formatar(0, 2) : `${v4 > 0 ? "+" : "\u2212"}${formatar(Math.abs(v4), 2)}`;
+var n1 = (v4) => v4 == null ? "\u2014" : formatar(v4, 1);
+var pct2 = (v4) => v4 == null ? "\u2014" : `${formatar(100 * v4, 1)}%`;
+var esc2 = (t5) => String(t5).replace(/[&<>"]/g, (c3) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c3]);
+var cache2 = /* @__PURE__ */ new Map();
+function carregarFicha(origem, manifesto) {
+  if (!cache2.has(origem)) {
+    const ler = (a5) => consultar(`SELECT * FROM read_parquet('${urlParquet(origem, a5)}')`);
+    cache2.set(
+      origem,
+      Promise.all([
+        ...ARQUIVOS_FICHA.map(ler),
+        "categorias.json" in (manifesto?.arquivos ?? {}) ? carregarJSON(origem, "categorias.json").catch(() => []) : []
+      ]).then(([conta, setores, perfil, contrib, categorias]) => ({ indice: indexarFicha({ conta, setores, perfil, contrib }), categorias }))
+    );
+  }
+  return cache2.get(origem);
+}
+var ROTULO_ETAPA = {
+  domicilios: "Domic\xEDlios no hex\xE1gono (Censo 2022)",
+  sem_limite: "Previs\xE3o do modelo antes do limite de 0 a 100%",
+  modelo: "Previs\xE3o do modelo: taxa de cada setor \xD7 domic\xEDlios",
+  taxa_unica: "Taxa \xFAnica da cidade \xD7 domic\xEDlios (este componente n\xE3o usa modelo)",
+  ajuste_area: "Depois do ajuste da \xE1rea de pondera\xE7\xE3o (AP)",
+  parte_onus: "Parte com \xF4nus excessivo com aluguel (taxa da PNADc)",
+  teto: "Teto da \xE1rea",
+  ajuste_total: "Ajuste ao total do dom\xEDnio pela PNADc",
+  mapa: "N\xFAmero do mapa"
+};
+var AJUDA_ETAPA = {
+  sem_limite: "Em algum setor a taxa prevista ficou abaixo de 0 ou acima de 100%; a linha seguinte \xE9 a conta com a taxa limitada.",
+  ajuste_area: "A amostra do Censo na AP \xF7 o que o modelo previu para a AP inteira; vale para todos os hex\xE1gonos da AP.",
+  parte_onus: "O modelo prev\xEA quem pode ter \xF4nus (inquilino urbano com renda at\xE9 3 sal\xE1rios m\xEDnimos); a Pesquisa Nacional por Amostra de Domic\xEDlios Cont\xEDnua (PNADc) diz que parte deles gasta mais de 30% da renda com aluguel.",
+  teto: "Nenhum peda\xE7o (setor \xD7 hex\xE1gono) pode ter mais d\xE9ficit que domic\xEDlios; o que passa vai para os outros peda\xE7os da mesma AP. Positivo = o hex\xE1gono recebeu; negativo = cedeu.",
+  ajuste_total: "Multiplica todos os hex\xE1gonos para que a soma bata com o total do dom\xEDnio."
+};
+function htmlConta(c3, componente) {
+  const linhas = etapasDaConta(c3, componente).map((e70) => {
+    const nota = AJUDA_ETAPA[e70.id] ? `<div class="nota-conta">${AJUDA_ETAPA[e70.id]}</div>` : "";
+    let valor = n1(e70.valor);
+    let por100 = e70.por100 == null ? "" : formatar(e70.por100, 2);
+    if (e70.id === "teto") valor = sinal2(e70.valor);
+    if (e70.id === "ajuste_total") {
+      valor = `\xD7 ${formatar(e70.valor, 3)}`;
+      por100 = "";
+    }
+    if (e70.id === "domicilios") valor = e70.valor == null ? "sigilo" : n1(e70.valor);
+    return `<tr data-etapa="${e70.id}"${e70.id === "mapa" ? ' class="resultado"' : ""}><th scope="row">${ROTULO_ETAPA[e70.id]}${nota}</th><td class="num">${valor}</td><td class="num">${por100}</td></tr>`;
+  });
+  return `<table class="ficha-conta"><thead><tr><th scope="col">Etapa</th><th scope="col">Domic\xEDlios em d\xE9ficit</th><th scope="col">Por 100 domic\xEDlios</th></tr></thead><tbody>${linhas.join("")}</tbody></table>`;
+}
+function htmlContribuicoes(h4, componente, modelo) {
+  const m4 = modelo?.[componente];
+  const c3 = h4.conta[componente];
+  if (!m4?.usado) {
+    const taxa2 = c3?.modelo != null && c3?.domicilios > 0 ? 100 * c3.modelo / c3.domicilios : null;
+    return `<p class="sub" data-sem-modelo>${CLAB7[componente]} n\xE3o usa modelo nesta cidade: todos os domic\xEDlios recebem a mesma taxa${taxa2 == null ? "" : `, ${formatar(taxa2, 2)} por 100 domic\xEDlios`}. N\xE3o h\xE1 contribui\xE7\xE3o por vari\xE1vel.</p>`;
+  }
+  const { partida, variaveis, soma } = contribuicoes(h4, componente);
+  if (partida == null) return `<p class="empty">Sem domic\xEDlios neste hex\xE1gono: o modelo n\xE3o foi aplicado aqui.</p>`;
+  const maior = Math.max(1e-9, ...variaveis.map((v4) => Math.abs(v4.pontos)));
+  const barra = (v4) => `<span class="barra-contrib ${v4 < 0 ? "neg" : "pos"}" style="--w:${Math.round(100 * Math.abs(v4) / maior)}%"></span>`;
+  const linhas = variaveis.map(
+    (v4) => `<tr data-variavel="${esc2(v4.variavel)}"><th scope="row"><button type="button" class="link-curva" aria-expanded="false" data-variavel="${esc2(v4.variavel)}">${esc2(nomeVariavel(modelo, v4.variavel))}</button></th><td class="num">${sinal2(v4.pontos)}</td><td class="barra">${barra(v4.pontos)}</td></tr>
+     <tr class="detalhe-variavel" data-detalhe="${esc2(v4.variavel)}" hidden><td colspan="3"></td></tr>`
+  );
+  return `<table class="ponte ficha-contrib"><thead><tr><th scope="col">Vari\xE1vel (clique para ver o perfil e a curva)</th><th scope="col">Pontos por 100 domic\xEDlios</th><th scope="col"><span class="sr-only">Barra</span></th></tr></thead><tbody>
+    <tr class="partida"><th scope="row">Ponto de partida do modelo</th><td class="num">${formatar(partida, 2)}</td><td></td></tr>
+    ${linhas.join("")}
+    <tr class="resultado"><th scope="row">Taxa do modelo antes do limite de 0 a 100%</th><td class="num">${formatar(soma, 2)}</td><td></td></tr>
+  </tbody></table>${variaveis.some((v4) => v4.variavel === "fracao_fcu") ? `<p class="nota-conta">FCU: Favelas e Comunidades Urbanas, delimitadas pelo IBGE.</p>` : ""}`;
+}
+function htmlPerfil(ctx2, variavel, componente) {
+  const { indice, h3: h32, modelo, categorias, cidade } = ctx2;
+  const p4 = perfilDaVariavel(indice, h32, variavel);
+  const dados = dadosCurva([{ id: cidade.id, nome: cidade.nome, modelo, categorias }], componente, variavel);
+  const pontos = new Map((dados.series[0]?.pontos ?? []).map((q4) => [q4.rotulo, q4.pontos]));
+  if (p4.oculta) {
+    return {
+      html: `<p class="aviso-oculto">Perfil oculto neste hex\xE1gono: a vari\xE1vel tem categoria com menos de 30 domic\xEDlios na amostra do Censo. A curva abaixo \xE9 a da cidade inteira.</p>`,
+      dados
+    };
+  }
+  if (!ehDoCenso(variavel)) {
+    const l3 = p4.linhas[0];
+    dados.posicao = { valor: l3?.valor };
+    return {
+      html: `<p class="sub">Valor aqui: <strong>${l3 ? formatar(l3.valor, Math.abs(l3.valor) < 10 ? 3 : 1) : "\u2014"}</strong>${dados.unidade ? ` ${esc2(dados.unidade)}` : ""} (m\xE9dia da \xE1rea de pondera\xE7\xE3o, que o modelo usa); m\xE9dia da cidade: ${l3?.media == null ? "\u2014" : formatar(l3.media, Math.abs(l3.media) < 10 ? 3 : 1)}. A linha tracejada marca este hex\xE1gono na curva.</p>`,
+      dados
+    };
+  }
+  dados.posicao = { fracoes: new Map(p4.linhas.map((l3) => [l3.rotulo, l3.valor])) };
+  const nome = (r3) => dados.nomeCategoria?.[r3]?.curto ?? r3;
+  const linhas = p4.linhas.slice().sort((a5, b12) => b12.valor - a5.valor).map((l3) => `<tr><th scope="row" title="${esc2(dados.nomeCategoria?.[l3.rotulo]?.nome ?? l3.rotulo)}">${esc2(nome(l3.rotulo))}</th><td class="num">${pct2(l3.valor)}</td><td class="num">${pct2(l3.media)}</td><td class="num">${sinal2(pontos.get(l3.rotulo))}</td></tr>`);
+  return {
+    html: `<table class="ponte ficha-perfil"><thead><tr><th scope="col">Categoria${dados.prefixo ? ` (${esc2(dados.prefixo)}\u2026)` : ""}</th><th scope="col">Aqui</th><th scope="col">M\xE9dia da cidade</th><th scope="col">Soma ou tira (curva)</th></tr></thead><tbody>${linhas.join("")}</tbody></table>
+      <p class="nota-conta">"Aqui" \xE9 a parte dos domic\xEDlios do hex\xE1gono em cada categoria (dados do Censo por setor). A m\xE9dia da cidade \xE9 a dos hex\xE1gonos com o dado. "Soma ou tira" \xE9 o ponto da curva, em pontos por 100 domic\xEDlios.</p>`,
+    dados
+  };
+}
+function htmlSetores(h4) {
+  const oculto = Object.values(h4.conta).some((c3) => c3.oculto);
+  const linhas = h4.setores.slice().sort((a5, b12) => (b12.domicilios ?? -1) - (a5.domicilios ?? -1) || a5.setor.localeCompare(b12.setor)).map((s4) => `<tr><td class="num">${s4.setor}</td><td class="num">${s4.ap}</td><td class="num">${s4.sigilo ? "sigilo" : s4.domicilios == null ? "oculto" : n1(s4.domicilios)}</td></tr>`);
+  return `<p class="sub">${h4.setores.length} setor${h4.setores.length === 1 ? "" : "es"} do Censo toca${h4.setores.length === 1 ? "" : "m"} este hex\xE1gono.${oculto ? " Os domic\xEDlios de cada setor est\xE3o ocultos (ver o aviso no alto)." : ""}</p>
+    <div class="tabela-rolavel"><table class="ponte ficha-setores"><thead><tr><th scope="col">Setor</th><th scope="col">\xC1rea de pondera\xE7\xE3o</th><th scope="col">Domic\xEDlios no hex\xE1gono</th></tr></thead><tbody>${linhas.join("")}</tbody></table></div>`;
+}
+function montarJanela() {
+  let fundo = document.getElementById("f1-ficha-backdrop");
+  if (fundo) return fundo;
+  fundo = document.createElement("div");
+  fundo.className = "dlg-backdrop";
+  fundo.id = "f1-ficha-backdrop";
+  fundo.hidden = true;
+  fundo.innerHTML = `<div class="dlg dlg-ficha" id="f1-ficha" role="dialog" aria-modal="true" aria-labelledby="f1-ficha-titulo">
+    <div class="dlg-head"><h2 id="f1-ficha-titulo">Ficha do hex\xE1gono</h2><button type="button" class="iconbtn" id="f1-ficha-fechar" aria-label="Fechar">\u2715</button></div>
+    <div id="f1-ficha-corpo"><p class="empty">Carregando a ficha\u2026</p></div>
+  </div>`;
+  document.body.appendChild(fundo);
+  return fundo;
+}
+async function abrirFicha({ h3: h32, origem, manifesto, modelo, cidade, componente, origemFoco }) {
+  const fundo = montarJanela();
+  const corpo = document.getElementById("f1-ficha-corpo");
+  document.getElementById("f1-ficha-titulo").textContent = `Ficha do hex\xE1gono ${h32}`;
+  corpo.innerHTML = `<p class="empty">Carregando a ficha\u2026</p>`;
+  fundo.hidden = false;
+  const fechar = () => {
+    fundo.hidden = true;
+    document.removeEventListener("keydown", tecla);
+    origemFoco?.focus();
+  };
+  const tecla = (e70) => {
+    if (e70.key === "Escape") fechar();
+  };
+  document.getElementById("f1-ficha-fechar").onclick = fechar;
+  fundo.onclick = (e70) => {
+    if (e70.target === fundo) fechar();
+  };
+  document.addEventListener("keydown", tecla);
+  document.getElementById("f1-ficha-fechar").focus();
+  let dadosFicha;
+  try {
+    dadosFicha = await carregarFicha(origem, manifesto);
+  } catch {
+    corpo.innerHTML = `<p class="empty">N\xE3o foi poss\xEDvel carregar a ficha desta edi\xE7\xE3o.</p>`;
+    return;
+  }
+  const { indice, categorias } = dadosFicha;
+  const h4 = indice.porHex.get(h32);
+  if (!h4) {
+    corpo.innerHTML = `<p class="empty">Este hex\xE1gono n\xE3o tem ficha nesta edi\xE7\xE3o.</p>`;
+    return;
+  }
+  const ctx2 = { indice, h3: h32, modelo, categorias, cidade };
+  let ativo = COMPONENTES_FICHA.includes(componente) ? componente : "coabitacao";
+  const oculto = Object.values(h4.conta).some((c3) => c3.oculto);
+  const desenhar = () => {
+    corpo.innerHTML = `<p class="sub">Como o n\xFAmero do mapa de 2022 foi feito neste hex\xE1gono. 2022 \xE9 o ano do Censo; os anos seguintes partem desta conta.</p>
+      ${oculto ? `<p class="aviso-oculto" data-oculto>Detalhe oculto: h\xE1 neste hex\xE1gono categoria com menos de 30 domic\xEDlios na amostra do Censo. Para n\xE3o revelar dados desses domic\xEDlios, a ficha n\xE3o mostra o perfil das vari\xE1veis com essa categoria nem os domic\xEDlios de cada setor. A conta e a soma de cada vari\xE1vel aparecem inteiras.</p>` : ""}
+      <div class="seg" role="group" aria-label="Componente da ficha" id="f1-ficha-comp">${COMPONENTES_FICHA.map(
+      (c3) => `<button type="button" data-v="${c3}" aria-pressed="${c3 === ativo}">${CLAB7[c3]}</button>`
+    ).join("")}</div>
+      <h3>A conta at\xE9 o n\xFAmero do mapa</h3>
+      ${htmlConta(h4.conta[ativo], ativo)}
+      <h3>O que cada vari\xE1vel somou na taxa</h3>
+      <div class="grafico-dica">A taxa que o modelo prev\xEA para um setor come\xE7a no ponto de partida e cada caracter\xEDstica soma ou tira pontos. Aqui, a soma de cada vari\xE1vel na m\xE9dia dos setores do hex\xE1gono (pesada pelos domic\xEDlios). Barra laranja soma; roxa tira.</div>
+      ${htmlContribuicoes(h4, ativo, modelo)}
+      <h3>Setores do Censo</h3>
+      ${htmlSetores(h4)}
+      <p class="sub"><a href="${urlDaPaginaIrma("metodologia.html")}#modelo-em-cada-cidade">Como o modelo funciona em cada cidade</a></p>`;
+  };
+  desenhar();
+  corpo.onclick = (e70) => {
+    const bComp = e70.target.closest("#f1-ficha-comp button[data-v]");
+    if (bComp) {
+      ativo = bComp.dataset.v;
+      desenhar();
+      corpo.querySelector(`#f1-ficha-comp button[data-v="${ativo}"]`)?.focus();
+      return;
+    }
+    const bVar = e70.target.closest("button.link-curva[data-variavel]");
+    if (!bVar) return;
+    const v4 = bVar.dataset.variavel;
+    const linha = corpo.querySelector(`tr[data-detalhe="${CSS.escape(v4)}"]`);
+    const abrir = linha.hidden;
+    linha.hidden = !abrir;
+    bVar.setAttribute("aria-expanded", String(abrir));
+    if (abrir && !linha.dataset.pronto) {
+      const { html, dados } = htmlPerfil(ctx2, v4, ativo);
+      const celula = linha.querySelector("td");
+      celula.innerHTML = `${html}<div class="curva-ficha"></div>`;
+      desenharCurva(celula.querySelector(".curva-ficha"), dados);
+      linha.dataset.pronto = "1";
+    }
+  };
+}
+
+// src/js/graficos/qualidade.js
+function css6(nome) {
+  return getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
+}
+function renderizarHistogramaQualidade(box, estado, linhasArr, apMap, aoClicarBarra) {
+  if (box.closest(".dcard")?.classList.contains("min")) return;
+  const tipo = TIPO_MEDIDA[estado.medida_qualidade];
+  const { W: W4, H: H4 } = medidasGrafico(box, 260, 300, 104);
+  const m4 = { l: 38, r: 8, t: 6, b: 28 };
+  const svg = create("svg").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", "100%").attr("role", "img").attr("aria-label", "Distribui\xE7\xE3o da medida de qualidade");
+  if (tipo === "categorica") {
+    const contagem = rollup(
+      linhasArr.map((l3) => valorMedidaQualidade(l3, estado.periodo, estado.medida_qualidade, estado.componente, apMap)).filter((v4) => v4 != null),
+      (v4) => v4.length,
+      (v4) => v4
+    );
+    const dados = [...contagem.entries()];
+    const x6 = band().domain(dados.map((d3) => d3[0])).range([m4.l, W4 - m4.r]).padding(0.25);
+    const y6 = linear2().domain([0, max(dados, (d3) => d3[1]) || 1]).nice().range([H4 - m4.b, m4.t]);
+    svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y6).ticks(4));
+    svg.append("g").selectAll("rect").data(dados).join("rect").attr("x", (d3) => x6(d3[0])).attr("width", x6.bandwidth()).attr("y", (d3) => y6(d3[1])).attr("height", (d3) => y6(0) - y6(d3[1])).attr("fill", css6("--accent")).call((sel) => ligarDica(sel, (d3) => htmlDica({ titulo: String(d3[0]), valor: `${formatar(d3[1], 0)} hex\xE1gonos`, base: `de ${formatar(sum(dados, (e70) => e70[1]), 0)} hex\xE1gonos` })));
+    marcarGrafico(svg.node(), "histograma-qualidade");
+    svg.append("g").selectAll("text").data(dados).join("text").attr("x", (d3) => x6(d3[0]) + x6.bandwidth() / 2).attr("y", H4 - 10).attr("text-anchor", "middle").text((d3) => d3[0]);
+    box.replaceChildren(svg.node());
+    return;
+  }
+  const vs9 = linhasArr.map((l3) => valorMedidaQualidade(l3, estado.periodo, estado.medida_qualidade, estado.componente, apMap)).filter((v4) => v4 != null);
+  if (tipo === "faixas_ajuste") {
+    if (!vs9.length) {
+      box.innerHTML = `<p class="empty">Sem ajuste da \xE1rea: este componente n\xE3o usa modelo.</p>`;
+      return;
+    }
+    renderizarHistogramaAjuste(box, svg, vs9, estado, W4, H4, m4, aoClicarBarra);
+    return;
+  }
+  if (!vs9.length) {
+    box.innerHTML = `<p class="empty">Sem faixa para esta combina\xE7\xE3o (total ou precariedade provis\xF3ria n\xE3o t\xEAm incerteza).</p>`;
+    return;
+  }
+  const minimo = min(vs9);
+  const p99 = quantile(vs9.slice().sort(ascending), 0.99) ?? max(vs9);
+  const constante = Math.abs(median(vs9)) > 0 && (max(vs9) - minimo) / Math.abs(median(vs9)) < 0.01;
+  const folga = constante ? Math.abs(median(vs9)) * 0.05 : 0;
+  const x5 = (constante ? linear2().domain([minimo - folga, max(vs9) + folga]) : linear2().domain([minimo, p99]).nice()).range([m4.l, W4 - m4.r]);
+  const bins = bin().domain(x5.domain()).thresholds(constante ? [] : 20)(vs9.map((v4) => Math.min(v4, x5.domain()[1] - 1e-9)));
+  const ultimoBin = bins.at(-1);
+  const y5 = linear2().domain([0, max(bins, (b12) => b12.length) || 1]).nice().range([H4 - m4.b, m4.t]);
+  const faixaAtual = estado.faixa_hist?.[0] ?? null;
+  const faixaSelecionada = (b12) => !faixaAtual || b12.x0 < (faixaAtual[1] ?? Infinity) && b12.x1 > faixaAtual[0];
+  const passoX = tickStep(...x5.domain(), 4);
+  const casasX = Math.max(2, Math.min(4, -Math.floor(Math.log10(passoX))));
+  const marcasX = x5.ticks(4);
+  const repetem = constante || new Set(marcasX.map((v4) => formatar(v4, casasX))).size < marcasX.length;
+  svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H4 - m4.b})`).call(axisBottom(x5).tickValues(repetem ? [median(vs9)] : marcasX).tickFormat((v4) => repetem ? `\u2248 ${formatar(v4, 2)} (quase n\xE3o varia)` : formatar(v4, casasX)));
+  svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).ticks(4).tickFormat((v4) => formatar(v4, 0)));
+  svg.append("g").selectAll("rect").data(bins).join("rect").attr("x", (b12) => x5(b12.x0) + 0.5).attr("width", (b12) => Math.max(0, x5(b12.x1) - x5(b12.x0) - 1)).attr("y", m4.t).attr("height", H4 - m4.b - m4.t).attr("fill", "transparent").style("cursor", "pointer").on("click", (e70, b12) => {
+    e70.stopPropagation();
+    aoClicarBarra([[b12.x0, b12 === ultimoBin ? null : b12.x1]]);
+  }).call(
+    (sel) => ligarDica(
+      sel,
+      (b12) => htmlDica({
+        titulo: b12 === ultimoBin ? `${formatar(b12.x0, 2)} ou mais (p99 ou mais)` : `${formatar(b12.x0, 2)} a ${formatar(b12.x1, 2)}`,
+        valor: `${formatar(b12.length, 0)} hex\xE1gonos`,
+        base: `de ${formatar(vs9.length, 0)} hex\xE1gonos`
+      })
+    )
+  );
+  marcarGrafico(svg.node(), "histograma-qualidade");
+  svg.on("click", () => aoClicarBarra([]));
+  svg.append("g").selectAll("rect").data(bins).join("rect").attr("x", (b12) => x5(b12.x0) + 0.5).attr("width", (b12) => Math.max(0, x5(b12.x1) - x5(b12.x0) - 1)).attr("y", (b12) => y5(b12.length)).attr("height", (b12) => y5(0) - y5(b12.length)).attr("fill", css6("--accent")).attr("stroke", (b12) => faixaSelecionada(b12) && faixaAtual ? css6("--ink") : "none").attr("stroke-width", 2).attr("opacity", (b12) => faixaSelecionada(b12) ? 1 : 0.35).style("pointer-events", "none");
+  svg.append("text").attr("x", W4 - m4.r).attr("y", m4.t + 8).attr("text-anchor", "end").attr("font-size", 9).attr("fill", css6("--muted")).text(constante ? "" : "p99 ou mais \u2192");
+  box.replaceChildren(svg.node());
+}
+function renderizarHistogramaAjuste(box, svg, vs9, estado, W4, H4, m4, aoClicarBarra) {
+  const passo = 0.05;
+  const ordenados = vs9.slice().sort(ascending);
+  const p99 = quantileSorted(ordenados, 0.99) ?? ordenados.at(-1);
+  const topo = Math.max(1.3, Math.ceil((p99 + 1e-9) / passo) * passo);
+  const limiares = range(0, topo + 1e-9, passo).map((v4) => Math.round(v4 * 100) / 100);
+  const x5 = linear2().domain([0, topo]).range([m4.l, W4 - m4.r]);
+  const bins = bin().domain([0, topo]).thresholds(limiares)(vs9.map((v4) => Math.min(Math.max(v4, 0), topo - 1e-9)));
+  const ultimoBin = bins.at(-1);
+  const y5 = linear2().domain([0, max(bins, (b12) => b12.length) || 1]).nice().range([H4 - m4.b, m4.t]);
+  const faixaAtual = estado.faixa_hist?.[0] ?? null;
+  const selecionada = (b12) => !faixaAtual || b12.x0 < (faixaAtual[1] ?? Infinity) && b12.x1 > faixaAtual[0];
+  const corBin = (b12) => FAIXAS_AJUSTE[indiceFaixaAjuste((b12.x0 + b12.x1) / 2)].cor;
+  svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H4 - m4.b})`).call(axisBottom(x5).tickValues([0, 0.5, 0.8, 1, 1.25, ...topo >= 2 ? [2] : []].filter((v4) => v4 <= topo)).tickFormat((v4) => formatar(v4, 2)));
+  svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).ticks(4).tickFormat((v4) => formatar(v4, 0)));
+  svg.append("g").selectAll("rect").data(bins).join("rect").attr("x", (b12) => x5(b12.x0) + 0.5).attr("width", (b12) => Math.max(0, x5(b12.x1) - x5(b12.x0) - 1)).attr("y", m4.t).attr("height", H4 - m4.b - m4.t).attr("fill", "transparent").style("cursor", "pointer").on("click", (e70, b12) => {
+    e70.stopPropagation();
+    aoClicarBarra([[b12.x0, b12 === ultimoBin ? null : b12.x1]]);
+  }).call((sel) => ligarDica(sel, (b12) => htmlDica({
+    titulo: b12 === ultimoBin ? `${formatar(b12.x0, 2)} ou mais` : `${formatar(b12.x0, 2)} a ${formatar(b12.x1, 2)}`,
+    valor: `${formatar(b12.length, 0)} hex\xE1gonos`,
+    base: FAIXAS_AJUSTE[indiceFaixaAjuste((b12.x0 + b12.x1) / 2)].leitura
+  })));
+  marcarGrafico(svg.node(), "histograma-qualidade");
+  svg.on("click", () => aoClicarBarra([]));
+  svg.append("g").selectAll("rect").data(bins).join("rect").attr("x", (b12) => x5(b12.x0) + 0.5).attr("width", (b12) => Math.max(0, x5(b12.x1) - x5(b12.x0) - 1)).attr("y", (b12) => y5(b12.length)).attr("height", (b12) => y5(0) - y5(b12.length)).attr("fill", corBin).attr("stroke", (b12) => selecionada(b12) && faixaAtual ? css6("--ink") : css6("--muted")).attr("stroke-width", (b12) => selecionada(b12) && faixaAtual ? 2 : 0.4).attr("opacity", (b12) => selecionada(b12) ? 1 : 0.35).style("pointer-events", "none");
+  svg.append("line").attr("class", "linha-um").attr("x1", x5(1)).attr("x2", x5(1)).attr("y1", m4.t).attr("y2", H4 - m4.b).attr("stroke", css6("--ink")).attr("stroke-dasharray", "3,3");
+  const aDireita = x5(1) < (W4 - m4.r) * 0.55;
+  svg.append("text").attr("x", x5(1) + (aDireita ? 3 : -3)).attr("y", m4.t + 8).attr("text-anchor", aDireita ? "start" : "end").attr("font-size", 9).attr("fill", css6("--muted")).text("1 = igual \xE0 amostra");
+  box.replaceChildren(svg.node());
+}
+function quadranteAtivo(estado) {
+  const q4 = estado.quadrante;
+  if (!q4 || q4.componente !== estado.componente || q4.periodo !== estado.periodo || q4.medida_qualidade !== estado.medida_qualidade) return null;
+  return q4.id;
+}
+function renderizarDispersao(box, estado, linhasArr, apMap, aoSelecionar, aoClicarQuadrante) {
+  if (box.closest(".dcard")?.classList.contains("min")) return;
+  const ehCv = estado.medida_qualidade === "cv_ap";
+  const dados = dadosDeficitIncerteza(
+    linhasArr,
+    (l3) => valorHex(l3, estado.componente, estado.periodo, "absoluto"),
+    (l3) => ehCv ? valorMedidaQualidade(l3, estado.periodo, "cv_ap", estado.componente, apMap) : incertezaHex(l3, estado.componente, estado.periodo),
+    ehCv
+  );
+  if (!dados) {
+    box.innerHTML = `<p class="empty">Sem faixa para esta combina\xE7\xE3o (total ou precariedade provis\xF3ria n\xE3o t\xEAm incerteza).</p>`;
+    return;
+  }
+  const { pontos, corteX, corteY, quadrantes, log: log4 } = dados;
+  const nomeY = ehCv ? "CV da AP (%)" : "incerteza";
+  const decY = ehCv ? 0 : 2;
+  const qAtivo = quadranteAtivo(estado);
+  const halo = (sel) => sel.attr("stroke", css6("--surface")).attr("stroke-width", 3).attr("paint-order", "stroke").attr("stroke-linejoin", "round");
+  const { W: W4, H: H4 } = medidasGrafico(box, 260, 300, 176);
+  const [y0, y1] = extent([...pontos.map((d3) => d3.y), corteY]);
+  const folgaY = (y1 - y0 || Math.abs(y1) || 1) * 0.12;
+  const dominioY = [y0 >= 0 ? Math.max(0, y0 - folgaY) : y0 - folgaY, y1 + folgaY];
+  const quaseConstante = Math.abs(corteY) > 0 && (y1 - y0) / Math.abs(corteY) < 0.01;
+  const passoY = tickStep(...dominioY, 4);
+  const casasY = quaseConstante ? decY : Math.max(0, Math.min(3, -Math.floor(Math.log10(passoY))));
+  const marcasY = quaseConstante ? [corteY] : ticks(...dominioY, 4);
+  const larguraRotulo = Math.max(...marcasY.map((v4) => formatar(v4, casasY).length + (quaseConstante ? 2 : 0)), 3);
+  const m4 = { l: Math.max(36, 10 + 6 * larguraRotulo), r: 10, t: 14, b: 32 };
+  const [x0, x1] = extent(pontos, (d3) => d3.x);
+  const x5 = (log4 ? log().domain([Math.max(1, x0), Math.max(x1, x0 * 10)]) : linear2().domain([0, x1])).nice().range([m4.l, W4 - m4.r]);
+  const y5 = linear2().domain(dominioY).range([H4 - m4.b, m4.t]);
+  const cx2 = Math.max(m4.l, Math.min(W4 - m4.r, x5(corteX)));
+  const cy2 = Math.max(m4.t, Math.min(H4 - m4.b, y5(corteY)));
+  const svg = create("svg").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", "100%").attr("role", "img").attr("aria-label", `D\xE9ficit por ${nomeY}, com quatro quadrantes${log4 ? "; eixo do d\xE9ficit em escala log" : ""}`);
+  const rects = [
+    { id: "aa", x: cx2, y: m4.t, w: W4 - m4.r - cx2, h: cy2 - m4.t },
+    { id: "ba", x: m4.l, y: m4.t, w: cx2 - m4.l, h: cy2 - m4.t },
+    { id: "ab", x: cx2, y: cy2, w: W4 - m4.r - cx2, h: H4 - m4.b - cy2 },
+    { id: "bb", x: m4.l, y: cy2, w: cx2 - m4.l, h: H4 - m4.b - cy2 }
+  ];
+  svg.append("g").attr("class", "quadrantes").selectAll("rect").data(rects).join("rect").attr("class", (r3) => `quadrante q-${r3.id}`).attr("data-quadrante", (r3) => r3.id).attr("x", (r3) => r3.x).attr("y", (r3) => r3.y).attr("width", (r3) => Math.max(0, r3.w)).attr("height", (r3) => Math.max(0, r3.h)).attr("fill", (r3) => r3.id === "aa" ? css6("--warn-soft") : "transparent").attr("opacity", (r3) => r3.id === "aa" ? 0.75 : 1).attr("stroke", (r3) => qAtivo === r3.id ? css6("--accent") : r3.id === "aa" ? css6("--warn") : "none").attr("stroke-width", (r3) => qAtivo === r3.id ? 2 : 1).attr("aria-current", (r3) => qAtivo === r3.id ? "true" : null).style("cursor", "pointer").on("click", (e70, r3) => {
+    e70.stopPropagation();
+    aoClicarQuadrante?.(qAtivo === r3.id ? null : r3.id);
+  }).call((sel) => ligarDica(sel, (r3) => htmlDica({
+    titulo: NOME_QUADRANTE[r3.id][0].toUpperCase() + NOME_QUADRANTE[r3.id].slice(1),
+    valor: `${formatar(quadrantes[r3.id].n, 0)} hex\xE1gonos \xB7 ${formatar(100 * quadrantes[r3.id].parteDeficit, 1)}% do d\xE9ficit`,
+    base: qAtivo === r3.id ? "clique para tirar o filtro do mapa" : "clique para mostrar s\xF3 estes hex\xE1gonos no mapa"
+  })));
+  const potencia10 = (v4) => Math.abs(Math.log10(v4) - Math.round(Math.log10(v4))) < 1e-9;
+  svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H4 - m4.b})`).call(axisBottom(x5).ticks(4).tickFormat((v4) => log4 && !potencia10(v4) ? "" : formatar(v4, 0)));
+  svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).tickValues(marcasY).tickFormat((v4) => (quaseConstante ? "\u2248 " : "") + formatar(v4, casasY)));
+  svg.append("text").attr("class", "rotulo-eixo").attr("x", W4 - m4.r).attr("y", H4 - 3).attr("text-anchor", "end").attr("font-size", 9).attr("fill", css6("--muted")).text(`d\xE9ficit do hex\xE1gono (domic\xEDlios${log4 ? ", escala log" : ""})`);
+  if (quaseConstante) svg.select("g.quadrantes").remove();
+  const linhaCor = css6("--ink");
+  svg.append("line").attr("class", "corte corte-x").attr("x1", cx2).attr("x2", cx2).attr("y1", m4.t).attr("y2", H4 - m4.b).attr("stroke", linhaCor).attr("stroke-dasharray", "3,3");
+  if (!quaseConstante) svg.append("line").attr("class", "corte corte-y").attr("x1", m4.l).attr("x2", W4 - m4.r).attr("y1", cy2).attr("y2", cy2).attr("stroke", linhaCor).attr("stroke-dasharray", "3,3");
+  svg.append("text").attr("class", "rotulo-corte corte-x").attr("x", cx2).attr("y", m4.t - 3).attr("text-anchor", cx2 > W4 / 2 ? "end" : "start").attr("font-size", 8.5).attr("fill", css6("--muted")).call(halo).text(`mediana do d\xE9ficit: ${formatar(corteX, 1)}`);
+  if (!quaseConstante) svg.append("text").attr("class", "rotulo-corte corte-y").attr("x", m4.l + 3).attr("y", cy2 - 3).attr("text-anchor", "start").attr("font-size", 8.5).attr("fill", css6("--muted")).call(halo).text(ehCv ? `limiar do protocolo: CV de ${CORTE_CV_PROTOCOLO}%` : `mediana da incerteza: ${formatar(corteY, 2)}`);
+  const gp2 = svg.append("g").attr("class", "pontos").selectAll("circle").data(pontos).join("circle").attr("cx", (d3) => x5(d3.x)).attr("cy", (d3) => y5(d3.y)).attr("r", 2.4).attr("fill", css6("--accent")).attr("opacity", (d3) => qAtivo && d3.quadrante !== qAtivo ? 0.15 : 0.6).style("cursor", "pointer").on("click", (e70, d3) => {
+    e70.stopPropagation();
+    aoSelecionar(d3.l.h3);
+  });
+  ligarDica(gp2, (d3) => htmlDica({
+    titulo: `Hex\xE1gono ${d3.l.h3.slice(-8)}${d3.l.municipioNome ? ` \xB7 ${d3.l.municipioNome}` : ""}`,
+    valor: `d\xE9ficit ${formatar(d3.x, 1)} \xB7 ${nomeY} ${formatar(d3.y, decY)}`,
+    base: quaseConstante ? void 0 : `quadrante: ${NOME_QUADRANTE[d3.quadrante]}`
+  }));
+  const cantos = { ba: [m4.l + 3, m4.t + 10], aa: [cx2 + 4, m4.t + 10], bb: [m4.l + 3, H4 - m4.b - 14], ab: [cx2 + 4, H4 - m4.b - 14] };
+  for (const [id3, [tx2, ty2]] of Object.entries(quaseConstante ? {} : cantos)) {
+    const q4 = quadrantes[id3];
+    const t5 = svg.append("text").attr("class", `quadrante-contagem q-${id3}`).attr("x", tx2).attr("y", ty2).attr("font-size", 9).attr("font-weight", id3 === "aa" ? 700 : 400).style("fill", id3 === "aa" ? css6("--ink") : css6("--muted")).style("pointer-events", "none").call(halo);
+    t5.append("tspan").text(`${formatar(q4.n, 0)} hex.`);
+    t5.append("tspan").attr("x", tx2).attr("dy", 10).text(`${formatar(100 * q4.parteDeficit, 0)}% do d\xE9ficit`);
+  }
+  marcarGrafico(svg.node(), "dispersao");
+  box.replaceChildren(svg.node());
+  if (quaseConstante) {
+    const nota = document.createElement("p");
+    nota.className = "nota-grafico nota-quadrantes";
+    nota.textContent = `Quadrantes escondidos: a ${ehCv ? "medida" : "incerteza"} \xE9 praticamente igual em todos os hex\xE1gonos (\u2248 ${formatar(corteY, decY)}), ent\xE3o separar em \u201Cmais\u201D e \u201Cmenos\u201D n\xE3o diz nada.`;
+    box.appendChild(nota);
+  }
+}
+function renderizarComposicao(box, manifesto, linhasArr, apMap, estado) {
+  if (box.closest(".dcard")?.classList.contains("min")) return;
+  const categorias = ["ok", "ressalva", "sigilo", "sem_dado"];
+  const NOME_CAT = { ok: "sem ressalva", ressalva: "com ressalva", sigilo: "em sigilo", sem_dado: "sem dado" };
+  const cores = { ok: css6("--ok"), ressalva: css6("--warn"), sigilo: css6("--muted"), sem_dado: css6("--line") };
+  const dados = manifesto.periodos.map((p4) => {
+    const somas = { ok: 0, ressalva: 0, sigilo: 0, sem_dado: 0 };
+    for (const l3 of linhasArr) {
+      const q4 = l3.qualidadeBase[p4.id];
+      const dom = l3.dom[p4.id];
+      if (q4 === "sem_dado" || dom == null) {
+        somas.sem_dado += 0;
+        continue;
+      }
+      if (q4 === "parcial_sigilo") somas.sigilo += dom;
+      else {
+        const ap2 = apMap.get(l3.apCod);
+        const comp = estado.componente === "total" ? ap2?.componentes?.coabitacao : ap2?.componentes?.[estado.componente];
+        if (comp?.ressalva) somas.ressalva += dom;
+        else somas.ok += dom;
+      }
+    }
+    const total = somas.ok + somas.ressalva + somas.sigilo + somas.sem_dado || 1;
+    return { id: p4.id, lab: p4.rotulo, fracoes: categorias.map((c3) => somas[c3] / total) };
+  });
+  const { W: W4, H: H4 } = medidasGrafico(box, 260, 300, 122);
+  const m4 = { l: 10, r: 10, t: 8, b: 22 };
+  const x5 = band().domain(dados.map((d3) => d3.id)).range([m4.l, W4 - m4.r]).padding(0.3);
+  const y5 = linear2().domain([0, 1]).range([H4 - m4.b, m4.t]);
+  const svg = create("svg").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", "100%").attr("role", "img").attr("aria-label", "Composi\xE7\xE3o da qualidade por per\xEDodo");
+  svg.append("g").selectAll("text").data(dados).join("text").attr("x", (d3) => x5(d3.id) + x5.bandwidth() / 2).attr("y", (_d3, i3) => yRotuloPeriodo(i3, x5.step(), H4 - 8)).attr("text-anchor", "middle").text((d3) => rotuloCurto(d3.lab));
+  for (const d3 of dados) {
+    let acum = 0;
+    categorias.forEach((cat, i3) => {
+      const altura = y5(acum) - y5(acum + d3.fracoes[i3]);
+      svg.append("rect").attr("x", x5(d3.id)).attr("width", x5.bandwidth()).attr("y", y5(acum + d3.fracoes[i3])).attr("height", Math.max(0, altura)).attr("fill", cores[cat]).datum({ lab: d3.lab, cat, fracao: d3.fracoes[i3] }).call((sel) => ligarDica(sel, (e70) => htmlDica({ titulo: e70.lab, valor: `${NOME_CAT[e70.cat]}: ${formatar(e70.fracao * 100, 1)}%`, base: "% dos domic\xEDlios dos hex\xE1gonos" })));
+      acum += d3.fracoes[i3];
+    });
+  }
+  marcarGrafico(svg.node(), "composicao");
+  box.replaceChildren(svg.node());
+}
+function renderizarEstoque(box, manifesto, linhasArr) {
+  if (box.closest(".dcard")?.classList.contains("min")) return;
+  const st3 = manifesto.periodos.map((p4) => {
+    const vs9 = linhasArr.map((l3) => l3.qualidade[p4.id]?.gEstoque).filter((v4) => v4 != null).sort(ascending);
+    const q4 = (f4) => quantileSorted(vs9, f4);
+    return { id: p4.id, lab: p4.rotulo, n: vs9.length, critico: p4.marcas?.includes("fonte_estoque_diferente"), q10: q4(0.1), q25: q4(0.25), q50: q4(0.5), q75: q4(0.75), q90: q4(0.9) };
+  });
+  const { W: W4, H: H4 } = medidasGrafico(box, 260, 300, 122);
+  const m4 = { l: 36, r: 6, t: 8, b: 22 };
+  const x5 = band().domain(st3.map((s4) => s4.id)).range([m4.l, W4 - m4.r]).padding(0.35);
+  const eixo = eixoSerie([...st3.map((s4) => ({ lo: s4.q10, hi: s4.q90 })), 1], 4);
+  const y5 = linear2().domain(eixo.dominio).range([H4 - m4.b, m4.t]);
+  const svg = create("svg").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", "100%").attr("role", "img").attr("aria-label", "Estoque dividido por 2022, por per\xEDodo");
+  svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).tickValues(eixo.marcas).tickFormat((v4) => formatar(v4, 2)));
+  marcarEixoSemZero(svg, eixo, m4.l, H4 - m4.b, W4 - m4.r);
+  svg.append("line").attr("x1", m4.l).attr("x2", W4 - m4.r).attr("y1", y5(1)).attr("y2", y5(1)).attr("stroke", css6("--line")).attr("stroke-dasharray", "2,3");
+  svg.append("g").selectAll("text").data(st3).join("text").attr("x", (s4) => x5(s4.id) + x5.bandwidth() / 2).attr("y", (_s3, i3) => yRotuloPeriodo(i3, x5.step(), H4 - 8)).attr("text-anchor", "middle").text((s4) => rotuloCurto(s4.lab));
+  const col = (s4) => s4.critico ? css6("--crit") : css6("--ink");
+  const g5 = svg.append("g").selectAll("g").data(st3).join("g");
+  g5.filter((s4) => s4.q10 != null).append("line").attr("x1", (s4) => x5(s4.id) + x5.bandwidth() / 2).attr("x2", (s4) => x5(s4.id) + x5.bandwidth() / 2).attr("y1", (s4) => y5(s4.q10)).attr("y2", (s4) => y5(s4.q90)).attr("stroke", col);
+  g5.filter((s4) => s4.q25 != null).append("rect").attr("x", (s4) => x5(s4.id)).attr("width", x5.bandwidth()).attr("y", (s4) => y5(s4.q75)).attr("height", (s4) => y5(s4.q25) - y5(s4.q75)).attr("fill", css6("--surface")).attr("stroke", col).attr("rx", 3);
+  ligarDica(
+    g5,
+    (s4) => s4.q50 == null ? htmlDica({ titulo: s4.lab, valor: "sem dado" }) : htmlDica({ titulo: s4.lab, valor: `mediana ${formatar(s4.q50, 2)} \xD7 o estoque de 2022`, base: `p25\u2013p75: ${formatar(s4.q25, 2)} a ${formatar(s4.q75, 2)} \xB7 ${formatar(s4.n, 0)} hex\xE1gonos` })
+  );
+  marcarGrafico(svg.node(), "estoque");
+  box.replaceChildren(svg.node());
+}
+
+// src/js/explorador.js
+var NOME_MEDIDA_QUALIDADE2 = {
+  incerteza: "Incerteza",
+  qualidade_dado: "Qualidade do dado",
+  ressalva_ap: "Ressalva da AP",
+  cv_ap: "Precis\xE3o da amostra (CV)",
+  ajuste_area: "Ajuste da \xE1rea",
+  imputacao: "Parte imputada",
+  estoque: "Mudan\xE7a do estoque",
+  hex_novo: "Hex\xE1gono novo"
+};
+var CLAB8 = { total: "Total", coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
+function $4(id3) {
+  return document.getElementById(id3);
+}
+async function iniciarExplorador() {
+  const painel = $4("pane-resultados");
+  if (!painel) return;
+  const catalogo = await carregarJSON(".", "catalogo.json");
+  const { edicao } = escolherDominioEEdicao(catalogo);
+  const dados = await carregarPacoteCompleto(edicao.origem);
+  const { manifesto, totais, linhas, ap: ap2 } = dados;
+  const linhasArr = [...linhas.values()];
+  const modelo = await carregarJSON(edicao.origem, "modelo.json").catch(() => null);
+  ap2.componentesComModelo = lerComponentesComModelo(modelo);
+  const comAjuste = temAjusteArea(ap2);
+  const fichaDoHex = temFicha(manifesto) ? (h32, botao) => abrirFicha({
+    h3: h32,
+    origem: edicao.origem,
+    manifesto,
+    modelo,
+    botao,
+    cidade: { id: manifesto.conjunto_id, nome: NOME_DOMINIO[manifesto.conjunto_id] ?? manifesto.nome },
+    componente: loja.obter().componente,
+    origemFoco: botao
+  }) : null;
+  const comAnalises = temAnalises(manifesto);
+  let analises = null;
+  const comunidades = dados.contornosFcu ? indexarComunidades(dados.contornosFcu) : null;
+  const dock = $4("f1-dock");
+  const inicial = estadoInicial(manifesto);
+  if (inicial.medida_qualidade === "ajuste_area" && !comAjuste) inicial.medida_qualidade = "incerteza";
+  const loja = criarLoja(inicial);
+  window.__moradinhaSelecionarHex = (h32) => loja.definir({ selecionado: h32 });
+  window.__moradinhaEstado = () => loja.obter();
+  const elementosPergunta = {
+    question: $4("f1-question"),
+    segTema: $4("f1-seg-tema"),
+    ctlMedida: $4("f1-ctl-medida"),
+    ctlMedidaQualidade: $4("f1-ctl-medida-qualidade"),
+    selMedidaQualidade: $4("f1-sel-medida-qualidade"),
+    explicacaoMedidaQualidade: $4("f1-medida-qualidade-explicacao"),
+    segMedida: $4("f1-seg-med"),
+    segComponente: $4("f1-seg-comp"),
+    selPeriodo: $4("f1-sel-per"),
+    selComparar: $4("f1-sel-cmp"),
+    ctlMais: $4("f1-ctl-mais")
+  };
+  function ehMedidaConstante(id3) {
+    return medidaConstante(linhasArr, loja.obter().periodo, id3, loja.obter().componente, ap2);
+  }
+  const { sincronizar: sincronizarPergunta } = ligarPergunta(
+    elementosPergunta,
+    manifesto,
+    loja,
+    ehMedidaConstante,
+    () => analises?.diferenca?.periodo,
+    (id3) => id3 !== "ajuste_area" || comAjuste
+  );
+  const elementosMapa = {
+    deckA: $4("f1-deckA"),
+    deckB: $4("f1-deckB"),
+    divider: $4("f1-divider"),
+    labA: $4("f1-labA"),
+    labB: $4("f1-labB"),
+    legend: $4("f1-legend"),
+    basefail: $4("f1-basefail"),
+    layers: $4("f1-layers"),
+    mapboxEl: $4("f1-mapbox"),
+    tooltip: $4("f1-tooltip"),
+    aoSelecionar: (h32) => loja.definir({ selecionado: h32 }),
+    aoMudarRelativoModo: (relativo_modo) => loja.definir({ relativo_modo }),
+    aoFiltrarClasse: (filtro_classe) => loja.definir({ filtro_classe })
+  };
+  const mapa = criarMapa({
+    elementos: elementosMapa,
+    manifesto,
+    linhas,
+    ap: ap2,
+    totais,
+    contornosAp: dados.contornosAp,
+    contornosMunicipios: dados.contornosMunicipios,
+    contornosFcu: dados.contornosFcu,
+    contornosRecortes: dados.contornosRecortes,
+    comunidades,
+    obterAnalises: () => analises
+  });
+  window.__moradinhaMapas = mapa.instanciasMapLibre;
+  const elementosResposta = { lab: $4("f1-ans-lab"), big: $4("f1-ans-big"), range: $4("f1-ans-range"), pills: $4("f1-ans-pills"), cards: $4("f1-cards") };
+  const elDetail = $4("f1-detail");
+  function obterValorMapa(estado) {
+    if (estado.tema === "qualidade") {
+      return { fn: (l3, periodo) => valorMedidaQualidade(l3, periodo, estado.medida_qualidade, estado.componente, ap2), tipo: TIPO_MEDIDA[estado.medida_qualidade] };
+    }
+    if (estado.tema === "agrupamentos") {
+      return { fn: (l3, periodo) => analises?.mapa(estado.componente, estado.medida, periodo).get(l3.h3)?.classe ?? null, tipo: "agrupamentos" };
+    }
+    if (estado.tema === "diferenca") {
+      return { fn: (l3) => analises?.diferenca?.classe(l3, estado.componente) ?? null, tipo: "diferenca" };
+    }
+    return { fn: (l3, periodo) => valorHex(l3, estado.componente, periodo, estado.medida), tipo: "deficit" };
+  }
+  function rotuloLegenda(estado) {
+    if (estado.tema === "qualidade" && estado.medida_qualidade === "ajuste_area" && estado.componente === "total") return `${NOME_MEDIDA_QUALIDADE2.ajuste_area} \xB7 Total (mostra a coabita\xE7\xE3o)`;
+    if (estado.tema === "qualidade") return `${NOME_MEDIDA_QUALIDADE2[estado.medida_qualidade]} \xB7 ${CLAB8[estado.componente]}`;
+    const unidade = estado.medida === "relativo" ? "relativo (% dos domic\xEDlios)" : "absoluto (domic\xEDlios)";
+    if (estado.tema === "agrupamentos") return `Agrupamentos \xB7 ${CLAB8[estado.componente]} \xB7 ${estado.medida}`;
+    if (estado.tema === "diferenca") return "Diferen\xE7a: moradinha \u2212 MDS, por 100 domic\xEDlios";
+    return `${CLAB8[estado.componente]} \xB7 ${unidade}`;
+  }
+  function renderizarGraficos(estado) {
+    const dock2 = $4("f1-dock");
+    if (dock2.hidden || dock2.classList.contains("collapsed")) return;
+    if (estado.conjunto_graficos === 2) {
+      renderizarGraficosGrupos(estado);
+    } else if (estado.conjunto_graficos === 0) {
+      renderizarHistograma($4("f1-hist"), estado, linhasArr, (faixa) => loja.definir({ faixa_hist: faixa }));
+      renderizarRanking($4("f1-rank"), estado, linhasArr, ap2, (h32) => loja.definir({ selecionado: h32 }));
+      renderizarSerie($4("f1-series"), estado, manifesto, totais, (periodo) => loja.definir({ periodo, faixa_hist: [] }));
+      renderizarCaixas($4("f1-boxes"), estado, manifesto, linhasArr, (periodo) => loja.definir({ periodo, faixa_hist: [] }));
+      renderizarCorrelacao($4("f1-corr"), estado, manifesto, linhasArr, (periodo) => loja.definir({ periodo, faixa_hist: [] }));
+    } else {
+      renderizarHistogramaQualidade($4("f1-qhist"), estado, linhasArr, ap2, (faixa) => loja.definir({ faixa_hist: faixa }));
+      renderizarDispersao($4("f1-disp"), estado, linhasArr, ap2, (h32) => loja.definir({ selecionado: h32 }), (id3) => {
+        const e70 = loja.obter();
+        loja.definir({ quadrante: id3 ? { id: id3, componente: e70.componente, periodo: e70.periodo, medida_qualidade: e70.medida_qualidade } : null });
+      });
+      renderizarComposicao($4("f1-comp"), manifesto, linhasArr, ap2, estado);
+      renderizarEstoque($4("f1-estoque"), manifesto, linhasArr);
+    }
+  }
+  function renderizarGraficosGrupos(estado) {
+    if (!analises) {
+      for (const id3 of ["f1-porque", "f1-gcomp", "f1-gserie", "f1-gcad"]) $4(id3).innerHTML = `<p class="empty">Carregando os agrupamentos\u2026</p>`;
+      return;
+    }
+    const grupos = analises.grupos(estado.componente, estado.medida, estado.periodo, linhas, ap2);
+    const { grupo } = grupoEmFoco(grupos, estado.selecionado);
+    const mudarComponente = (componente) => loja.definir({ componente, faixa_hist: [] });
+    renderizarPorque($4("f1-porque"), estado, analises, linhas, ap2, grupo, (h32) => loja.definir({ selecionado: h32 }));
+    renderizarComposicaoGrupo($4("f1-gcomp"), estado, analises, grupo, mudarComponente);
+    renderizarSerieGrupo($4("f1-gserie"), estado, manifesto, analises, grupo, (periodo) => loja.definir({ periodo, faixa_hist: [] }));
+    renderizarCadunicoGrupo($4("f1-gcad"), estado, manifesto, analises, grupo, mudarComponente);
+  }
+  function filtroQuadrante(estado) {
+    const q4 = estado.tema === "qualidade" ? quadranteAtivo(estado) : null;
+    if (!q4) return null;
+    const ehCv = estado.medida_qualidade === "cv_ap";
+    const dados2 = dadosDeficitIncerteza(
+      linhasArr,
+      (l3) => valorHex(l3, estado.componente, estado.periodo, "absoluto"),
+      (l3) => ehCv ? valorMedidaQualidade(l3, estado.periodo, "cv_ap", estado.componente, ap2) : incertezaHex(l3, estado.componente, estado.periodo),
+      ehCv
+    );
+    return dados2 ? new Set(dados2.pontos.filter((d3) => d3.quadrante === q4).map((d3) => d3.l.h3)) : null;
+  }
+  function renderizarRecorteAtivo(estado) {
+    const el2 = $4("f1-recorte-ativo");
+    const faixa = estado.tema === "agrupamentos" || estado.tema === "diferenca" ? null : estado.faixa_hist?.[0];
+    const q4 = estado.tema === "qualidade" ? quadranteAtivo(estado) : null;
+    if (estado.tema === "agrupamentos" && estado.filtro_classe) {
+      el2.textContent = `Filtro ativo: destaque para "${NOME_CLASSE[estado.filtro_classe]}". Clique de novo na linha da legenda para tirar.`;
+      el2.removeAttribute("hidden");
+      return;
+    }
+    if (q4) {
+      el2.textContent = `Filtro ativo: hex\xE1gonos com ${NOME_QUADRANTE[q4]} (gr\xE1fico D\xE9ficit \xD7 incerteza). Clique de novo no quadrante ou em "Limpar" para remover.`;
+      el2.removeAttribute("hidden");
+      return;
+    }
+    if (!faixa) {
+      el2.setAttribute("hidden", "");
+      return;
+    }
+    const ehAjuste = estado.tema === "qualidade" && estado.medida_qualidade === "ajuste_area";
+    const isRel = !ehAjuste && estado.medida === "relativo";
+    const dec = ehAjuste ? 2 : isRel ? 1 : 0;
+    const unidade = isRel ? " %" : "";
+    const [lo2, hi2] = faixa;
+    el2.textContent = `Filtro ativo: hex\xE1gonos entre ${lo2.toLocaleString("pt-BR", { minimumFractionDigits: dec, maximumFractionDigits: dec })}${unidade} e ${hi2 == null ? "ou mais" : `${hi2.toLocaleString("pt-BR", { minimumFractionDigits: dec, maximumFractionDigits: dec })}${unidade}`}. Clique fora das barras do histograma ou em "Limpar" para remover.`;
+    el2.removeAttribute("hidden");
+  }
+  function renderizarAvisoMapa(estado) {
+    const el2 = $4("f1-aviso-mapa");
+    const semModelo = estado.tema === "qualidade" && estado.medida_qualidade === "ajuste_area" && !ap2.componentesComModelo.has(componenteDoAjuste(estado.componente));
+    if (semModelo) {
+      const alvo2 = ["onus", "coabitacao"].find((c3) => ap2.componentesComModelo.has(c3));
+      el2.hidden = false;
+      $4("f1-aviso-mapa-txt").textContent = `${CLAB8[componenteDoAjuste(estado.componente)]} n\xE3o usa modelo nesta cidade: vale uma taxa \xFAnica, sem ajuste da \xE1rea.`;
+      const btn2 = $4("f1-aviso-mapa-btn");
+      btn2.hidden = !alvo2;
+      if (alvo2) {
+        btn2.textContent = `Ver ${CLAB8[alvo2]}`;
+        btn2.onclick = () => loja.definir({ componente: alvo2, faixa_hist: [] });
+      }
+      return;
+    }
+    $4("f1-aviso-mapa-btn").hidden = false;
+    const semFaixa = estado.tema === "qualidade" && estado.medida_qualidade === "incerteza" && estado.componente === "total";
+    el2.hidden = !semFaixa;
+    if (!semFaixa) return;
+    const alvo = componenteMaior(totais, estado.periodo) ?? "coabitacao";
+    $4("f1-aviso-mapa-txt").textContent = "O total n\xE3o tem faixa de incerteza; escolha um componente.";
+    const btn = $4("f1-aviso-mapa-btn");
+    btn.textContent = `Ver ${CLAB8[alvo]}`;
+    btn.onclick = () => loja.definir({ componente: alvo, faixa_hist: [] });
+  }
+  function ladoCortina(estado) {
+    if (estado.tema === "diferenca") return null;
+    const alvo = alvoComparacao(estado);
+    if (!alvo) return null;
+    const rot = (id3) => manifesto.periodos.find((p4) => p4.id === id3)?.rotulo ?? id3;
+    if (alvo.tipo === "periodo") return { periodo: alvo.periodo, estado, obterValor: obterValorMapa(estado).fn, rotulo: rot(alvo.periodo) };
+    const estadoB = { ...estado, componente: alvo.componente };
+    return {
+      periodo: estado.periodo,
+      estado: estadoB,
+      obterValor: obterValorMapa(estadoB).fn,
+      rotulo: `${CLAB8[alvo.componente]} \xB7 ${rot(estado.periodo)}`,
+      rotuloA: `${CLAB8[estado.componente]} \xB7 ${rot(estado.periodo)}`
+    };
+  }
+  function renderTudo(estado) {
+    const semGraficos = estado.tema === "diferenca";
+    dock.hidden = semGraficos;
+    painel.classList.toggle("dock-off", semGraficos || dock.classList.contains("collapsed"));
+    sincronizarPergunta(estado);
+    renderizarAvisoMapa(estado);
+    renderizarRecorteAtivo(estado);
+    const { fn: obterValor, tipo } = obterValorMapa(estado);
+    mapa.renderizar(estado, obterValor, rotuloLegenda(estado), tipo, filtroQuadrante(estado), ladoCortina(estado));
+    mapa.renderizarCamadasUI(
+      estado,
+      (id3, ligado) => loja.definir({ camadas: { ...loja.obter().camadas, [id3]: ligado } }),
+      (opacidade) => loja.definir({ opacidade }),
+      (mapa_base) => loja.definir({ mapa_base })
+    );
+    const mudarComponente = (componente) => loja.definir({ componente, faixa_hist: [] });
+    const enderecoComparacao = `${urlDaPaginaIrma("metodologia.html")}#cadastro-unico`;
+    if (estado.tema === "diferenca") {
+      renderizarRespostaDiferenca(elementosResposta, estado, analises, manifesto, mudarComponente, enderecoComparacao);
+      renderizarPainelDiferenca(elDetail, estado, { analises, linhas, apMap: ap2, manifesto, comunidades, blocoComunidade, endereco: enderecoComparacao });
+    } else if (estado.tema === "agrupamentos") {
+      renderizarRespostaGrupos(elementosResposta, estado, analises, manifesto, mudarComponente, `${urlDaPaginaIrma("metodologia.html")}#agrupamentos`);
+      renderizarPainelGrupo(elDetail, estado, {
+        analises,
+        manifesto,
+        linhas,
+        apMap: ap2,
+        comunidades,
+        aoSelecionar: (h32) => {
+          loja.definir({ selecionado: h32 });
+          mapa.moverPara(h32);
+        }
+      });
+    } else {
+      renderizarResposta(elementosResposta, estado, manifesto, totais, mudarComponente);
+      renderizarHexagono(elDetail, estado, linhas, ap2, manifesto, totais, { comunidades, analises, enderecoComparacao, abrirFicha: fichaDoHex });
+    }
+    renderizarGraficos(estado);
+    salvarLocalStorage(estado);
+  }
+  $4("f1-hist-limpar").onclick = () => loja.definir({ faixa_hist: [] });
+  $4("f1-qhist-limpar").onclick = () => loja.definir({ faixa_hist: [], quadrante: null });
+  const dockToggle = $4("f1-dock-toggle");
+  const corpoDeficit = $4("f1-dock-body-deficit");
+  const corpoQualidade = $4("f1-dock-body-qualidade");
+  const titulo = $4("f1-dock-titulo");
+  const pontosEl = $4("f1-carrossel-pontos");
+  const corpoGrupos = $4("f1-dock-body-agrupamentos");
+  const conjuntos = [
+    { corpo: corpoDeficit, nome: "D\xE9ficit" },
+    { corpo: corpoQualidade, nome: "Qualidade" },
+    ...comAnalises ? [{ corpo: corpoGrupos, nome: "Agrupamentos" }] : []
+  ];
+  pontosEl.innerHTML = conjuntos.map((c3, i3) => `<button type="button" data-i="${i3}" aria-label="Conjunto ${c3.nome}"></button>`).join("");
+  function atualizarCarrossel(estado) {
+    conjuntos.forEach((c3, i3) => c3.corpo.hidden = i3 !== estado.conjunto_graficos);
+    titulo.textContent = `Gr\xE1ficos ligados ao mapa \u2014 ${conjuntos[estado.conjunto_graficos]?.nome ?? "D\xE9ficit"}`;
+    pontosEl.querySelectorAll("button").forEach((b12) => b12.setAttribute("aria-current", String(Number(b12.dataset.i) === estado.conjunto_graficos)));
+  }
+  pontosEl.querySelectorAll("button").forEach((b12) => b12.onclick = () => loja.definir({ conjunto_graficos: Number(b12.dataset.i) }));
+  const girar = (passo) => loja.definir({ conjunto_graficos: (loja.obter().conjunto_graficos + passo + conjuntos.length) % conjuntos.length });
+  $4("f1-carrossel-prev").onclick = () => girar(-1);
+  $4("f1-carrossel-next").onclick = () => girar(1);
+  dockToggle.onclick = () => {
+    const colapsado = dock.classList.toggle("collapsed");
+    painel.classList.toggle("dock-off", colapsado);
+    dockToggle.textContent = colapsado ? "Mostrar gr\xE1ficos" : "Minimizar todos";
+    dockToggle.setAttribute("aria-expanded", String(!colapsado));
+    if (!colapsado) renderizarGraficos(loja.obter());
+  };
+  document.querySelectorAll(".dcard header .iconbtn[aria-label^='Minimizar']").forEach((b12) => {
+    b12.onclick = () => {
+      const card = b12.closest(".dcard");
+      const min6 = card.classList.toggle("min");
+      b12.textContent = min6 ? "+" : "\u2013";
+      renderizarGraficos(loja.obter());
+    };
+  });
+  let rt3;
+  new ResizeObserver(() => {
+    clearTimeout(rt3);
+    rt3 = setTimeout(() => renderizarGraficos(loja.obter()), 120);
+  }).observe(dock);
+  const maisBtn = $4("f1-mais-btn");
+  const maisMenu = $4("f1-mais-menu");
+  maisBtn.onclick = () => {
+    const aberto = maisMenu.hasAttribute("hidden");
+    if (aberto) maisMenu.removeAttribute("hidden");
+    else maisMenu.setAttribute("hidden", "");
+    maisBtn.setAttribute("aria-expanded", String(aberto));
+  };
+  document.addEventListener("click", (e70) => {
+    if (!$4("f1-ctl-mais").contains(e70.target) && !maisMenu.hasAttribute("hidden") && matchMedia("(max-width: 1599.98px)").matches) {
+      maisMenu.setAttribute("hidden", "");
+      maisBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+  document.addEventListener("keydown", (e70) => {
+    if (e70.key === "Escape" && !maisMenu.hasAttribute("hidden")) {
+      maisMenu.setAttribute("hidden", "");
+      maisBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+  $4("f1-link-quadro-qualidade").href = `${urlDaPaginaIrma("metodologia.html")}#medidas-de-qualidade`;
+  const ampliar = ligarAmpliar(dock, () => renderizarGraficos(loja.obter()));
+  let selecaoAnterior = loja.obter().selecionado;
+  let conjuntoAnterior = loja.obter().conjunto_graficos;
+  loja.assinar((estado) => {
+    const fecharAmpliado = estado.selecionado !== selecaoAnterior || estado.conjunto_graficos !== conjuntoAnterior;
+    selecaoAnterior = estado.selecionado;
+    conjuntoAnterior = estado.conjunto_graficos;
+    if (fecharAmpliado) ampliar.fechar();
+    atualizarCarrossel(estado);
+    renderTudo(estado);
+  });
+  atualizarCarrossel(loja.obter());
+  renderTudo(loja.obter());
+  if (comAnalises) {
+    const botaoTema = elementosPergunta.segTema.querySelector('button[data-v="agrupamentos"]');
+    try {
+      analises = await carregarAnalises(edicao.origem, manifesto);
+      botaoTema.hidden = false;
+      if (analises.diferenca) elementosPergunta.segTema.querySelector('button[data-v="diferenca"]').hidden = false;
+      painel.dataset.analises = "prontas";
+      if (loja.obter().tema === "diferenca") {
+        loja.definir(analises.diferenca ? ajustesDaDiferenca(loja.obter(), analises.diferenca.periodo) : { tema: "deficit" });
+      } else renderTudo(loja.obter());
+    } catch (erro) {
+      console.warn("agrupamentos e Cadastro \xDAnico n\xE3o carregaram", erro);
+      if (["agrupamentos", "diferenca"].includes(loja.obter().tema)) loja.definir({ tema: "deficit", conjunto_graficos: 0 });
+    }
+  }
+}
+
+// src/js/util/rotulos.js
+var ROTULOS = Object.freeze({
+  rusticos: "r\xFAsticos",
+  improvisados: "improvisados (Cad\xDAnico)",
+  comodos: "c\xF4modos",
+  unidade_convivente: "fam\xEDlias conviventes",
+  pnadc: "domic\xEDlios na PNADc",
+  habitacao_precaria: "habita\xE7\xE3o prec\xE1ria",
+  atencao_basica: "aten\xE7\xE3o b\xE1sica (equipamentos)",
+  contagem_edificios: "contagem de edifica\xE7\xF5es",
+  escolas_pub: "escolas p\xFAblicas",
+  fracao_fcu: "fra\xE7\xE3o em FCU (favelas e comunidades urbanas)",
+  fracao_urbanizada: "fra\xE7\xE3o urbanizada",
+  luz_allangle: "luz noturna",
+  estoque: "estoque de domic\xEDlios",
+  d0200: "esp\xE9cie do domic\xEDlio",
+  d0150: "n\xFAmero de moradores",
+  d0260: "abastecimento de \xE1gua",
+  d0270: "banheiros",
+  d0250: "esgotamento sanit\xE1rio",
+  d0310: "destino do lixo"
+});
+function rotulo(chave) {
+  if (chave == null) return chave;
+  return ROTULOS[chave] ?? chave;
+}
+
+// src/js/ui/fjp.js
+var NOME_INDICADOR = {
+  total: "Total",
+  habitacao_precaria: "Habita\xE7\xE3o prec\xE1ria",
+  coabitacao: "Coabita\xE7\xE3o",
+  onus: "\xD4nus excessivo com aluguel",
+  domicilios: "Domic\xEDlios"
+};
+var AJUDA = "Cada linha compara um indicador do d\xE9ficit em tr\xEAs n\xFAmeros: o que a FJP publica sem a parte do Cad\xDAnico (que a PNADc n\xE3o capta), o que o moradinha reconstr\xF3i na PNADc com a faixa de 95%, e o total que ficou no mapa. Passe o mouse num n\xFAmero para ver de onde vem.";
+function renderizarFjp(el2, referenciaFjp, { titulo = "h3" } = {}) {
+  const itens = fjpTresValores(referenciaFjp ?? []);
+  if (!itens.length) {
+    el2.innerHTML = `<p class="empty">Sem refer\xEAncia da FJP neste pacote.</p>`;
+    return;
+  }
+  const anoRef = itens[0]?.ano_ref;
+  const texto = `Compara\xE7\xE3o com a FJP${anoRef != null ? `, ${anoRef}` : ""}`;
+  const num2 = (v4) => v4 == null ? "\u2014" : formatar(v4, 0);
+  const cab = titulo === "h3" ? `<h3>${texto}</h3>` : `<header class="graf-cab"><span class="sub">${texto}</span></header>`;
+  const linhas = itens.map((item) => {
+    const nome = NOME_INDICADOR[item.indicador] ?? rotulo(item.indicador);
+    const faixaTxt = item.faixa ? `faixa de 95%: ${formatar(item.faixa.inf, 0)} a ${formatar(item.faixa.sup, 0)}` : "sem faixa de 95%";
+    const dentro = item.dentro == null ? "" : ` \xB7 o valor da FJP sem Cad\xDAnico cai ${item.dentro ? "dentro" : "fora"} da faixa`;
+    const obs = item.cadUnico > 0 && item.fjp_publicado != null && ["total", "habitacao_precaria"].includes(item.indicador) ? `<div class="fjp-sub fjp-obs">A FJP publica ${formatar(item.fjp_publicado, 0)}, dos quais ${formatar(item.cadUnico, 0)} s\xE3o improvisados do Cad\xDAnico, que a PNADc n\xE3o capta.</div>` : "";
+    const fonte = item.fjp_publicado != null ? `<div class="fjp-sub">${item.fjp_fonte}${item.fjp_tabela ? `, ${item.fjp_tabela}` : ""}${item.fjp_pagina ? `, p. ${item.fjp_pagina}` : ""}${item.fjp_url ? ` \xB7 <a href="${item.fjp_url}" target="_blank" rel="noopener">link</a>` : ""}</div>` : "";
+    const dica2 = (coluna, valor, faixa, base) => `data-dica-titulo="${attr(nome)} \xB7 ${attr(coluna)}" data-dica-valor="${attr(valor)}"${faixa ? ` data-dica-faixa="${attr(faixa)}"` : ""}${base ? ` data-dica-base="${attr(base)}"` : ""}`;
+    return `<div class="fjp-linha">
+        <h4>${nome}</h4>
+        <div class="fjp-colunas">
+          <div class="fjp-col" ${dica2("FJP compar\xE1vel", item.semCadUnico == null ? "a preencher" : num2(item.semCadUnico), null, item.fjp_fonte)}><div class="k">FJP compar\xE1vel (sem Cad\xDAnico)</div>
+            <div class="v ${item.semCadUnico == null ? "a-preencher" : ""}" data-num="${item.semCadUnico ?? ""}">${item.semCadUnico == null ? "a preencher" : num2(item.semCadUnico)}</div>
+          </div>
+          <div class="fjp-col" ${dica2("reconstru\xE7\xE3o na PNADc", num2(item.reconstrucao_pnadc), item.faixa ? `${formatar(item.faixa.inf, 0)} a ${formatar(item.faixa.sup, 0)}` : null, item.faixa ? null : "sem faixa de 95%")}><div class="k">Reconstru\xE7\xE3o do moradinha na PNADc</div>
+            <div class="v" data-num="${item.reconstrucao_pnadc ?? ""}">${num2(item.reconstrucao_pnadc)}</div>
+            <div class="fjp-sub">${faixaTxt}${dentro}</div>
+          </div>
+          <div class="fjp-col" ${dica2("total do mapa", num2(item.mapa), null, "soma dos hex\xE1gonos")}><div class="k">Total do mapa</div>
+            <div class="v" data-num="${item.mapa ?? ""}">${num2(item.mapa)}</div>
+          </div>
+        </div>
+        ${obs}
+        <div class="fjp-sub" style="margin-top:6px">${item.explicacao}</div>
+        ${fonte}
+      </div>`;
+  }).join("");
+  el2.innerHTML = `${cab}<div class="grafico-dica">${AJUDA}</div><div data-grafico="tabela-fjp">${linhas}</div>`;
+  instalarAjudas(el2);
+  ligarDicaPorAtributos(el2);
+}
+
+// src/js/visaoGeral.js
+var GRAVIDADE_ORDEM = ["crit", "warn", "info"];
+var NOME_GRAVIDADE = { crit: "Cr\xEDtico", warn: "Aten\xE7\xE3o", info: "Informativo" };
+function $5(id3) {
+  return document.getElementById(id3);
+}
+function css7(nome) {
+  return getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
+}
+function primeiraMinuscula(texto) {
+  return texto ? texto[0].toLowerCase() + texto.slice(1) : texto;
+}
+function sparkline2(c3) {
+  const serie = c3.serie;
+  const ok2 = serie.filter((v4) => v4 != null);
+  if (!ok2.length) return null;
+  const W4 = 300;
+  const H4 = 64;
+  const m4 = { l: 48, r: 16, t: 7, b: 17 };
+  const eixo = eixoSerie(serie.map((v4, i3) => ({ v: v4, lo: c3.faixas?.[i3]?.[0] ?? null, hi: c3.faixas?.[i3]?.[1] ?? null })), 2);
+  const [lo2, hi2] = eixo.dominio;
+  m4.l = margemEsquerda([formatar(hi2, 0), formatar(lo2, 0)], m4.l, 11);
+  const x5 = point().domain(serie.map((_v3, i3) => i3)).range([m4.l, W4 - m4.r]);
+  const y5 = linear2().domain(eixo.dominio).range([H4 - m4.b, m4.t]);
+  const linha = line().defined((v4) => v4 != null).x((_v3, i3) => x5(i3)).y((v4) => y5(v4));
+  const svg = create("svg").attr("class", "spark").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", W4).attr("height", H4).attr("role", "img").attr("aria-label", `S\xE9rie de ${c3.rotulo}, ${c3.anos[0]} a ${c3.anos.at(-1)}`);
+  svg.append("path").attr("d", linha(serie)).attr("fill", "none").attr("stroke", css7("--accent")).attr("stroke-width", 1.6);
+  const rot = (txt, px2, py2, anchor) => svg.append("text").attr("x", px2).attr("y", py2).attr("text-anchor", anchor).attr("font-size", 11).attr("fill", css7("--ink")).text(txt);
+  rot(formatar(hi2, 0), m4.l - 5, m4.t + 4, "end");
+  rot(formatar(lo2, 0), m4.l - 5, H4 - m4.b + 2, "end");
+  if (eixo.naoComecaEmZero) {
+    svg.node().insertAdjacentHTML("beforeend", svgQuebraEixo(m4.l + 5, H4 - m4.b + 2, css7("--muted")));
+    svg.attr("aria-label", `${svg.attr("aria-label")} (${NOTA_EIXO_SEM_ZERO})`);
+  }
+  rot(c3.anos[0], m4.l, H4 - 3, "middle");
+  rot(c3.anos.at(-1), W4 - m4.r, H4 - 3, "middle");
+  const pts = serie.map((v4, i3) => ({ v: v4, i: i3, ano: c3.anos[i3], faixa: c3.faixas?.[i3] ?? null })).filter((d3) => d3.v != null);
+  const bolas = svg.append("g").selectAll("circle").data(pts).join("circle").attr("cx", (d3) => x5(d3.i)).attr("cy", (d3) => y5(d3.v)).attr("r", 3).attr("fill", css7("--accent"));
+  svg.append("g").selectAll("rect").data(pts).join("rect").attr("x", (d3) => x5(d3.i) - 14).attr("width", 28).attr("y", 0).attr("height", H4).attr("fill", "transparent");
+  ligarDica(
+    svg.selectAll("rect"),
+    (d3) => htmlDica({ titulo: d3.ano, valor: `${formatar(d3.v, 0)} domic\xEDlios`, faixa: d3.faixa ? `${formatar(d3.faixa[0], 0)} a ${formatar(d3.faixa[1], 0)}` : null, base: d3.faixa ? null : "sem faixa de 95% para este indicador" })
+  );
+  marcarGrafico(svg.node(), "mini-serie");
+  void bolas;
+  return svg.node();
+}
+function renderizarMensagem(el2, manifesto, totais) {
+  const ano = periodoRecenteAno(manifesto);
+  const media = periodoRecenteMedia(manifesto);
+  const cartoes = dadosCartoesBI(manifesto, totais);
+  const total = cartoes.find((c3) => c3.componente === "total");
+  const maior = componenteMaior(totais, ano.id);
+  const marca = marcaMaisImportante(totais, ano.id);
+  const linha1 = `${manifesto.nome}: o d\xE9ficit habitacional total \xE9 de <b data-num="${total.absolutoAno}">${formatar(total.absolutoAno, 0)}</b> domic\xEDlios (<span data-num="${total.relativoAno}">${formatarPercentual(total.relativoAno, 2)}</span>) em ${ano.rotulo}${media ? `, e de ${formatar(total.absolutoMedia, 0)} (${formatarPercentual(total.relativoMedia, 2)}) na ${media.rotulo.toLowerCase()}` : ""}.`;
+  const linha2 = maior ? `O maior componente \xE9 ${NOME_COMPONENTE2[maior]}.` : "";
+  const linha3 = marca ? `${CLAB3[marca.componente]} com ${primeiraMinuscula(rotuloMarca(marca.codigo))}.` : "";
+  el2.innerHTML = [linha1, linha2, linha3].filter(Boolean).join("<br>");
+}
+function renderizarCartoes(el2, manifesto, totais) {
+  const cartoes = dadosCartoesBI(manifesto, totais);
+  const rotuloAno = periodoRecenteAno(manifesto).rotulo;
+  el2.innerHTML = "";
+  for (const c3 of cartoes) {
+    const card = document.createElement("article");
+    card.className = "cartao-bi";
+    card.dataset.componente = c3.componente;
+    card.innerHTML = `<header><span class="k">${c3.rotulo} \xB7 ${rotuloAno}</span></header>
+      <button type="button" class="cartao-corpo">
+        <span class="cb-vr"><span class="v" data-num="${c3.absolutoAno ?? ""}">${formatar(c3.absolutoAno, 0)}</span>
+        <span class="r" data-num="${c3.relativoAno ?? ""}">${formatarPercentual(c3.relativoAno, 2)}</span>
+        <span class="rl">dos domic\xEDlios</span>
+        <span class="pills">${(c3.marcas ?? []).map((m4) => `<span class="pill marca-ico ${classeMarca(m4)}" role="img" aria-label="${rotuloMarca(m4)}" title="${rotuloMarca(m4)}">${classeMarca(m4) === "info" ? "i" : "!"}</span>`).join("")}</span></span>
+        <span class="spark-slot"></span>
+      </button>`;
+    card.querySelector("header").appendChild(
+      criarAjuda("Evolu\xE7\xE3o do total do indicador por ano. O eixo vertical vai da menor \xE0 maior ponta da faixa de 95% (ou do valor, quando n\xE3o h\xE1 faixa), com folga, e nem sempre come\xE7a em zero; passe o mouse num ponto para ver o ano, o valor e, quando houver, a faixa de 95%.")
+    );
+    const svg = sparkline2(c3);
+    if (svg) card.querySelector(".spark-slot").appendChild(svg);
+    card.onclick = (e70) => {
+      if (e70.target.closest(".ajuda")) return;
+      const ano = periodoRecenteAno(manifesto);
+      prepararNavegacaoResultados({ tema: "deficit", medida: "absoluto", componente: c3.componente, periodo: ano.id });
+      irParaPagina("resultados.html");
+    };
+    el2.appendChild(card);
+  }
+}
+function renderizarMarcas(el2, totais) {
+  const marcas = marcasDoDominio(totais);
+  const grupos = /* @__PURE__ */ new Map();
+  for (const m4 of marcas) {
+    const grav = classeMarca(m4.codigo);
+    if (!grupos.has(grav)) grupos.set(grav, []);
+    grupos.get(grav).push(m4);
+  }
+  el2.innerHTML = GRAVIDADE_ORDEM.filter((g5) => grupos.has(g5)).map(
+    (g5) => `<div class="marca-grupo"><h3>${NOME_GRAVIDADE[g5]}</h3>${grupos.get(g5).map((m4) => `<div class="marca-item"><span class="pill ${g5}">${rotuloMarca(m4.codigo)}</span> \u2014 ${m4.componentes.map((c3) => CLAB3[c3] ?? c3).join(", ")}</div>`).join("")}</div>`
+  ).join("");
+}
+function renderizarCitar(el2, manifesto, totais) {
+  const linhas = linhasParaCitar(manifesto, totais);
+  el2.querySelector("tbody").innerHTML = linhas.map(
+    (l3, i3) => `<tr>
+        <td>${l3.componente === "total" ? "D\xE9ficit total" : `D\xE9ficit de ${NOME_COMPONENTE2[l3.componente]}`}</td>
+        <td>${l3.periodoRotulo}</td>
+        <td class="num" data-num="${l3.total}">${formatar(l3.total, 0)} domic\xEDlios</td>
+        <td>${manifesto.edicao}</td>
+        <td><button type="button" class="iconbtn" data-i="${i3}">Copiar</button></td>
+      </tr>`
+  ).join("");
+  el2.querySelectorAll("button[data-i]").forEach((b12) => {
+    b12.onclick = async () => {
+      const texto = linhas[Number(b12.dataset.i)].texto;
+      try {
+        await navigator.clipboard.writeText(texto);
+        b12.textContent = "Copiado!";
+        setTimeout(() => b12.textContent = "Copiar", 1500);
+      } catch {
+      }
+    };
+  });
+}
+async function iniciarVisaoGeral() {
+  const painel = $5("pane-visaogeral");
+  if (!painel) return;
+  const catalogo = await carregarJSON(".", "catalogo.json");
+  const { edicao } = escolherDominioEEdicao(catalogo);
+  const [dados, referenciaFjp] = await Promise.all([
+    carregarPacoteCompleto(edicao.origem),
+    carregarJSON(edicao.origem, "referencia_fjp.json")
+  ]);
+  const { manifesto, totais, linhas, ap: ap2 } = dados;
+  const linhasArr = [...linhas.values()];
+  renderizarMensagem($5("f2-mensagem"), manifesto, totais);
+  renderizarCartoes($5("f2-cartoes"), manifesto, totais);
+  renderizarFjp($5("f2-fjp"), referenciaFjp);
+  renderizarMarcas($5("f2-marcas"), totais);
+  renderizarCitar($5("f2-citar"), manifesto, totais);
+  const { periodoRecente } = criarMiniMapa({
+    container: $5("f2-minimapa"),
+    manifesto,
+    linhas,
+    ap: ap2,
+    totais,
+    tooltip: $5("f2-minimapa-tooltip"),
+    aoClicarHexagono: (h32) => {
+      prepararNavegacaoResultados({ tema: "deficit", medida: "relativo", componente: "total", periodo: periodoRecente, selecionado: h32 });
+      irParaPagina("resultados.html");
+    }
+  });
+  const periodo = manifesto.periodos.find((p4) => p4.id === periodoRecente);
+  $5("f2-minimapa-sub").textContent = `D\xE9ficit relativo total, ${periodo?.rotulo ?? periodoRecente}.`;
+  const anoRecente = periodoRecenteAno(manifesto);
+  $5("f2-ressalva-relativo").textContent = fraseRessalvaRelativo(linhasArr, totais, "total", anoRecente.id);
+  const backdrop = $5("f2-detalhes-backdrop");
+  document.body.appendChild(backdrop);
+  let detalhesRenderizados = false;
+  function renderizarDetalhes() {
+    if (detalhesRenderizados) return;
+    detalhesRenderizados = true;
+    renderizarPainelDetalhe($5("f2-det-total"), manifesto, totais, "total", "Total");
+    renderizarPainelDetalhe($5("f2-det-coabitacao"), manifesto, totais, "coabitacao", "Coabita\xE7\xE3o");
+    renderizarPainelDetalhe($5("f2-det-onus"), manifesto, totais, "onus", "\xD4nus");
+    renderizarPainelDetalhe($5("f2-det-precariedade"), manifesto, totais, "precariedade", "Precariedade");
+    $5("f2-det-frase-ruido").textContent = fraseRuidoAnual(manifesto, totais);
+    $5("f2-det-concentracao-titulo").firstChild.textContent = `Curva de concentra\xE7\xE3o \u2014 Total, ${anoRecente.rotulo}`;
+    renderizarCurvaConcentracao($5("f2-det-concentracao"), linhasArr, "total", anoRecente.id);
+  }
+  function abrirDetalhes() {
+    backdrop.removeAttribute("hidden");
+    renderizarDetalhes();
+    $5("f2-detalhes-fechar").focus();
+  }
+  function fecharDetalhes() {
+    backdrop.setAttribute("hidden", "");
+    $5("f2-detalhes-btn").focus();
+  }
+  $5("f2-detalhes-btn").onclick = abrirDetalhes;
+  $5("f2-detalhes-fechar").onclick = fecharDetalhes;
+  backdrop.addEventListener("click", (e70) => {
+    if (e70.target === backdrop) fecharDetalhes();
+  });
+  document.addEventListener("keydown", (e70) => {
+    if (e70.key === "Escape" && !backdrop.hasAttribute("hidden")) fecharDetalhes();
+  });
+}
+
+// src/js/ui/cadunicoComparacao.js
+var CLAB9 = { coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
+var NOME_NIVEL = { ap: "\xE1reas de pondera\xE7\xE3o", hexagono: "hex\xE1gonos" };
+var NOME_FAIXA = { todas: "Todas", baixa: "Cobertura baixa", media: "Cobertura m\xE9dia", alta: "Cobertura alta" };
+var FAIXAS = ["todas", "baixa", "media", "alta"];
+var CLASSE_LEITURA = { concordam: "ok", "concordam em parte": "warn", "quase n\xE3o concordam": "crit" };
+function css8(nome) {
+  return getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
+}
+var correlacao = (v4) => formatar(Math.abs(v4) < 5e-3 ? 0 : v4, 2);
+function frasePrincipal(cad) {
+  const { componente, indicador, nivel } = cad.regra.principal;
+  const r3 = cad.comparacao.find((x5) => x5.componente === componente && x5.indicador === indicador && x5.nivel === nivel && x5.faixa_cobertura === "todas");
+  const rotulo2 = cad.indicadores.find((i3) => i3.id === indicador)?.rotulo ?? indicador;
+  if (!r3 || r3.spearman == null) {
+    return `Compara\xE7\xE3o principal (${CLAB9[componente].toLowerCase()} \xD7 \u201C${rotulo2}\u201D, por ${NOME_NIVEL[nivel]}): sem unidades suficientes para calcular.`;
+  }
+  return `Compara\xE7\xE3o principal (${CLAB9[componente].toLowerCase()} \xD7 \u201C${rotulo2}\u201D, por ${NOME_NIVEL[nivel]}): correla\xE7\xE3o de Spearman ${correlacao(r3.spearman)} em ${formatar(r3.n, 0)} ${NOME_NIVEL[nivel]} \u2014 ${r3.leitura}.`;
+}
+function resumoDiferenca(cad, dif, ano) {
+  if (!dif) return "";
+  const corpo = ["onus", "coabitacao", "precariedade"].filter((c3) => dif.componentes.includes(c3)).map((c3) => {
+    const r3 = dif.resumo(c3);
+    const cem = (f4) => f4 == null ? "\u2014" : formatar(100 * f4, 0);
+    return `<tr data-componente="${c3}"><th scope="row">${CLAB9[c3]}<br><span class="note">${escapar(dif.indicador(c3)?.rotulo ?? "")}</span></th>
+        <td class="num">${formatar(r3.taxa_moradinha, 1)}</td><td class="num">${formatar(r3.taxa_mds, 1)}</td><td class="num"><b>${textoDelta(r3.delta)}</b></td>
+        <td class="num">${formatar(r3.mediana_abs, 1)}</td><td class="num">${cem(r3.frac_mds_maior)}</td><td class="num">${cem(r3.frac_parecidos)}</td></tr>`;
+  }).join("");
+  const nAp = Math.max(0, ...dif.componentes.map((c3) => dif.resumo(c3).n_ap));
+  return `<h3 id="f3-dif-titulo">Quanto diferem (medida principal)</h3>
+    <div class="tabela-rolavel"><table class="ponte" id="f3-dif-tabela"><thead><tr><th></th><th>Taxa moradinha</th><th>Taxa MDS</th><th>Delta moradinha \u2212 MDS</th><th>Metade das AP difere at\xE9</th><th>AP com MDS maior, em cada 100</th><th>AP parecidas, em cada 100</th></tr></thead><tbody>${corpo}</tbody></table></div>
+    <div class="como-ler">${ano}. Taxas por 100 domic\xEDlios no dom\xEDnio inteiro: moradinha sobre os domic\xEDlios do mapa; MDS (Minist\xE9rio do Desenvolvimento e Assist\xEAncia Social) sobre os domic\xEDlios ocupados do Censo 2022. AP = \xE1rea de pondera\xE7\xE3o (at\xE9 ${formatar(nAp, 0)} com compara\xE7\xE3o); \u201CMDS maior\u201D conta qualquer diferen\xE7a; \u201Cparecidas\u201D = at\xE9 ${formatar(dif.faixa, 0)} pontos para um lado ou outro.</div>
+    <h3>Apoio: a ordem das \xE1reas \xE9 a mesma?</h3>`;
+}
+function renderizarComparacaoCadunico(el2, { analises, linhas, apMap, manifesto }) {
+  const cad = analises.cadunico;
+  const ano = manifesto.periodos.find((p4) => p4.id === cad.periodo_comparacao)?.rotulo ?? cad.periodo_comparacao;
+  const escolha = { indicador: cad.regra.principal.indicador, nivel: cad.regra.principal.nivel, faixa: "todas" };
+  const linha = (indicador, nivel, faixa) => cad.comparacao.find((x5) => x5.indicador === indicador && x5.nivel === nivel && x5.faixa_cobertura === faixa);
+  const c3 = cad.cobertura;
+  const retrato = String(cad.retrato).split("-").reverse().join("/");
+  const corpoTabela = cad.indicadores.flatMap(
+    (ind) => ["ap", "hexagono"].map((nivel, i3) => {
+      const celulas = FAIXAS.map((faixa) => {
+        const r3 = linha(ind.id, nivel, faixa);
+        if (!r3) return `<td class="note">\u2014</td>`;
+        const faixaCob = r3.cobertura_min == null ? "" : `${formatar(r3.cobertura_min, 0)} a ${formatar(r3.cobertura_max, 0)} fam\xEDlias por 100 domic\xEDlios`;
+        return `<td><button type="button" class="celcad ${CLASSE_LEITURA[r3.leitura] ?? ""}" data-indicador="${attr(ind.id)}" data-nivel="${nivel}" data-faixa="${faixa}" data-dica-titulo="${attr(`${NOME_FAIXA[faixa]} \xB7 ${NOME_NIVEL[nivel]}`)}" data-dica-valor="${attr(r3.spearman == null ? "sem unidades suficientes" : `Spearman ${correlacao(r3.spearman)}`)}" data-dica-base="${attr(`${formatar(r3.n, 0)} ${NOME_NIVEL[nivel]}${faixaCob ? ` \xB7 ${faixaCob}` : ""}`)}"><span class="numero">${r3.spearman == null ? "\u2014" : correlacao(r3.spearman)}</span><span class="palavra">${r3.leitura}</span></button></td>`;
+      }).join("");
+      const cabeca = i3 === 0 ? `<th scope="rowgroup" rowspan="2">${CLAB9[ind.componente]} no mapa \xD7<br><span class="note">${escapar(ind.rotulo)}</span></th>` : "";
+      return `<tr>${cabeca}<th scope="row">por ${nivel === "ap" ? "AP" : "hex\xE1gono"}</th>${celulas}</tr>`;
+    })
+  ).join("");
+  el2.innerHTML = `${resumoDiferenca(cad, analises.diferenca, ano)}
+    <p class="sub" id="f3-resposta-cad">${escapar(frasePrincipal(cad))}</p>
+    <div class="como-ler"><b>A regra, definida antes de olhar o resultado:</b> correla\xE7\xE3o de Spearman (compara s\xF3 a ordem: quem tem mais num lado tamb\xE9m tem mais no outro; 1 = mesma ordem, 0 = sem rela\xE7\xE3o) de ${formatar(cad.regra.limiar_forte, 1)} ou mais = \u201Cconcordam\u201D; de ${formatar(cad.regra.limiar_parcial, 1)} at\xE9 ${formatar(cad.regra.limiar_forte, 1)} = \u201Cconcordam em parte\u201D; abaixo disso = \u201Cquase n\xE3o concordam\u201D. S\xF3 entram \xE1reas com ${formatar(cad.min_familias, 0)} fam\xEDlias ou mais e compara\xE7\xF5es com ${formatar(cad.regra.min_unidades, 0)} \xE1reas ou mais. AP = \xE1rea de pondera\xE7\xE3o.</div>
+    <div class="tabela-rolavel"><table class="grade-cad"><thead><tr><th></th><th></th>${FAIXAS.map((f4) => `<th>${NOME_FAIXA[f4]}</th>`).join("")}</tr></thead><tbody>${corpoTabela}</tbody></table></div>
+    <div class="como-ler">Cobertura = fam\xEDlias do cadastro por 100 domic\xEDlios do mapa. As tr\xEAs faixas dividem as \xE1reas em ter\xE7os, da menor para a maior cobertura. Clique numa c\xE9lula para ver os pontos dela abaixo.</div>
+    <h3>Ponto a ponto</h3>
+    <div class="ctl-cad">
+      <label>Indicador do cadastro <select id="f3-cad-ind">${cad.indicadores.map((i3) => `<option value="${attr(i3.id)}">${CLAB9[i3.componente]}: ${escapar(i3.rotulo)}</option>`).join("")}</select></label>
+      <div class="seg" role="group" aria-label="Unidade da compara\xE7\xE3o" id="f3-cad-nivel"><button type="button" data-v="ap">Por AP</button><button type="button" data-v="hexagono">Por hex\xE1gono</button></div>
+      <div class="seg" role="group" aria-label="Faixa de cobertura" id="f3-cad-faixa">${FAIXAS.map((f4) => `<button type="button" data-v="${f4}">${NOME_FAIXA[f4]}</button>`).join("")}</div>
+    </div>
+    <div class="grafico-dica">Cada ponto \xE9 uma \xE1rea: na horizontal, o que o mapa diz (d\xE9ficit do componente por 100 domic\xEDlios); na vertical, a parte das fam\xEDlias do cadastro naquela situa\xE7\xE3o. As duas medidas n\xE3o s\xE3o a mesma coisa nem a mesma popula\xE7\xE3o: espera-se que andem juntas, n\xE3o que tenham o mesmo valor. Passe o mouse num ponto para ver os n\xFAmeros.</div>
+    <div id="f3-cad-grafico"></div>
+    <p class="note" id="f3-cad-leitura"></p>
+    <div class="como-ler">Cadastro \xDAnico de ${ano} (retrato de ${retrato}), do Minist\xE9rio do Desenvolvimento e Assist\xEAncia Social. O minist\xE9rio publica por setor censit\xE1rio; ${formatar(c3.setores, 0)} setores foram repartidos nos hex\xE1gonos pelos endere\xE7os residenciais do CNEFE (Cadastro Nacional de Endere\xE7os para Fins Estat\xEDsticos): ${formatar(c3.setores_por_endereco, 0)} pelos endere\xE7os, ${formatar(c3.setores_por_area, 0)} pela \xE1rea e ${formatar(c3.setores_sem_hexagono, 0)} sem hex\xE1gono. ${formatarPercentual(c3.fracao_alocada == null ? null : 100 * c3.fracao_alocada, 1)} das fam\xEDlias ficaram em algum hex\xE1gono. O cadastro n\xE3o entrou no treino do modelo. Um cadastro depende de quem procurou se cadastrar: discord\xE2ncia n\xE3o prova que o mapa erra, e concord\xE2ncia n\xE3o prova que acerta.</div>`;
+  const $8 = (id3) => el2.querySelector(`#${id3}`);
+  function desenhar() {
+    const { indicador, nivel, faixa } = escolha;
+    $8("f3-cad-ind").value = indicador;
+    for (const b12 of $8("f3-cad-nivel").querySelectorAll("button")) b12.setAttribute("aria-pressed", String(b12.dataset.v === nivel));
+    for (const b12 of $8("f3-cad-faixa").querySelectorAll("button")) {
+      b12.setAttribute("aria-pressed", String(b12.dataset.v === faixa));
+      b12.disabled = b12.dataset.v !== "todas" && !linha(indicador, nivel, b12.dataset.v);
+    }
+    for (const b12 of el2.querySelectorAll(".celcad")) {
+      if (b12.dataset.indicador === indicador && b12.dataset.nivel === nivel && b12.dataset.faixa === faixa) b12.setAttribute("aria-current", "true");
+      else b12.removeAttribute("aria-current");
+    }
+    const ind = cad.indicadores.find((i3) => i3.id === indicador);
+    const todos = pontosComparacao(analises, linhas, apMap, indicador, nivel);
+    const caixa = $8("f3-cad-grafico");
+    const r3 = linha(indicador, nivel, faixa);
+    $8("f3-cad-leitura").textContent = r3 ? `${NOME_FAIXA[faixa]}, ${formatar(r3.n, 0)} ${NOME_NIVEL[nivel]}: ${r3.spearman == null ? "sem unidades suficientes para calcular" : `Spearman ${correlacao(r3.spearman)} \u2014 ${r3.leitura}`}.` : "";
+    if (!todos.length) {
+      caixa.innerHTML = `<p class="empty">Nenhuma \xE1rea com fam\xEDlias suficientes neste indicador.</p>`;
+      return;
+    }
+    const W4 = Math.max(280, caixa.clientWidth || 640);
+    const H4 = Math.min(420, Math.max(260, W4 * 0.5));
+    const m4 = { l: 46, r: 12, t: 18, b: 36 };
+    const x5 = linear2().domain([0, max(todos, (d3) => d3.modelo) || 1]).nice().range([m4.l, W4 - m4.r]);
+    const y5 = linear2().domain([0, max(todos, (d3) => d3.cadastro) || 1]).nice().range([H4 - m4.b, m4.t]);
+    const svg = create("svg").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", "100%").attr("role", "img").attr("aria-label", "Mapa e Cadastro \xDAnico, \xE1rea por \xE1rea");
+    svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H4 - m4.b})`).call(axisBottom(x5).ticks(6).tickFormat((v4) => formatar(v4, x5.domain()[1] < 5 ? 1 : 0)));
+    svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).ticks(5).tickFormat((v4) => formatar(v4, y5.domain()[1] < 5 ? 1 : 0)));
+    svg.append("text").attr("x", W4 - m4.r).attr("y", H4 - 4).attr("text-anchor", "end").text(`mapa: ${CLAB9[ind.componente].toLowerCase()} por 100 domic\xEDlios`);
+    svg.append("text").attr("x", 4).attr("y", 11).text("cadastro: % das fam\xEDlias");
+    const dentro = (d3) => faixa === "todas" || d3.faixa === faixa;
+    const gp2 = svg.append("g").selectAll("circle").data([...todos].sort((a5, b12) => dentro(a5) - dentro(b12))).join("circle").attr("cx", (d3) => x5(d3.modelo)).attr("cy", (d3) => y5(d3.cadastro)).attr("r", nivel === "ap" ? 4 : 2.5).attr("data-dentro", (d3) => String(dentro(d3))).attr("fill", (d3) => dentro(d3) ? css8("--accent") : css8("--muted")).attr("opacity", (d3) => dentro(d3) ? 0.7 : 0.12);
+    ligarDica(gp2, (d3) => htmlDica({
+      titulo: nivel === "ap" ? d3.nome : `Hex\xE1gono ${d3.id.slice(-8)} \xB7 ${d3.nome}`,
+      valor: `mapa ${formatar(d3.modelo, 1)} por 100 domic\xEDlios \xB7 cadastro ${formatarPercentual(d3.cadastro, 1)} das fam\xEDlias`,
+      base: `${formatar(d3.familias, 0)} fam\xEDlias \xB7 cobertura ${formatar(d3.cobertura, 0)} por 100 domic\xEDlios`
+    }));
+    marcarGrafico(svg.node(), "comparacao-cadunico");
+    caixa.replaceChildren(svg.node());
+  }
+  $8("f3-cad-ind").onchange = (e70) => {
+    Object.assign(escolha, { indicador: e70.target.value, faixa: "todas" });
+    desenhar();
+  };
+  for (const b12 of $8("f3-cad-nivel").querySelectorAll("button")) {
+    b12.onclick = () => {
+      Object.assign(escolha, { nivel: b12.dataset.v, faixa: "todas" });
+      desenhar();
+    };
+  }
+  for (const b12 of $8("f3-cad-faixa").querySelectorAll("button")) {
+    b12.onclick = () => {
+      escolha.faixa = b12.dataset.v;
+      desenhar();
+    };
+  }
+  for (const b12 of el2.querySelectorAll(".celcad")) {
+    b12.onclick = () => {
+      Object.assign(escolha, { indicador: b12.dataset.indicador, nivel: b12.dataset.nivel, faixa: b12.dataset.faixa });
+      desenhar();
+    };
+  }
+  instalarAjudas(el2);
+  ligarDicaPorAtributos(el2);
+  desenhar();
+  let largura = 0;
+  new ResizeObserver(() => {
+    const w4 = $8("f3-cad-grafico").clientWidth;
+    if (w4 && w4 !== largura) {
+      largura = w4;
+      desenhar();
+    }
+  }).observe($8("f3-cad-grafico"));
+}
+
+// src/js/dados/confiabilidade.js
+var COMPONENTES_MODELO2 = ["coabitacao", "onus", "precariedade"];
+var CLAB10 = { coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus", precariedade: "Precariedade" };
+var INDICADOR_FJP_POR_COMPONENTE = { coabitacao: "coabitacao", onus: "onus", precariedade: "habitacao_precaria" };
+function veredictoPergunta1(qualidade, referenciaFjp, componente) {
+  const pontePonto = (qualidade.ponte ?? []).find((p4) => p4.indicador === componente);
+  const numero2 = pontePonto?.razao ?? null;
+  const indicadorFjp = INDICADOR_FJP_POR_COMPONENTE[componente];
+  const item = fjpTresValores(referenciaFjp ?? []).find((i3) => i3.indicador === indicadorFjp);
+  const fjpDentro = item?.dentro ?? null;
+  const ponteDentro = numero2 == null ? null : numero2 >= 0.8 && numero2 <= 1.25;
+  let veredicto = null;
+  if (fjpDentro != null && ponteDentro != null) {
+    const nOk = (fjpDentro ? 1 : 0) + (ponteDentro ? 1 : 0);
+    veredicto = nOk === 2 ? "bate" : nOk === 1 ? "em parte" : "n\xE3o bate";
+  }
+  return { veredicto, numero: numero2 };
+}
+function veredictoPergunta2(modeloComponente) {
+  if (!modeloComponente) return { veredicto: null, numero: null, motivo: null, usado: null };
+  const numero2 = modeloComponente.ganho?.razao != null ? 100 * modeloComponente.ganho.razao : null;
+  const a5 = modeloComponente.ganho?.razao != null && modeloComponente.ganho.razao <= 0.9;
+  const ordem = modeloComponente.ordem;
+  const b12 = ordem != null && ordem.spearman_modelo > ordem.spearman_base && ordem.spearman_modelo > 0.6;
+  const c3 = ordem != null && ordem.top20_modelo > ordem.top20_base;
+  const cobertura = modeloComponente.confianca?.cobertura_d;
+  const d3 = cobertura != null && cobertura.modelo > cobertura.base;
+  const viesAp = (modeloComponente.vies ?? []).filter((v4) => v4.grupo_tipo === "tipo de AP");
+  const e70 = viesAp.length > 0 && viesAp.every((v4) => v4.razao_somas >= 0.9 && v4.razao_somas <= 1.1);
+  let veredicto;
+  if (!a5) veredicto = "n\xE3o";
+  else veredicto = a5 && b12 && c3 && d3 && e70 ? "sim" : "em parte";
+  return { veredicto, numero: numero2, motivo: modeloComponente.motivo ?? null, usado: modeloComponente.usado };
+}
+var MARCAS_COMPARABILIDADE = /* @__PURE__ */ new Set([
+  "fonte_estoque_diferente",
+  "media_inclui_fonte_diferente",
+  "mudanca_no_ruido",
+  "precariedade_provisoria_sem_faixa"
+]);
+function veredictoPergunta3(manifesto, totais, componente) {
+  const linhasPorPeriodo = new Map(totais.totais.filter((t5) => t5.componente === componente && t5.no_mapa === true).map((t5) => [t5.periodo, t5]));
+  const mudancasComponente = (totais.mudancas ?? []).filter((m4) => m4.componente === componente);
+  let marcados = 0;
+  for (const p4 of manifesto.periodos) {
+    const marcasPeriodo = p4.marcas ?? [];
+    const marcasLinha = linhasPorPeriodo.get(p4.id)?.marcas ?? [];
+    const mudancaAqui = mudancasComponente.some((m4) => m4.para === p4.id && (m4.marcas ?? []).includes("mudanca_no_ruido"));
+    const temMarca = [...marcasPeriodo, ...marcasLinha].some((m4) => MARCAS_COMPARABILIDADE.has(m4)) || mudancaAqui;
+    if (temMarca) marcados++;
+  }
+  const total = manifesto.periodos.length;
+  return { veredicto: marcados === 0 ? "sim" : "em parte", numero: total > 0 ? marcados / total : null, marcados, total };
+}
+function veredictoPergunta4(achados) {
+  return { veredicto: null, numero: achadosPublicos(achados).reduce((s4, g5) => s4 + g5.itens.length, 0) };
+}
+function rotuloUso(uso) {
+  if (uso == null) return "sem dado";
+  if (uso === "do ano") return "do pr\xF3prio ano";
+  return uso;
+}
+function variaveisUsadas(modelo) {
+  const usadas = /* @__PURE__ */ new Set();
+  for (const c3 of COMPONENTES_MODELO2) {
+    const m4 = modelo?.[c3];
+    if (m4?.usado) for (const v4 of m4.importancia ?? []) usadas.add(v4.variavel);
+  }
+  return usadas;
+}
+var ehVariavelDaCasa = (v4) => /^d\d{4}$/.test(v4);
+var entraNoMapa = (variavel, usadas) => variavel.startsWith("estoque") || usadas.has(variavel);
+var periodoAncora = (manifesto) => manifesto.periodos.find((p4) => p4.tipo === "ano")?.id;
+function usoNoPeriodo(fonte, periodo, ancora) {
+  const uso = fonte.uso_por_periodo?.[periodo];
+  if (uso != null || periodo !== ancora) return uso;
+  const outros = Object.values(fonte.uso_por_periodo ?? {});
+  if (!outros.length) return uso;
+  return outros.every((u3) => u3 === "fixa do Censo") ? "fixa do Censo" : "do ano";
+}
+function matrizOqueFalta(qualidade, manifesto, modelo = null) {
+  const usadas = variaveisUsadas(modelo);
+  const fontes = (qualidade.fontes ?? []).filter((f4) => !usadas.size || entraNoMapa(f4.variavel, usadas));
+  const ancora = periodoAncora(manifesto);
+  return fontes.map((f4) => ({
+    variavel: f4.variavel,
+    celulas: manifesto.periodos.map((p4) => ({ periodo: p4.id, uso: rotuloUso(usoNoPeriodo(f4, p4.id, ancora)) }))
+  }));
+}
+function variaveisNaoUsadas(qualidade, modelo) {
+  const usadas = variaveisUsadas(modelo);
+  if (!usadas.size) return [];
+  return (qualidade.fontes ?? []).map((f4) => f4.variavel).filter((v4) => !entraNoMapa(v4, usadas));
+}
+function modelosLeemSoOCenso(modelo) {
+  const usadas = [...variaveisUsadas(modelo)];
+  return usadas.length > 0 && usadas.every(ehVariavelDaCasa);
+}
+var BLOCOS_MODELO = [
+  {
+    chave: "ganho",
+    titulo: "O modelo ajuda?",
+    significado: 'Compara o modelo com o jeito mais simples de repartir o total: dar a todas as \xE1reas a mesma taxa. "Erra 42% menos" quer dizer que, nas \xE1reas deixadas de fora do treino, o erro m\xE9dio do modelo \xE9 58% do erro dessa reparti\xE7\xE3o simples.'
+  },
+  {
+    chave: "ordem",
+    titulo: "Acha onde est\xE1?",
+    significado: "Mede se o modelo p\xF5e as \xE1reas na ordem certa, da que tem mais d\xE9ficit para a que tem menos. 1 \xE9 a ordem perfeita; perto de 0, a ordem \xE9 aleat\xF3ria. O top 20% diz que parte do d\xE9ficit real cai nas 20% de \xE1reas que o modelo aponta como piores."
+  },
+  {
+    chave: "calibracao",
+    titulo: "Erra o tamanho?",
+    significado: "Quando o modelo diz que uma \xE1rea tem 3% de domic\xEDlios em d\xE9ficit, ela tem mesmo 3%? Pontos sobre a diagonal = acerta o tamanho; inclina\xE7\xE3o menor que 1 = exagera nas \xE1reas altas e subestima nas baixas."
+  },
+  {
+    chave: "vies",
+    titulo: "Erra para quem?",
+    significado: "Mostra se o erro se concentra em algum grupo: acima de 1, o modelo p\xF5e d\xE9ficit demais naquele grupo; abaixo de 1, de menos. A faixa entre 0,90 e 1,10 \xE9 a toler\xE2ncia do protocolo."
+  },
+  {
+    chave: "curvas",
+    titulo: "Por qu\xEA?",
+    significado: "O modelo (EBM, Explainable Boosting Machine) soma uma contribui\xE7\xE3o por caracter\xEDstica do domic\xEDlio ou do territ\xF3rio; a import\xE2ncia diz quanto cada vari\xE1vel pesa no total. As curvas ficam recolhidas nesta edi\xE7\xE3o."
+  },
+  {
+    chave: "confianca",
+    titulo: "Quanto confiar nesses n\xFAmeros?",
+    significado: "Com poucas \xE1reas, cada m\xE9trica oscila; os intervalos mostram quanto. O Moran dos res\xEDduos diz se os erros se agrupam no mapa (se sim, falta ao modelo alguma informa\xE7\xE3o espacial). A cobertura diz em quantas \xE1reas o modelo cai dentro do intervalo de 95% da amostra \u2014 um teste exigente, porque pede ao modelo a precis\xE3o da pr\xF3pria amostra."
+  }
+];
+function blocoModelo(modeloComponente) {
+  const { configuracao, usado, motivo, treino, ganho, ordem, calibracao, vies, curvas, importancia, confianca } = modeloComponente;
+  return { configuracao, usado, motivo, treino, ganho, ordem, calibracao, vies, curvas, importancia, confianca };
+}
+function achadosPublicos(achados) {
+  const grupos = /* @__PURE__ */ new Map();
+  for (const a5 of achados) {
+    if (!a5.publico) continue;
+    if (!grupos.has(a5.situacao)) grupos.set(a5.situacao, []);
+    grupos.get(a5.situacao).push(a5);
+  }
+  return [...grupos.entries()].map(([situacao, itens]) => ({ situacao, itens }));
+}
+function limiteEixoP99(valores) {
+  const vs9 = valores.filter((v4) => v4 != null).sort(ascending);
+  if (!vs9.length) return 1;
+  return quantileSorted(vs9, 0.99) || vs9.at(-1) || 1;
+}
+var ESCALA_SPEARMAN = { min: 0.8, max: 1 };
+var SPEARMAN_QUASE_IGUAL = 0.99;
+function menorSpearman(spearman2) {
+  let menor = null;
+  for (const { matriz } of Object.values(spearman2 ?? {})) {
+    matriz.forEach(
+      (linha, i3) => linha.forEach((v4, j4) => {
+        if (i3 !== j4 && v4 != null && (menor == null || v4 < menor)) menor = v4;
+      })
+    );
+  }
+  return menor;
+}
+function escalaSpearman(spearman2) {
+  const menor = menorSpearman(spearman2);
+  return menor != null && menor >= SPEARMAN_QUASE_IGUAL ? { min: SPEARMAN_QUASE_IGUAL, max: 1 } : ESCALA_SPEARMAN;
+}
+function posicaoSpearman(v4, escala = ESCALA_SPEARMAN) {
+  if (v4 == null) return null;
+  return Math.max(0, Math.min(1, (v4 - escala.min) / (escala.max - escala.min)));
+}
+function periodoMenosParecido(spearman2, manifesto) {
+  const anos = manifesto.periodos.filter((p4) => p4.tipo === "ano");
+  const somas = new Map(anos.map((p4) => [p4.id, { soma: 0, n: 0 }]));
+  for (const { periodos, matriz } of Object.values(spearman2 ?? {})) {
+    periodos.forEach((pi5, i3) => {
+      if (!somas.has(pi5)) return;
+      periodos.forEach((pj2, j4) => {
+        if (i3 === j4 || !somas.has(pj2) || matriz[i3][j4] == null) return;
+        const acc = somas.get(pi5);
+        acc.soma += matriz[i3][j4];
+        acc.n += 1;
+      });
+    });
+  }
+  let pior = null;
+  for (const p4 of anos) {
+    const { soma, n: n3 } = somas.get(p4.id);
+    if (!n3) continue;
+    const media = soma / n3;
+    if (!pior || media < pior.media) pior = { periodo: p4, media };
+  }
+  if (!pior) return null;
+  return { ...pior, fonteDiferente: pior.periodo.marcas?.includes("fonte_estoque_diferente") ?? false };
+}
+function fraseAnoMenosParecido(spearman2, manifesto) {
+  const r3 = periodoMenosParecido(spearman2, manifesto);
+  if (!r3) return "";
+  return `${r3.periodo.rotulo} \xE9 o ano que menos se parece com os outros: a ordem dos hex\xE1gonos muda${r3.fonteDiferente ? " porque o estoque vem de outra fonte" : ""}.`;
+}
+var tresCasas = (v4) => v4.toLocaleString("pt-BR", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+function fraseSerie(spearman2, manifesto, modelo = null) {
+  const menor = menorSpearman(spearman2);
+  if (menor == null || menor < SPEARMAN_QUASE_IGUAL) return fraseAnoMenosParecido(spearman2, manifesto);
+  const frase = `A ordem dos hex\xE1gonos quase n\xE3o muda entre os per\xEDodos: o menor valor \xE9 ${tresCasas(menor)} (1 = mesma ordem).`;
+  if (!modelosLeemSoOCenso(modelo)) return frase;
+  return `${frase} Neste dom\xEDnio, os modelos em uso leem s\xF3 dados da casa no Censo 2022; de um per\xEDodo para outro, o que muda de um hex\xE1gono para outro \xE9 o n\xFAmero de domic\xEDlios.`;
+}
+function spearmanContraBase(spearman2, manifesto) {
+  const anos = manifesto.periodos.filter((p4) => p4.tipo === "ano");
+  const base = anos[0]?.id;
+  return Object.entries(spearman2 ?? {}).map(([componente, { periodos, matriz }]) => {
+    const ib2 = periodos.indexOf(base);
+    const pontos = anos.filter((p4) => p4.id !== base).map((p4) => ({ periodo: p4, valor: ib2 < 0 || periodos.indexOf(p4.id) < 0 ? null : matriz[ib2][periodos.indexOf(p4.id)] })).filter((d3) => d3.valor != null);
+    return { componente, base: anos[0], pontos };
+  });
+}
+
+// src/js/confiabilidade.js
+var NOME_INDICADOR_FJP = { total: "Total", habitacao_precaria: "Habita\xE7\xE3o prec\xE1ria", precariedade: "Precariedade", coabitacao: "Coabita\xE7\xE3o", onus: "\xD4nus excessivo com aluguel", domicilios: "Domic\xEDlios" };
+function dica(titulo, valor, base) {
+  return `data-dica-titulo="${attr(titulo)}" data-dica-valor="${attr(valor)}"${base ? ` data-dica-base="${attr(base)}"` : ""}`;
+}
+function $6(id3) {
+  return document.getElementById(id3);
+}
+function css9(nome) {
+  return getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
+}
+function renderizarFontes(el2, manifesto) {
+  el2.innerHTML = `<div class="timeline-fontes">${manifesto.periodos.map((p4) => {
+    const fonte = rotuloFonteEstoque(p4.fonte_estoque);
+    const troca = p4.marcas?.includes("fonte_estoque_diferente") || p4.marcas?.includes("media_inclui_fonte_diferente");
+    const marcasTxt = (p4.marcas ?? []).map((m4) => rotuloMarca(m4)).join("; ");
+    return `<span class="passo${troca ? " troca" : ""}" ${dica(p4.rotulo, fonte, marcasTxt || null)}>${p4.rotulo}: ${fonte}</span>`;
+  }).join("")}</div>`;
+  marcarGrafico(el2, "tabela-fontes");
+}
+function renderizarSigilo(el2, sigilo) {
+  el2.innerHTML = `
+    <div class="cartao-f3" ${dica("Sem dado (sigilo total)", `${formatar(sigilo.hex_sem_dado, 0)} hex\xE1gonos`, "hex\xE1gonos sem nenhum dado public\xE1vel")}><div class="k">Sem dado (sigilo total)</div><div class="v" data-num="${sigilo.hex_sem_dado}">${formatar(sigilo.hex_sem_dado, 0)} hex\xE1gonos</div></div>
+    <div class="cartao-f3" ${dica("Parte em sigilo", `${formatar(sigilo.hex_parcial, 0)} hex\xE1gonos`, "hex\xE1gonos com alguma parte em sigilo")}><div class="k">Parte em sigilo</div><div class="v" data-num="${sigilo.hex_parcial}">${formatar(sigilo.hex_parcial, 0)} hex\xE1gonos</div></div>`;
+  marcarGrafico(el2, "cartoes-sigilo");
+}
+function renderizarAps(el2, aps) {
+  el2.innerHTML = aps.map(
+    (a5) => `<div class="cartao-f3" ${dica(CLAB10[a5.componente] ?? a5.componente, `${formatar(a5.n_aps, 0)} APs`, `${formatar(a5.n_ressalva, 0)} com ressalva \xB7 ${formatar(a5.n_sem_direta, 0)} sem amostra direta`)}><div class="k">${CLAB10[a5.componente] ?? a5.componente}</div>
+        <div class="v" data-num="${a5.n_aps}">${formatar(a5.n_aps, 0)} APs</div>
+        <div class="sub">${formatar(a5.n_ressalva, 0)} com ressalva \xB7 ${formatar(a5.n_sem_direta, 0)} sem amostra direta</div></div>`
+  ).join("");
+  marcarGrafico(el2, "cartoes-aps");
+}
+function renderizarPonte(el2, ponte) {
+  el2.innerHTML = `<table class="ponte"><thead><tr><th>Indicador</th><th>PNADc</th><th>Censo</th><th>Raz\xE3o</th><th>Leitura</th></tr></thead><tbody>${ponte.map(
+    (p4) => `<tr ${dica(NOME_INDICADOR_FJP[p4.indicador] ?? rotulo(p4.indicador), `PNADc ${p4.pnadc == null ? "\u2014" : formatar(p4.pnadc, 1)} \xB7 Censo ${p4.censo == null ? "\u2014" : formatar(p4.censo, 1)} \xB7 raz\xE3o ${p4.razao == null ? "\u2014" : formatar(p4.razao, 2)}`, p4.leitura)}>
+        <td>${NOME_INDICADOR_FJP[p4.indicador] ?? rotulo(p4.indicador)}</td>
+        <td data-num="${p4.pnadc ?? ""}">${p4.pnadc == null ? "\u2014" : `${formatar(p4.pnadc, 1)} (EP ${formatar(p4.pnadc_ep, 1)})`}</td>
+        <td data-num="${p4.censo ?? ""}">${p4.censo == null ? "\u2014" : formatar(p4.censo, 1)}</td>
+        <td data-num="${p4.razao ?? ""}">${p4.razao == null ? "\u2014" : formatar(p4.razao, 2)}</td>
+        <td class="sub">${p4.leitura}</td>
+      </tr>`
+  ).join("")}</tbody></table>`;
+  marcarGrafico(el2, "tabela-ponte");
+}
+function renderizarCnefe(el2, cnefe) {
+  if (!cnefe) {
+    el2.innerHTML = `<p class="empty">Sem dado de CNEFE neste pacote.</p>`;
+    return;
+  }
+  el2.innerHTML = `
+    <div class="cartao-f3" ${dica("Endere\xE7os", formatar(cnefe.enderecos, 0), "endere\xE7os do CNEFE no dom\xEDnio")}><div class="k">Endere\xE7os</div><div class="v" data-num="${cnefe.enderecos}">${formatar(cnefe.enderecos, 0)}</div></div>
+    <div class="cartao-f3" ${dica("Hex\xE1gonos sem endere\xE7o", formatar(cnefe.hex_sem_endereco, 0), `${formatar(cnefe.domicilios_nesses_hex, 0)} domic\xEDlios nesses hex\xE1gonos`)}><div class="k">Hex\xE1gonos sem endere\xE7o</div><div class="v" data-num="${cnefe.hex_sem_endereco}">${formatar(cnefe.hex_sem_endereco, 0)}</div>
+      <div class="sub">${formatar(cnefe.domicilios_nesses_hex, 0)} domic\xEDlios nesses hex\xE1gonos</div></div>
+    <div class="cartao-f3" ${dica("Correla\xE7\xE3o com o hex\xE1gono", formatar(cnefe.correlacao_hex, 2), "correla\xE7\xE3o entre endere\xE7os e domic\xEDlios por hex\xE1gono")}><div class="k">Correla\xE7\xE3o com o hex\xE1gono</div><div class="v" data-num="${cnefe.correlacao_hex}">${formatar(cnefe.correlacao_hex, 2)}</div></div>`;
+  marcarGrafico(el2, "cartoes-cnefe");
+}
+function renderizarOqueFalta(el2, qualidade, manifesto, modelo) {
+  const matriz = matrizOqueFalta(qualidade, manifesto, modelo);
+  if (!matriz.length) {
+    el2.innerHTML = `<p class="empty">Sem lacunas registradas neste pacote.</p>`;
+    return;
+  }
+  const fora = variaveisNaoUsadas(qualidade, modelo);
+  const nota = fora.length ? `<p class="sub" id="f3-nao-usadas">Coletadas, mas n\xE3o usadas por nenhum modelo em uso neste dom\xEDnio: ${fora.map((v4) => rotulo(v4)).join(", ")}.</p>` : "";
+  el2.innerHTML = `<table class="grade-oquefalta"><thead><tr><th>Vari\xE1vel</th>${manifesto.periodos.map((p4) => `<th>${p4.rotulo}</th>`).join("")}</tr></thead><tbody>${matriz.map((linha) => `<tr><td>${rotulo(linha.variavel)}</td>${linha.celulas.map((c3, i3) => `<td ${dica(`${rotulo(linha.variavel)} \xB7 ${manifesto.periodos[i3]?.rotulo ?? ""}`, c3.uso)}>${c3.uso}</td>`).join("")}</tr>`).join("")}</tbody></table>${nota}`;
+  marcarGrafico(el2, "tabela-oquefalta");
+}
+var SECOES_VEREDITOS = ["f3-secao-dados", "f3-secao-modelo", "f3-secao-consistencia", "f3-secao-achados"];
+var SECAO_CADUNICO = "f3-secao-cadunico";
+var secaoAtual = 0;
+var celulaAtual = null;
+function sincronizarSecoes() {
+  SECOES_VEREDITOS.forEach((id3, i3) => {
+    const el2 = $6(id3);
+    if (!el2) return;
+    el2.hidden = i3 !== secaoAtual;
+  });
+  const botoes = [...document.querySelectorAll("button[data-secao]")];
+  const daSecao = botoes.filter((b12) => Number(b12.dataset.secao) === secaoAtual);
+  const escolhida = daSecao.includes(celulaAtual) ? celulaAtual : daSecao[0] ?? null;
+  botoes.forEach((b12) => {
+    b12.setAttribute("aria-expanded", String(b12 === escolhida));
+    if (b12 === escolhida) b12.setAttribute("aria-current", "true");
+    else b12.removeAttribute("aria-current");
+  });
+  document.querySelectorAll(".nav-lateral a").forEach((a5) => {
+    if (SECOES_VEREDITOS[secaoAtual] && a5.hash === `#${SECOES_VEREDITOS[secaoAtual]}`) a5.setAttribute("aria-current", "true");
+    else a5.removeAttribute("aria-current");
+  });
+}
+function irParaSecao(indice, { celula = null, rolar = true } = {}) {
+  const i3 = Math.max(0, Math.min(SECOES_VEREDITOS.length - 1, indice));
+  secaoAtual = i3;
+  celulaAtual = celula;
+  sincronizarSecoes();
+  const el2 = $6(SECOES_VEREDITOS[i3]);
+  if (rolar) el2?.scrollIntoView({ behavior: "smooth", block: "start" });
+  el2?.focus({ preventScroll: true });
+}
+function fecharSecao() {
+  secaoAtual = null;
+  celulaAtual = null;
+  sincronizarSecoes();
+}
+function classeVeredicto(v4) {
+  if (v4 === "sim" || v4 === "bate") return "ok";
+  if (v4 === "em parte") return "warn";
+  if (v4 === "n\xE3o" || v4 === "n\xE3o bate") return "crit";
+  return "";
+}
+function renderizarVereditos(el2, { qualidade, referenciaFjp, modelo, manifesto, totais, achados }) {
+  const componentes = ["coabitacao", "onus", "precariedade"];
+  const linhas = [
+    { pergunta: "1. Os n\xFAmeros de partida batem?", secaoIdx: 0, cels: componentes.map((c3) => ({ c: c3, ...veredictoPergunta1(qualidade, referenciaFjp, c3) })), fmt: (n3) => n3 == null ? "\u2014" : formatar(n3, 2) },
+    { pergunta: "2. O modelo p\xF5e o d\xE9ficit no lugar certo?", secaoIdx: 1, cels: componentes.map((c3) => ({ c: c3, ...veredictoPergunta2(modelo[c3]) })), fmt: (n3) => n3 == null ? "\u2014" : formatarPercentual(n3, 0) },
+    { pergunta: "3. A s\xE9rie \xE9 compar\xE1vel entre anos?", secaoIdx: 2, cels: componentes.map((c3) => ({ c: c3, ...veredictoPergunta3(manifesto, totais, c3) })), fmt: (_n2, cel) => cel.marcados == null ? "\u2014" : `${cel.marcados}/${cel.total}` }
+  ];
+  const p4 = veredictoPergunta4(achados);
+  const linhasHtml = linhas.map(
+    (l3) => `<tr><th scope="row">${l3.pergunta}</th>${l3.cels.map(
+      (cel) => `<td><button type="button" class="vereditocel ${classeVeredicto(cel.veredicto)}" data-secao="${l3.secaoIdx}" ${cel.usado === false && cel.motivo ? `title="N\xE3o adotado: ${cel.motivo}"` : ""}>
+            <span class="palavra">${cel.veredicto ?? "\u2014"}</span>
+            <span class="numero">${l3.fmt(cel.numero, cel)}</span>
+          </button></td>`
+    ).join("")}</tr>`
+  ).join("");
+  el2.innerHTML = `<table class="grade-vereditos"><thead><tr><th></th>${componentes.map((c3) => `<th>${CLAB10[c3]}</th>`).join("")}</tr></thead>
+    <tbody>${linhasHtml}
+      <tr><th scope="row">4. O que ainda n\xE3o sabemos</th><td colspan="${componentes.length}"><button type="button" class="vereditocel" data-secao="3"><span class="numero">${formatar(p4.numero, 0)} achados p\xFAblicos</span></button></td></tr>
+    </tbody></table>`;
+  el2.querySelectorAll("button[data-secao]").forEach((b12) => {
+    b12.onclick = () => irParaSecao(Number(b12.dataset.secao), { celula: b12 });
+  });
+  return { veredictoPergunta1Cels: linhas[0].cels, veredictoPergunta2Cels: linhas[1].cels, veredictoPergunta3Cels: linhas[2].cels };
+}
+function ligarNavegacaoSecoes() {
+  document.addEventListener("keydown", (e70) => {
+    if (secaoAtual == null || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName ?? "")) return;
+    if (e70.key === "ArrowRight") irParaSecao(secaoAtual + 1);
+    else if (e70.key === "ArrowLeft") irParaSecao(secaoAtual - 1);
+  });
+  document.querySelectorAll(".nav-lateral a").forEach((a5) => {
+    a5.addEventListener("click", (e70) => {
+      const i3 = SECOES_VEREDITOS.indexOf(a5.hash.slice(1));
+      if (i3 < 0) return;
+      e70.preventDefault();
+      irParaSecao(i3);
+    });
+  });
+  SECOES_VEREDITOS.forEach((id3) => {
+    const h22 = $6(id3)?.querySelector("h2");
+    if (!h22) return;
+    h22.style.cursor = "pointer";
+    h22.title = "Clique no t\xEDtulo para fechar esta se\xE7\xE3o";
+    h22.onclick = (e70) => {
+      if (e70.target.closest("a")) return;
+      fecharSecao();
+    };
+    const fechar = document.createElement("button");
+    fechar.type = "button";
+    fechar.className = "iconbtn secao-fechar";
+    fechar.textContent = "Fechar se\xE7\xE3o \xD7";
+    fechar.onclick = fecharSecao;
+    h22.insertAdjacentElement("afterend", fechar);
+  });
+  const hash = SECOES_VEREDITOS.indexOf(window.location.hash.slice(1));
+  irParaSecao(hash >= 0 ? hash : 0, { rolar: hash >= 0 });
+}
+function fraseResposta(cels, rotuloVerbo) {
+  const partes = cels.map((c3) => `${CLAB10[c3.c]} ${c3.veredicto ?? "\u2014"}`);
+  return `${rotuloVerbo}: ${partes.join("; ")}.`;
+}
+function linhaPergunta(titulo, respostaHtml, significado, { recolhido = false } = {}) {
+  const corpo = `<div class="resposta">${respostaHtml}</div><div class="significado">${significado}</div>`;
+  if (recolhido) {
+    return `<details class="pergunta-bloco"><summary>${titulo}</summary>${corpo}</details>`;
+  }
+  return `<div class="pergunta-bloco"><h4>${titulo}</h4>${corpo}</div>`;
+}
+function renderizarCalibracaoDecis(decis) {
+  if (!decis?.length) return "";
+  const W4 = 180;
+  const H4 = 180;
+  const m4 = { l: 32, r: 8, t: 8, b: 24 };
+  const max6 = max(decis, (d3) => Math.max(d3.previsto, d3.observado)) || 1;
+  const x5 = linear2().domain([0, max6 * 1.05]).range([m4.l, W4 - m4.r]);
+  const y5 = linear2().domain([0, max6 * 1.05]).range([H4 - m4.b, m4.t]);
+  const pontos = decis.map((d3) => `<circle cx="${x5(d3.previsto)}" cy="${y5(d3.observado)}" r="3.5" fill="${css9("--accent")}"/><circle cx="${x5(d3.previsto)}" cy="${y5(d3.observado)}" r="9" fill="transparent" data-dica-titulo="decil ${attr(d3.decil)}" data-dica-valor="previsto ${attr(formatar(d3.previsto, 1))} \xB7 observado ${attr(formatar(d3.observado, 1))}"/>`).join("");
+  const ticks2 = ticks(0, max6, 4);
+  const eixoY = ticks2.map((t5) => `<text x="${m4.l - 4}" y="${y5(t5)}" text-anchor="end" dominant-baseline="middle" font-size="9">${formatar(t5, 0)}</text>`).join("");
+  return `<header class="graf-cab" style="margin-top:6px"><span class="sub">Previsto \xD7 observado, por decil</span></header><div class="grafico-dica">Cada ponto \xE9 um d\xE9cimo das \xE1reas, do que o modelo prev\xEA menos ao que prev\xEA mais: o eixo horizontal \xE9 o previsto e o vertical, o observado na amostra. Pontos sobre a linha tracejada = o modelo acerta o tamanho. Passe o mouse num ponto.</div><svg data-grafico="calibracao" viewBox="0 0 ${W4} ${H4}" width="180" height="180" role="img" aria-label="Calibra\xE7\xE3o por decis: previsto contra observado">
+    <line x1="${x5(0)}" y1="${y5(0)}" x2="${x5(max6)}" y2="${y5(max6)}" stroke="${css9("--line")}" stroke-dasharray="3,3"/>
+    ${eixoY}
+    ${pontos}
+  </svg>`;
+}
+function renderizarViesComDestaque(vies) {
+  if (!vies?.length) return "<span class='empty'>Sem grupos de vi\xE9s registrados.</span>";
+  return vies.map((v4) => {
+    const fora = v4.razao_somas < 0.9 || v4.razao_somas > 1.1;
+    return `<span class="vies-pill${fora ? " fora" : ""}" title="${v4.grupo_tipo}">${v4.grupo}: ${formatar(v4.razao_somas, 2)}</span>`;
+  }).join(" ");
+}
+function graficoDobras(dobras) {
+  if (!dobras?.length) return "";
+  const W4 = 150;
+  const H4 = 96;
+  const m4 = { l: 30, r: 6, t: 8, b: 20 };
+  const x5 = point().domain(dobras.map((d3) => d3.dobra)).range([m4.l + 8, W4 - m4.r - 8]);
+  const painel = (titulo, chave, dominio, fmt) => {
+    const y5 = linear2().domain(dominio).nice().range([H4 - m4.b, m4.t]);
+    const ticks2 = y5.ticks(3);
+    const eixo = ticks2.map((v4) => `<line x1="${m4.l}" x2="${W4 - m4.r}" y1="${y5(v4)}" y2="${y5(v4)}" stroke="${css9("--line")}" stroke-width="0.5"/><text x="${m4.l - 4}" y="${y5(v4)}" text-anchor="end" dominant-baseline="middle" font-size="9">${fmt(v4)}</text>`).join("");
+    const eixoX = dobras.map((d3) => `<text x="${x5(d3.dobra)}" y="${H4 - 6}" text-anchor="middle" font-size="9">${d3.dobra}</text>`).join("");
+    const pontos = dobras.map((d3) => `<circle cx="${x5(d3.dobra)}" cy="${y5(d3[chave])}" r="3.5" fill="${css9("--accent")}"/><rect x="${x5(d3.dobra) - 11}" y="${m4.t}" width="22" height="${H4 - m4.b - m4.t}" fill="transparent" data-dica-titulo="dobra ${attr(d3.dobra)}" data-dica-valor="erro ${attr(formatar(d3.razao_erro, 2))} \xB7 Spearman ${attr(formatar(d3.spearman, 2))}" data-dica-base="1 = o erro do modelo \xE9 igual ao da linha de base; abaixo de 1, o modelo erra menos"/>`).join("");
+    return `<div class="dobras-painel"><div class="sub">${titulo}</div><svg viewBox="0 0 ${W4} ${H4}" width="${W4}" height="${H4}" role="img" aria-label="${titulo} por dobra">${eixo}${eixoX}${pontos}</svg></div>`;
+  };
+  const erros = dobras.map((d3) => d3.razao_erro);
+  const sps = dobras.map((d3) => d3.spearman);
+  return `<header class="graf-cab"><span class="sub">Erro e Spearman por dobra</span></header><div class="grafico-dica">Cada ponto \xE9 uma dobra da valida\xE7\xE3o (uma parte das \xE1reas deixada de fora do treino). \xC0 esquerda, a raz\xE3o do erro do modelo contra a linha de base (abaixo de 1, o modelo erra menos); \xE0 direita, o Spearman entre o previsto e o observado (quanto mais perto de 1, melhor a ordem). Passe o mouse num ponto.</div><div class="dobras-graficos" data-grafico="dobras">${painel("Raz\xE3o do erro", "razao_erro", [Math.min(0, ...erros), Math.max(1, ...erros)], (v4) => formatar(v4, 1))}${painel("Spearman", "spearman", [Math.min(...sps), 1], (v4) => formatar(v4, 2))}</div>`;
+}
+function montarModeloHtml(modeloComponenteBruto, enderecoModeloCidades = null) {
+  const m4 = blocoModelo(modeloComponenteBruto);
+  if (!m4.usado) {
+    return `<div class="pergunta-bloco"><div class="significado">${m4.motivo || "Nesta \xE1rea, o modelo n\xE3o superou a reparti\xE7\xE3o pela taxa m\xE9dia; o mapa usa a reparti\xE7\xE3o simples."}</div></div>`;
+  }
+  const ganhoResp = `raz\xE3o ${formatar(m4.ganho.razao, 2)} (IC ${formatar(m4.ganho.ic?.[0], 2)}\u2013${formatar(m4.ganho.ic?.[1], 2)})`;
+  const ordemResp = `Spearman modelo ${formatar(m4.ordem.spearman_modelo, 2)} \xB7 linha de base ${formatar(m4.ordem.spearman_base, 2)} \xB7 top 20% ${formatarPercentual(m4.ordem.top20_modelo * 100, 0)}`;
+  const calibResp = `inclina\xE7\xE3o ${formatar(m4.calibracao.inclinacao, 2)} (IC ${formatar(m4.calibracao.ic_inclinacao?.[0], 2)}\u2013${formatar(m4.calibracao.ic_inclinacao?.[1], 2)})${renderizarCalibracaoDecis(m4.calibracao.decis)}`;
+  const viesResp = renderizarViesComDestaque(m4.vies);
+  const linkCidades = enderecoModeloCidades ? `<div class="sub" style="margin-top:6px"><a class="link-modelo-cidades" href="${attr(enderecoModeloCidades)}">O modelo em cada cidade: treino e peso das vari\xE1veis, Macei\xF3 e S\xE3o Paulo lado a lado (Metodologia)</a></div>` : "";
+  const curvasResp = `<div class="sub">Os nomes das categorias entram na pr\xF3xima edi\xE7\xE3o (pend\xEAncia F7).</div><div class="sub" style="margin-top:6px">Import\xE2ncia: ${formatarListaImportancia(m4.importancia)}</div>${linkCidades}`;
+  const confiancaResp = `${graficoDobras(m4.confianca.dobras)}Moran dos res\xEDduos I=${formatar(m4.confianca.moran_residuos?.I, 2)} (p=${formatar(m4.confianca.moran_residuos?.p, 2)}) \xB7 cobertura (d): modelo ${formatarPercentual(m4.confianca.cobertura_d?.modelo * 100, 0)}, base ${formatarPercentual(m4.confianca.cobertura_d?.base * 100, 0)}`;
+  const respostas = { ganho: ganhoResp, ordem: ordemResp, calibracao: calibResp, vies: viesResp, curvas: curvasResp, confianca: confiancaResp };
+  return BLOCOS_MODELO.map((b12) => linhaPergunta(b12.titulo, respostas[b12.chave], b12.significado, { recolhido: b12.recolhido })).join("");
+}
+function renderizarModelo(el2, modeloComponenteBruto) {
+  el2.innerHTML = montarModeloHtml(modeloComponenteBruto, `${urlDaPaginaIrma("metodologia.html")}#modelo-em-cada-cidade`);
+  instalarAjudas(el2);
+  ligarDicaPorAtributos(el2);
+}
+function formatarImportancia(valor, soma) {
+  if (valor == null || !soma) return formatar(null);
+  const pct3 = 100 * valor / soma;
+  return pct3 < 0.1 ? "< 0,1%" : `${formatar(pct3, 1)}%`;
+}
+function formatarListaImportancia(importancia) {
+  const lista = importancia ?? [];
+  const soma = lista.reduce((s4, i3) => s4 + (i3.valor ?? 0), 0);
+  return lista.map((i3) => `${i3.rotulo} (${formatarImportancia(i3.valor, soma)})`).join(" \xB7 ");
+}
+function renderizarHeatmap(el2, spearman2, manifesto, modelo) {
+  const rotuloPeriodo2 = (id3) => manifesto.periodos.find((p4) => p4.id === id3)?.rotulo ?? id3;
+  const destaque = new Set(manifesto.periodos.filter((p4) => p4.marcas?.includes("fonte_estoque_diferente")).map((p4) => p4.id));
+  const escala = escalaSpearman(spearman2);
+  const minimo = formatar(escala.min, escala.min === 0.8 ? 1 : 2);
+  const cor = (v4) => v4 == null ? css9("--line") : rgb2(css9("--warn-soft"), css9("--accent"))(posicaoSpearman(v4, escala));
+  const matrizes = Object.entries(spearman2).map(([comp, { periodos, matriz }]) => {
+    const cel = (i3, j4) => {
+      const v4 = matriz[i3][j4];
+      const dest = destaque.has(periodos[i3]) || destaque.has(periodos[j4]) ? " destaque-periodo" : "";
+      return `<td class="hm-cel${dest}" style="background:${cor(v4)} !important;color:var(--ink) !important" data-num="${v4 ?? ""}" data-dica-titulo="${attr(CLAB10[comp] ?? comp)}: ${attr(rotuloPeriodo2(periodos[i3]))} \xD7 ${attr(rotuloPeriodo2(periodos[j4]))}" data-dica-valor="Spearman ${v4 == null ? "sem dado" : attr(formatar(v4, 3))}" ${v4 != null && v4 < escala.min ? `data-dica-base="abaixo de ${minimo} (fora da escala de cor)"` : ""}>${v4 == null ? "\u2014" : formatar(v4, 3)}</td>`;
+    };
+    const th2 = (p4) => `<th class="${destaque.has(p4) ? "destaque-periodo" : ""}">${rotuloCurto(rotuloPeriodo2(p4))}</th>`;
+    return `<div class="hm-bloco"><header class="graf-cab"><h4>${CLAB10[comp] ?? comp}</h4></header>
+        <div class="grafico-dica">Cada c\xE9lula compara dois per\xEDodos: o quanto a ordem dos hex\xE1gonos (quem tem mais ou menos d\xE9ficit) se mant\xE9m entre eles. 1 = mesma ordem; cor mais forte = mais parecida. A escala de cor vai de ${minimo} a 1,0. Os per\xEDodos com estoque de outra fonte est\xE3o destacados.</div>
+        <table class="ponte hm" data-grafico="heatmap"><thead><tr><th></th>${periodos.map(th2).join("")}</tr></thead>
+        <tbody>${periodos.map((p4, i3) => `<tr>${th2(p4)}${periodos.map((_p3, j4) => cel(i3, j4)).join("")}</tr>`).join("")}</tbody></table></div>`;
+  }).join("");
+  const legenda2 = `<div class="hm-legenda" aria-label="Escala de cor do Spearman, de ${minimo} a 1,0"><span>${minimo} ou menos</span><span class="hm-rampa" style="background:linear-gradient(to right, ${css9("--warn-soft")}, ${css9("--accent")})"></span><span>1,0</span></div>`;
+  const frase = fraseSerie(spearman2, manifesto, modelo);
+  el2.innerHTML = `${frase ? `<p class="sub" id="f3-frase-spearman">${frase}</p>` : ""}${legenda2}
+    <div class="spearman-layout"><div class="hm-matrizes">${matrizes}</div><div class="hm-linhas" id="f3-spearman-linhas"></div></div>`;
+  renderizarSpearmanLinhas($6("f3-spearman-linhas"), spearman2, manifesto);
+  instalarAjudas(el2);
+  ligarDicaPorAtributos(el2);
+}
+var COR_COMPONENTE2 = { coabitacao: "--accent", onus: "--warn", precariedade: "--ink" };
+function renderizarSpearmanLinhas(el2, spearman2, manifesto) {
+  const series = spearmanContraBase(spearman2, manifesto);
+  const todos = series.flatMap((sr2) => sr2.pontos.map((p4) => p4.valor));
+  if (!todos.length) {
+    el2.innerHTML = "";
+    return;
+  }
+  const base = series[0].base;
+  const anos = manifesto.periodos.filter((p4) => p4.tipo === "ano" && p4.id !== base.id);
+  const W4 = 300;
+  const H4 = 190;
+  const m4 = { l: 38, r: 10, t: 10, b: 24 };
+  const x5 = point().domain(anos.map((p4) => p4.id)).range([m4.l + 8, W4 - m4.r - 8]);
+  const escala = escalaSpearman(spearman2);
+  const piso = escala.min === 0.8 ? Math.min(escala.min, Math.floor((min(todos) - 0.01) * 20) / 20) : escala.min;
+  const casas2 = escala.min === 0.8 ? 2 : 3;
+  const y5 = linear2().domain([piso, 1]).range([H4 - m4.b, m4.t]);
+  const eixoY = ticks(y5.domain()[0], 1, 4).map((t5) => `<line x1="${m4.l}" x2="${W4 - m4.r}" y1="${y5(t5)}" y2="${y5(t5)}" stroke="${css9("--line")}" stroke-width="0.5"/><text x="${m4.l - 4}" y="${y5(t5)}" text-anchor="end" dominant-baseline="middle" font-size="9" fill="${css9("--muted")}">${formatar(t5, casas2)}</text>`).join("");
+  const eixoX = anos.map((p4) => `<text x="${x5(p4.id)}" y="${H4 - 8}" text-anchor="middle" font-size="9" fill="${css9("--muted")}">${p4.rotulo}</text>`).join("");
+  const linhas = series.map((sr2) => {
+    const cor = css9(COR_COMPONENTE2[sr2.componente] ?? "--accent");
+    const caminho = line().x((p4) => x5(p4.periodo.id)).y((p4) => y5(p4.valor))(sr2.pontos);
+    const pontos = sr2.pontos.map((p4) => `<circle cx="${x5(p4.periodo.id)}" cy="${y5(p4.valor)}" r="3.5" fill="${cor}"/><circle cx="${x5(p4.periodo.id)}" cy="${y5(p4.valor)}" r="9" fill="transparent" data-dica-titulo="${attr(CLAB10[sr2.componente] ?? sr2.componente)}: ${attr(p4.periodo.rotulo)} contra ${attr(base.rotulo)}" data-dica-valor="Spearman ${attr(formatar(p4.valor, 3))}"/>`).join("");
+    return `<path d="${caminho}" fill="none" stroke="${cor}" stroke-width="1.8"/>${pontos}`;
+  }).join("");
+  const chaves = series.map((sr2) => `<span class="hm-chave"><span class="sw" style="background:${css9(COR_COMPONENTE2[sr2.componente] ?? "--accent")}"></span>${CLAB10[sr2.componente] ?? sr2.componente}</span>`).join("");
+  el2.innerHTML = `<header class="graf-cab"><h4>Cada ano contra ${base.rotulo}</h4></header>
+    <div class="grafico-dica">Spearman de cada ano contra ${base.rotulo}, uma linha por componente: quanto mais baixa a linha, menos a ordem dos hex\xE1gonos se parece com a de ${base.rotulo}. Passe o mouse num ponto para ver o valor.</div>
+    <svg data-grafico="spearman-linhas" viewBox="0 0 ${W4} ${H4}" width="100%" role="img" aria-label="Spearman de cada ano contra ${base.rotulo}, por componente">${eixoY}${eixoX}${linhas}</svg>
+    <div class="hm-chaves">${chaves}</div>`;
+}
+function renderizarRazoes(el2, razoes, manifesto) {
+  const rotuloPeriodo2 = (id3) => rotuloCurto(manifesto.periodos.find((p4) => p4.id === id3)?.rotulo ?? id3);
+  const porComponente = group(razoes, (r3) => r3.componente);
+  el2.innerHTML = [...porComponente.entries()].map(([comp, linhas]) => {
+    const limite = limiteEixoP99(linhas.flatMap((l3) => [l3.p95, l3.razao_total]));
+    const W4 = 260;
+    const H4 = 120;
+    const m4 = { l: 34, r: 8, t: 6, b: 28 };
+    const x5 = band().domain(linhas.map((l3) => l3.periodo)).range([m4.l, W4 - m4.r]).padding(0.35);
+    const y5 = linear2().domain([0, Math.max(limite * 1.1, 1)]).nice().range([H4 - m4.b, m4.t]);
+    const ticksY = ticks(0, y5.domain()[1], 4);
+    const eixoY = ticksY.map((t5) => `<text x="${m4.l - 4}" y="${y5(t5)}" text-anchor="end" dominant-baseline="middle" font-size="9">${formatar(t5, 1)}</text>`).join("");
+    const svg = `<svg data-grafico="razoes" viewBox="0 0 ${W4} ${H4}" width="100%" height="${H4}" role="img" aria-label="Raz\xE3o do total por hex\xE1gono, ${CLAB10[comp]}">
+        ${eixoY}
+        <line x1="${m4.l}" x2="${W4 - m4.r}" y1="${y5(1)}" y2="${y5(1)}" stroke="${css9("--line")}" stroke-dasharray="2,3"/>
+        ${linhas.map(
+      (l3) => `<line x1="${x5(l3.periodo) + x5.bandwidth() / 2}" x2="${x5(l3.periodo) + x5.bandwidth() / 2}" y1="${y5(Math.min(l3.p95, limite))}" y2="${y5(Math.min(l3.p5, limite))}" stroke="${css9("--ink")}" stroke-width="2"/>
+                <circle cx="${x5(l3.periodo) + x5.bandwidth() / 2}" cy="${y5(Math.min(l3.mediana, limite))}" r="3" fill="${css9("--accent")}"/><rect x="${x5(l3.periodo)}" y="${m4.t}" width="${x5.bandwidth()}" height="${H4 - m4.b - m4.t}" fill="transparent" data-dica-titulo="${attr(CLAB10[comp] ?? comp)}: ${attr(rotuloPeriodo2(l3.periodo))} \xF7 2022" data-dica-valor="mediana ${attr(formatar(l3.mediana, 2))} \xB7 raz\xE3o dos totais ${attr(formatar(l3.razao_total, 2))}" data-dica-faixa="${attr(formatar(l3.p5, 2))} a ${attr(formatar(l3.p95, 2))} (p5\u2013p95)" data-dica-base="${attr(formatar(l3.n_hexagonos, 0))} hex\xE1gonos"/>`
+    ).join("")}
+        ${linhas.map((l3, i3) => `<text x="${x5(l3.periodo) + x5.bandwidth() / 2}" y="${H4 - 6}" text-anchor="middle" font-size="9" transform="${linhas.length > 4 ? `rotate(-30, ${x5(l3.periodo) + x5.bandwidth() / 2}, ${H4 - 6})` : ""}">${rotuloPeriodo2(l3.periodo)}</text>`).join("")}
+      </svg>`;
+    return `<div class="mini"><header class="graf-cab"><h4>${CLAB10[comp] ?? comp}</h4></header><div class="grafico-dica">Ponto = mediana da raz\xE3o (ano \xF7 2022) do total por hex\xE1gono; haste = p5\u2013p95; linha pontilhada = sem mudan\xE7a (raz\xE3o 1). Passe o mouse numa coluna para ver os valores.</div>${svg}</div>`;
+  }).join("");
+  instalarAjudas(el2);
+  ligarDicaPorAtributos(el2);
+}
+function renderizarAchados(el2, achados) {
+  const grupos = achadosPublicos(achados);
+  el2.innerHTML = grupos.map(
+    (g5) => `<div class="achados-grupo"><h3>${g5.situacao}</h3>${g5.itens.map((a5) => `<div class="achado-item">${a5.texto}<div class="efeito">${a5.efeito}</div></div>`).join("")}</div>`
+  ).join("");
+}
+async function iniciarConfiabilidade() {
+  const painel = $6("pane-confiabilidade");
+  if (!painel) return;
+  const catalogo = await carregarJSON(".", "catalogo.json");
+  const { edicao } = escolherDominioEEdicao(catalogo);
+  const [manifesto, qualidade, modelo, consistencia, achados, totais, referenciaFjp] = await Promise.all([
+    carregarJSON(edicao.origem, "manifesto.json"),
+    carregarJSON(edicao.origem, "qualidade.json"),
+    carregarJSON(edicao.origem, "modelo.json"),
+    carregarJSON(edicao.origem, "consistencia.json"),
+    carregarJSON(edicao.origem, "achados.json"),
+    carregarJSON(edicao.origem, "totais.json"),
+    carregarJSON(edicao.origem, "referencia_fjp.json")
+  ]);
+  renderizarFjp($6("f3-fjp"), referenciaFjp, { titulo: "sub" });
+  renderizarPonte($6("f3-ponte-tabela"), qualidade.ponte);
+  renderizarFontes($6("f3-fontes-timeline"), manifesto);
+  renderizarSigilo($6("f3-sigilo-cartoes"), qualidade.sigilo);
+  renderizarCnefe($6("f3-cnefe-cartoes"), qualidade.cnefe);
+  renderizarAps($6("f3-aps-cartoes"), qualidade.aps);
+  renderizarHeatmap($6("f3-heatmap"), consistencia.spearman, manifesto, modelo);
+  renderizarRazoes($6("f3-razoes"), consistencia.razoes, manifesto);
+  renderizarAchados($6("f3-achados"), achados);
+  renderizarOqueFalta($6("f3-oquefalta"), qualidade, manifesto, modelo);
+  const comAnalises = temAnalises(manifesto);
+  if (comAnalises) {
+    SECOES_VEREDITOS.push(SECAO_CADUNICO);
+    document.querySelector(`.nav-lateral a[href$="#${SECAO_CADUNICO}"]`)?.removeAttribute("hidden");
+  } else {
+    $6(SECAO_CADUNICO)?.remove();
+  }
+  const { veredictoPergunta1Cels, veredictoPergunta2Cels, veredictoPergunta3Cels } = renderizarVereditos($6("f3-grade-vereditos"), {
+    qualidade,
+    referenciaFjp,
+    modelo,
+    manifesto,
+    totais,
+    achados
+  });
+  $6("f3-resposta-1").textContent = fraseResposta(veredictoPergunta1Cels, "Batem");
+  $6("f3-resposta-2").textContent = fraseResposta(veredictoPergunta2Cels, "Lugar certo");
+  $6("f3-resposta-3").textContent = fraseResposta(veredictoPergunta3Cels, "Compar\xE1vel");
+  $6("f3-resposta-4").textContent = `${veredictoPergunta4(achados).numero} achado(s) p\xFAblico(s) registrado(s).`;
+  instalarAjudas(painel);
+  ligarDicaPorAtributos(painel);
+  ligarNavegacaoSecoes();
+  const segComp = $6("f3-seg-comp");
+  function atualizarModelo(componente) {
+    segComp.querySelectorAll("button").forEach((b12) => b12.setAttribute("aria-pressed", String(b12.dataset.v === componente)));
+    renderizarModelo($6("f3-modelo-blocos"), modelo[componente]);
+  }
+  segComp.querySelectorAll("button").forEach((b12) => b12.onclick = () => atualizarModelo(b12.dataset.v));
+  atualizarModelo("coabitacao");
+  if (comAnalises) {
+    try {
+      const [pacote, analises] = await Promise.all([carregarPacoteCompleto(edicao.origem), carregarAnalises(edicao.origem, manifesto)]);
+      renderizarComparacaoCadunico($6("f3-cadunico"), { analises, linhas: pacote.linhas, apMap: pacote.ap, manifesto });
+      painel.dataset.analises = "prontas";
+    } catch (erro) {
+      console.warn("a compara\xE7\xE3o com o Cadastro \xDAnico n\xE3o carregou", erro);
+      $6("f3-cadunico").innerHTML = `<p class="empty">N\xE3o foi poss\xEDvel carregar a compara\xE7\xE3o.</p>`;
+    }
+  }
 }
 
 // src/js/util/yamlSimples.js
@@ -109376,11 +109696,11 @@ async function renderizarRastreio(el2, manifesto, edicaoOrigem, versaoSite) {
   if (falhas) el2.querySelector("#met-rastreio-dobra").open = true;
 }
 function montarInternaHtml(modelo) {
-  const cartoes = COMPONENTES_MODELO2.map((c3) => {
+  const cartoes = COMPONENTES_MODELO.map((c3) => {
     const interno = modelo[c3]?.interno;
-    if (!interno) return `<div class="cartao-f3"><div class="k">${CLAB9[c3]}</div><div class="sub">sem dados internos registrados</div></div>`;
+    if (!interno) return `<div class="cartao-f3"><div class="k">${CLAB6[c3]}</div><div class="sub">sem dados internos registrados</div></div>`;
     const itens = Object.entries(interno).map(([k5, v4]) => `<span class="pill info">${k5}: ${typeof v4 === "number" ? formatar(v4, 2) : v4}</span>`).join("");
-    return `<div class="cartao-f3"><div class="k">${CLAB9[c3]}</div><div class="pills">${itens}</div></div>`;
+    return `<div class="cartao-f3"><div class="k">${CLAB6[c3]}</div><div class="pills">${itens}</div></div>`;
   }).join("");
   return `<div class="aviso-interno">Aten\xE7\xE3o: desfecho interno, n\xE3o publicado.</div><div class="cartoes-f3">${cartoes}</div>`;
 }
@@ -109441,7 +109761,7 @@ function montarModeloCidadesHtml(resumo, componenteAtivo = componentesComPeso(re
   const linhasTreino = treino.map((t5) => {
     const desenho = t5.usado ? `${escapar(t5.desenho)}: ${fmtInt(t5.nVariaveis)} vari\xE1veis${t5.nContinuas ? `, ${fmtInt(t5.nContinuas)} delas do territ\xF3rio` : ""}` : `<b>sem modelo</b> (vale a taxa \xFAnica). Testado: ${escapar(t5.desenho)}. Motivo: ${escapar(t5.motivo)}`;
     const motor = t5.motor ? `${escapar(String(t5.motor).toUpperCase())}${t5.versao ? ` ${escapar(t5.versao)}` : ""}` : "\u2014";
-    return `<tr data-componente="${t5.componente}" data-cidade="${escapar(t5.cidadeId)}"><th scope="row">${CLAB9[t5.componente]}</th><td>${escapar(t5.cidade)}</td><td>${desenho}</td><td class="num">${fmtInt(t5.domicilios)}</td><td class="num">${fmtInt(t5.areas)}</td><td class="num">${fmtInt(t5.dobras)}</td><td>${motor}</td></tr>`;
+    return `<tr data-componente="${t5.componente}" data-cidade="${escapar(t5.cidadeId)}"><th scope="row">${CLAB6[t5.componente]}</th><td>${escapar(t5.cidade)}</td><td>${desenho}</td><td class="num">${fmtInt(t5.domicilios)}</td><td class="num">${fmtInt(t5.areas)}</td><td class="num">${fmtInt(t5.dobras)}</td><td>${motor}</td></tr>`;
   }).join("");
   const tabelaTreino = `<div class="tabela-rolavel"><table class="ponte" id="met-modelo-treino"><thead><tr><th>Componente</th><th>Cidade</th><th>Desenho usado</th><th>Domic\xEDlios da amostra no treino</th><th>\xC1reas de pondera\xE7\xE3o</th><th>Partes da valida\xE7\xE3o</th><th>Motor e vers\xE3o</th></tr></thead><tbody>${linhasTreino}</tbody></table></div>`;
   const celula = (v4) => v4 == null ? `<td class="num vazio">\u2014</td>` : `<td class="num"><span class="peso-barra" style="--w:${Math.max(0, Math.min(100, v4)).toFixed(1)}%"></span>${v4 < 0.1 ? "< 0,1" : formatar(v4, 1)}%</td>`;
@@ -109454,7 +109774,7 @@ function montarModeloCidadesHtml(resumo, componenteAtivo = componentesComPeso(re
   const linhasPeso = variaveis.map((v4) => `<tr data-variavel="${escapar(v4.variavel)}"${v4.territorio ? ' class="territorio"' : ""}><th scope="row">${resumo.curvasLiberadas ? `<button type="button" class="link-curva" data-variavel="${escapar(v4.variavel)}" aria-haspopup="dialog" title="Ver a curva">${escapar(v4.rotulo)}</button>` : escapar(v4.rotulo)}${v4.territorio ? ` <span class="sub">(territ\xF3rio)</span>` : ""}</th>${colunas.map((c3) => celula(v4.pesos[c3.id])).join("")}</tr>`).join("");
   const linhaSoma = temTerritorio ? `<tr class="soma-territorio"><th scope="row">territ\xF3rio, soma</th>${colunas.map((c3) => celula(somaTerritorio[c3.id])).join("")}</tr>` : "";
   const comps = componentesComPeso(resumo);
-  const seletor = `<div class="seg" role="group" aria-label="Componente do peso das vari\xE1veis" id="met-modelo-comp">${comps.map((c3) => `<button type="button" data-v="${c3}" aria-pressed="${c3 === componenteAtivo}">${CLAB9[c3]}</button>`).join("")}</div>`;
+  const seletor = `<div class="seg" role="group" aria-label="Componente do peso das vari\xE1veis" id="met-modelo-comp">${comps.map((c3) => `<button type="button" data-v="${c3}" aria-pressed="${c3 === componenteAtivo}">${CLAB6[c3]}</button>`).join("")}</div>`;
   const tabelaPesos = colunas.length ? `<div class="tabela-rolavel"><table class="ponte tabela-pesos" id="met-modelo-pesos" data-componente="${componenteAtivo}"><thead><tr><th scope="col">Vari\xE1vel${resumo.curvasLiberadas ? ' <span class="sub">(clique para ver a curva)</span>' : ""}</th>${colunas.map((c3) => `<th scope="col">${escapar(c3.cidade)}</th>`).join("")}</tr></thead><tbody>${linhasPeso}${linhaSoma}</tbody></table></div>` : `<p class="empty">Nenhum componente usa modelo.</p>`;
   const avisos = [];
   if (componenteAtivo === "onus") avisos.push(
@@ -109463,7 +109783,7 @@ function montarModeloCidadesHtml(resumo, componenteAtivo = componentesComPeso(re
   for (const componente of [componenteAtivo]) {
     const usados = treino.filter((t5) => t5.componente === componente && t5.usado);
     if (usados.length > 1 && new Set(usados.map((t5) => t5.nVariaveis)).size > 1) {
-      avisos.push(`Os pesos n\xE3o se comparam direto entre cidades quando as vari\xE1veis diferem: ${CLAB9[componente].toLowerCase()} usa ${usados.map((t5) => `${fmtInt(t5.nVariaveis)} em ${escapar(t5.cidade)}`).join(" e ")}. Uma vari\xE1vel a mais divide o peso com as outras.`);
+      avisos.push(`Os pesos n\xE3o se comparam direto entre cidades quando as vari\xE1veis diferem: ${CLAB6[componente].toLowerCase()} usa ${usados.map((t5) => `${fmtInt(t5.nVariaveis)} em ${escapar(t5.cidade)}`).join(" e ")}. Uma vari\xE1vel a mais divide o peso com as outras.`);
     }
   }
   avisos.push("Peso n\xE3o \xE9 causa: diz quanto o modelo usa a vari\xE1vel para separar os domic\xEDlios com d\xE9ficit dos sem d\xE9ficit, n\xE3o que ela provoque o d\xE9ficit.");
@@ -109522,7 +109842,7 @@ function dataVersao(v4) {
 function abrirCurva(dados, origem) {
   const fundo = $7("met-curva-backdrop");
   if (!fundo) return;
-  $7("met-curva-titulo").textContent = `${dados.rotulo}: ${CLAB9[dados.componente].toLowerCase()}`;
+  $7("met-curva-titulo").textContent = `${dados.rotulo}: ${CLAB6[dados.componente].toLowerCase()}`;
   const notas = [
     dados.continua ? "No territ\xF3rio, o valor \xE9 a m\xE9dia da \xE1rea de pondera\xE7\xE3o (AP); todos os hex\xE1gonos da AP recebem o mesmo ponto da curva." : 'Categoria com "sem curva" numa cidade: pouca amostra ali (escondida por sigilo) ou categoria que n\xE3o existe naquele modelo.',
     ...dados.continua ? [] : dados.prefixo ? [`Todas as categorias come\xE7am por "${dados.prefixo}"; passe o mouse ou toque na linha para ler o nome inteiro.`] : [],
@@ -109563,7 +109883,7 @@ async function iniciarMetodologia() {
   ajustarQuadroQualidade(manifesto);
   await Promise.all([renderizarTextosAnalises(manifesto, edicao.origem), renderizarModeloCidades($7("met-modelo-cidades"), catalogo)]);
   if (["#medidas-de-qualidade", "#agrupamentos", "#cadastro-unico", "#modelo-em-cada-cidade"].includes(window.location.hash)) $7(window.location.hash.slice(1))?.scrollIntoView();
-  await renderizarRastreio($7("met-rastreio"), manifesto, edicao.origem, "96cd151d111b4295ba8933abd52f631c48c25d36");
+  await renderizarRastreio($7("met-rastreio"), manifesto, edicao.origem, "b7157eac2c03c6f590dce40f9b0e16fd88c5fa1d");
   renderizarInterna($7("met-interna"), modelo);
 }
 

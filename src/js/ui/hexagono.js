@@ -97,7 +97,7 @@ function blocoQualidade(linha, estado) {
  * @param {Map} apMap
  * @param {object} manifesto
  */
-export function renderizarHexagono(el, estado, linhas, apMap, manifesto, totais, { comunidades = null, analises = null, enderecoComparacao = null } = {}) {
+export function renderizarHexagono(el, estado, linhas, apMap, manifesto, totais, { comunidades = null, analises = null, enderecoComparacao = null, abrirFicha = null } = {}) {
   const linha = estado.selecionado ? linhas.get(estado.selecionado) : null;
   if (!linha) {
     el.innerHTML = `<h2>Hexágono</h2><p class="empty">Clique num hexágono do mapa ou do ranking para ver a estimativa, a faixa, as marcas e a conta da área de ponderação (AP).</p>`;
@@ -129,6 +129,7 @@ export function renderizarHexagono(el, estado, linhas, apMap, manifesto, totais,
 
   el.innerHTML = `<h2>Hexágono <span class="num" style="font-family:var(--body);font-size:12px;color:var(--muted)">${linha.h3}</span></h2>
    <div class="pills">${pills.join("")}</div>
+   ${abrirFicha ? `<p class="acao-ficha"><button type="button" class="botao-ficha" id="f1-ver-ficha">Ver ficha do hexágono</button><span class="sub"> a conta de 2022, do modelo ao mapa, e o que cada variável somou</span></p>` : ""}
    <dl class="num"><dt>Área de ponderação (AP)</dt><dd>${ap?.ap_nome ?? linha.apCod}</dd><dt>Município</dt><dd>${linha.municipioNome}</dd><dt>Domicílios em ${periodoRotulo}</dt><dd>${
     dom == null ? "sigilo" : formatar(dom, 1)
   }</dd>${pesoHtml}</dl>
@@ -154,4 +155,6 @@ export function renderizarHexagono(el, estado, linhas, apMap, manifesto, totais,
    }`;
   instalarAjudas(el);
   ligarDicaPorAtributos(el);
+  const botao = el.querySelector("#f1-ver-ficha");
+  if (botao) botao.onclick = () => abrirFicha(linha.h3, botao);
 }
