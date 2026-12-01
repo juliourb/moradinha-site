@@ -335,6 +335,19 @@ export function dadosCurva(cidades, componente, variavel) {
   const series = [];
   let continua = false;
   let rotulo = variavel;
+  // Nome de cada categoria (categorias.json, contrato 1.5): o primeiro que
+  // aparecer entre as cidades; sem o arquivo, fica o código.
+  const nomes = new Map();
+  let unidade = null;
+  let versao = null;
+  for (const c of cidades) {
+    for (const l of c.categorias ?? []) {
+      if (l.variavel !== variavel) continue;
+      if (!nomes.has(l.rotulo) && String(l.nome ?? "").trim()) nomes.set(l.rotulo, String(l.nome).trim());
+      unidade ??= l.unidade ?? null;
+      if (l.origem === "ibge") versao ??= l.dicionario_versao ?? null;
+    }
+  }
   for (const c of cidades) {
     const m = c.modelo?.[componente];
     if (!m?.usado) continue;
@@ -358,5 +371,34 @@ export function dadosCurva(cidades, componente, variavel) {
     for (const s of series) for (const p of s.pontos) if (!ordem.has(p.rotulo) || p.nivel < ordem.get(p.rotulo)) ordem.set(p.rotulo, p.nivel);
     categorias.push(...[...ordem.entries()].sort((a, b) => a[1] - b[1]).map(([r]) => r));
   }
-  return { componente, variavel, rotulo, continua, series, categorias };
+  const { prefixo, curtos } = nomesCurtos(categorias.map((r) => nomes.get(r)).filter(Boolean));
+  const nomeCategoria = Object.fromEntries(
+    categorias.map((r) => {
+      const nome = nomes.get(r) ?? null;
+      return [r, { nome, curto: nome ? curtos.get(nome) ?? nome : r }];
+    })
+  );
+  return { componente, variavel, rotulo, continua, series, categorias, nomeCategoria, prefixo, unidade, versao };
+}
+
+/**
+ * Tira dos nomes das categorias o começo que todos repetem (o dicionário do
+ * IBGE escreve "Domicílios ..., Tipo de espécie é casa", "... é apartamento"),
+ * cortando numa fronteira de palavra. Com menos de dois nomes, ou começo comum
+ * curto, não corta.
+ */
+export function nomesCurtos(nomes) {
+  const unicos = [...new Set(nomes)];
+  const curtos = new Map(unicos.map((n) => [n, n]));
+  if (unicos.length < 2) return { prefixo: "", curtos };
+  let k = 0;
+  const menor = Math.min(...unicos.map((n) => n.length));
+  while (k < menor && unicos.every((n) => n[k] === unicos[0][k])) k++;
+  let corte = unicos[0].slice(0, k).lastIndexOf(" ") + 1;
+  if (corte < 12) return { prefixo: "", curtos };
+  // nenhum nome pode ficar vazio
+  if (unicos.some((n) => !n.slice(corte).trim())) return { prefixo: "", curtos };
+  const prefixo = unicos[0].slice(0, corte).trim();
+  for (const n of unicos) curtos.set(n, n.slice(corte).trim());
+  return { prefixo, curtos };
 }

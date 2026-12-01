@@ -4,7 +4,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { resumoModeloCidades, nomeDesenho, dadosCurva, limitesFaixa } from "../../src/js/dados/metodologia.js";
+import { resumoModeloCidades, nomeDesenho, dadosCurva, limitesFaixa, nomesCurtos } from "../../src/js/dados/metodologia.js";
+import { rotuloCategoria } from "../../src/js/graficos/curvaModelo.js";
 import { montarModeloCidadesHtml } from "../../src/js/metodologia.js";
 
 const ler = (d) => JSON.parse(readFileSync(join(process.cwd(), "pacotes", d, "a416a54", "modelo.json"), "utf8"));
@@ -105,5 +106,36 @@ describe("curva de uma variável", () => {
     expect(d.series).toHaveLength(1);
     expect(d.series[0].pontos[0].a).toBe(-Infinity);
     expect(Number.isFinite(d.series[0].pontos[0].b)).toBe(true);
+  });
+});
+
+describe("nomes das categorias (contrato 1.5)", () => {
+  const IBGE = (rotulo, fim) => ({ variavel: "d0200", rotulo, nome: `Domicílios Particulares Permanentes Ocupados, Tipo de espécie é ${fim}`, origem: "ibge", dicionario_versao: "20261113" });
+  const comNomes = [
+    { ...CIDADES[0], categorias: [IBGE("V00047", "casa"), IBGE("V00048", "casa de vila ou em condomínio")] },
+    { ...CIDADES[1], categorias: [IBGE("V00047", "casa"), IBGE("V00052", "habitação em casa de cômodos ou cortiço"),
+      { variavel: "luz_allangle", rotulo: "x", nome: "luz noturna", origem: "projeto", dicionario_versao: null, unidade: "nW/(cm²·sr)" }] },
+  ];
+  it("tira o começo que todos os nomes repetem, em fronteira de palavra", () => {
+    const { prefixo, curtos } = nomesCurtos(["Tipo de espécie é casa", "Tipo de espécie é apartamento"]);
+    expect(prefixo).toBe("Tipo de espécie é");
+    expect(curtos.get("Tipo de espécie é casa")).toBe("casa");
+    expect(nomesCurtos(["só um nome qualquer"]).prefixo).toBe("");
+    expect(nomesCurtos(["casa grande", "casa pequena"]).prefixo).toBe("");
+  });
+  it("curva usa o nome de qualquer cidade; sem nome, fica o código", () => {
+    const d = dadosCurva(comNomes, "coabitacao", "d0200");
+    expect(d.versao).toBe("20261113");
+    expect(d.prefixo).toBe("Domicílios Particulares Permanentes Ocupados, Tipo de espécie é");
+    expect(d.nomeCategoria.V00047.curto).toBe("casa");
+    expect(d.nomeCategoria.V00052.curto).toBe("habitação em casa de cômodos ou cortiço");
+    const semNome = d.categorias.find((c) => !d.nomeCategoria[c].nome);
+    if (semNome) expect(rotuloCategoria(d, semNome)).toEqual({ eixo: semNome, inteiro: semNome });
+    expect(rotuloCategoria(d, "V00047").inteiro).toBe("Domicílios Particulares Permanentes Ocupados, Tipo de espécie é casa (V00047)");
+    expect(rotuloCategoria(d, "V00052").eixo.length).toBeLessThanOrEqual(38);
+  });
+  it("contínua: unidade do categorias.json", () => {
+    expect(dadosCurva(comNomes, "onus", "luz_allangle").unidade).toBe("nW/(cm²·sr)");
+    expect(dadosCurva(CIDADES, "onus", "luz_allangle").unidade).toBeNull();
   });
 });

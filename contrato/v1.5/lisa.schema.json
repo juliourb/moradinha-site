@@ -1,0 +1,255 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "lisa.json",
+  "type": "object",
+  "required": [
+    "parametros",
+    "mapas",
+    "cidade"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "parametros": {
+      "type": "object",
+      "required": [
+        "permutacoes",
+        "semente",
+        "q",
+        "min_domicilios",
+        "vizinhanca",
+        "correcao"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "permutacoes": {
+          "type": "integer"
+        },
+        "semente": {
+          "type": "integer"
+        },
+        "q": {
+          "type": "number"
+        },
+        "min_domicilios": {
+          "type": "number"
+        },
+        "vizinhanca": {
+          "type": "string"
+        },
+        "correcao": {
+          "type": "string"
+        }
+      }
+    },
+    "mapas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "componente",
+          "medida",
+          "periodo",
+          "n_testados",
+          "n_fora",
+          "media",
+          "p_corte",
+          "contagem",
+          "altos",
+          "baixos",
+          "periodo_referencia",
+          "frac_ja_marcados_referencia",
+          "mesmos_lugares_referencia"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "componente": {
+            "enum": [
+              "total",
+              "coabitacao",
+              "onus",
+              "precariedade"
+            ]
+          },
+          "medida": {
+            "enum": [
+              "absoluto",
+              "relativo"
+            ]
+          },
+          "periodo": {
+            "type": "string"
+          },
+          "n_testados": {
+            "type": "integer"
+          },
+          "n_fora": {
+            "type": "integer"
+          },
+          "media": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "p_corte": {
+            "type": "number"
+          },
+          "contagem": {
+            "type": "object",
+            "required": [
+              "alto_alto",
+              "baixo_baixo",
+              "alto_baixo",
+              "baixo_alto",
+              "sem_marca",
+              "fora"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "alto_alto": {
+                "type": "integer"
+              },
+              "baixo_baixo": {
+                "type": "integer"
+              },
+              "alto_baixo": {
+                "type": "integer"
+              },
+              "baixo_alto": {
+                "type": "integer"
+              },
+              "sem_marca": {
+                "type": "integer"
+              },
+              "fora": {
+                "type": "integer"
+              }
+            }
+          },
+          "altos": {
+            "type": "object",
+            "required": [
+              "n_grupos",
+              "n_hex",
+              "domicilios",
+              "absoluto",
+              "frac_domicilios",
+              "frac_deficit"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "n_grupos": {
+                "type": "integer"
+              },
+              "n_hex": {
+                "type": "integer"
+              },
+              "domicilios": {
+                "type": "number"
+              },
+              "absoluto": {
+                "type": "number"
+              },
+              "frac_domicilios": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "frac_deficit": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          },
+          "baixos": {
+            "type": "object",
+            "required": [
+              "n_grupos",
+              "n_hex",
+              "domicilios",
+              "absoluto",
+              "frac_domicilios",
+              "frac_deficit"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "n_grupos": {
+                "type": "integer"
+              },
+              "n_hex": {
+                "type": "integer"
+              },
+              "domicilios": {
+                "type": "number"
+              },
+              "absoluto": {
+                "type": "number"
+              },
+              "frac_domicilios": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "frac_deficit": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          },
+          "periodo_referencia": {
+            "type": "string"
+          },
+          "frac_ja_marcados_referencia": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "mesmos_lugares_referencia": {
+            "type": "boolean"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "cidade": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "periodo",
+          "componente",
+          "domicilios",
+          "absoluto"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "periodo": {
+            "type": "string"
+          },
+          "componente": {
+            "enum": [
+              "total",
+              "coabitacao",
+              "onus",
+              "precariedade"
+            ]
+          },
+          "domicilios": {
+            "type": "number"
+          },
+          "absoluto": {
+            "type": "number"
+          }
+        }
+      },
+      "minItems": 1
+    }
+  }
+}

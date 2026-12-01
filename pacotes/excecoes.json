@@ -13,6 +13,7 @@
     { "conjunto_id": "al_rm_maceio", "edicao": "ficticio12", "motivo": "Pacote 1.2 de teste: agrupamentos calculados sobre Maceió e Cadastro Único INVENTADO (testes das telas)." },
     { "conjunto_id": "al_rm_maceio", "edicao": "ficticio13", "motivo": "Pacote 1.3 de teste: o ficticio12 com domicílios por setor INVENTADOS (testes da diferença CadÚnico)." },
     { "conjunto_id": "al_rm_maceio", "edicao": "ficticio14", "motivo": "Pacote 1.4 de teste: o ficticio13 com a previsão do modelo por área INVENTADA (testes do ajuste da área)." },
+    { "conjunto_id": "al_rm_maceio", "edicao": "ficticio15", "motivo": "Pacote 1.5 de teste: o ficticio14 com nomes de categoria e ponto de partida INVENTADOS (testes dos nomes nas curvas)." },
     { "conjunto_id": "teste_pequeno", "motivo": "Domínio fictício de 20 hexágonos (testes)." },
     { "conjunto_id": "teste_sp", "motivo": "Domínio fictício no formato de São Paulo: 1 município, 332 APs, sem recortes (testes e preparação do S1)." }
   ]

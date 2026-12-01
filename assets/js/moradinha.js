@@ -108858,6 +108858,17 @@ function dadosCurva(cidades, componente, variavel) {
   const series = [];
   let continua = false;
   let rotulo2 = variavel;
+  const nomes = /* @__PURE__ */ new Map();
+  let unidade = null;
+  let versao = null;
+  for (const c3 of cidades) {
+    for (const l3 of c3.categorias ?? []) {
+      if (l3.variavel !== variavel) continue;
+      if (!nomes.has(l3.rotulo) && String(l3.nome ?? "").trim()) nomes.set(l3.rotulo, String(l3.nome).trim());
+      unidade ??= l3.unidade ?? null;
+      if (l3.origem === "ibge") versao ??= l3.dicionario_versao ?? null;
+    }
+  }
   for (const c3 of cidades) {
     const m4 = c3.modelo?.[componente];
     if (!m4?.usado) continue;
@@ -108878,7 +108889,28 @@ function dadosCurva(cidades, componente, variavel) {
     for (const s4 of series) for (const p4 of s4.pontos) if (!ordem.has(p4.rotulo) || p4.nivel < ordem.get(p4.rotulo)) ordem.set(p4.rotulo, p4.nivel);
     categorias.push(...[...ordem.entries()].sort((a5, b12) => a5[1] - b12[1]).map(([r3]) => r3));
   }
-  return { componente, variavel, rotulo: rotulo2, continua, series, categorias };
+  const { prefixo, curtos } = nomesCurtos(categorias.map((r3) => nomes.get(r3)).filter(Boolean));
+  const nomeCategoria = Object.fromEntries(
+    categorias.map((r3) => {
+      const nome = nomes.get(r3) ?? null;
+      return [r3, { nome, curto: nome ? curtos.get(nome) ?? nome : r3 }];
+    })
+  );
+  return { componente, variavel, rotulo: rotulo2, continua, series, categorias, nomeCategoria, prefixo, unidade, versao };
+}
+function nomesCurtos(nomes) {
+  const unicos = [...new Set(nomes)];
+  const curtos = new Map(unicos.map((n3) => [n3, n3]));
+  if (unicos.length < 2) return { prefixo: "", curtos };
+  let k5 = 0;
+  const menor = Math.min(...unicos.map((n3) => n3.length));
+  while (k5 < menor && unicos.every((n3) => n3[k5] === unicos[0][k5])) k5++;
+  let corte = unicos[0].slice(0, k5).lastIndexOf(" ") + 1;
+  if (corte < 12) return { prefixo: "", curtos };
+  if (unicos.some((n3) => !n3.slice(corte).trim())) return { prefixo: "", curtos };
+  const prefixo = unicos[0].slice(0, corte).trim();
+  for (const n3 of unicos) curtos.set(n3, n3.slice(corte).trim());
+  return { prefixo, curtos };
 }
 
 // src/js/graficos/curvaModelo.js
@@ -108900,10 +108932,19 @@ function desenharCurva(el2, dados) {
   if (dados.continua) desenharContinua(el2, dados, W4);
   else desenharCategorias(el2, dados, W4);
 }
+function rotuloCategoria(dados, cat) {
+  const n3 = dados.nomeCategoria?.[cat];
+  const curto = n3?.curto ?? cat;
+  return {
+    eixo: curto.length > 38 ? `${curto.slice(0, 37).trimEnd()}\u2026` : curto,
+    inteiro: n3?.nome ? `${n3.nome} (${cat})` : cat
+  };
+}
 function desenharCategorias(el2, dados, W4) {
   const n3 = dados.series.length;
   const alturaLinha = n3 * 12 + 10;
-  const m4 = { t: 8, r: 56, b: 28, l: 150 };
+  const maiorRotulo = max(dados.categorias, (c3) => rotuloCategoria(dados, c3).eixo.length) ?? 8;
+  const m4 = { t: 8, r: 56, b: 28, l: Math.max(90, Math.min(240, 12 + 6.2 * maiorRotulo)) };
   const H4 = m4.t + m4.b + dados.categorias.length * alturaLinha;
   const todos = dados.series.flatMap((s4) => s4.pontos.map((p4) => p4.pontos));
   const lim = Math.max(0.01, max(todos, (v4) => Math.abs(v4)));
@@ -108912,7 +108953,7 @@ function desenharCategorias(el2, dados, W4) {
   const yi2 = band().domain(dados.series.map((s4) => s4.id)).range([0, y5.bandwidth()]).padding(0.08);
   const svg = create("svg").attr("viewBox", `0 0 ${W4} ${H4}`).attr("width", "100%").attr("role", "img").attr("aria-label", `Curva de ${dados.rotulo}: pontos por 100 domic\xEDlios por categoria e cidade`);
   svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H4 - m4.b})`).call(axisBottom(x5).ticks(6).tickFormat((v4) => sinal(v4)));
-  svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).tickSize(0)).call((g6) => g6.select(".domain").remove());
+  svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).tickSize(0).tickFormat((c3) => rotuloCategoria(dados, c3).eixo)).call((g6) => g6.select(".domain").remove());
   svg.append("line").attr("x1", x5(0)).attr("x2", x5(0)).attr("y1", m4.t).attr("y2", H4 - m4.b).attr("stroke", css9("--ink")).attr("stroke-width", 1);
   const linhas = dados.categorias.flatMap(
     (cat) => dados.series.map((s4, i3) => ({ cat, s: s4, i: i3, p: s4.pontos.find((q4) => q4.rotulo === cat) ?? null }))
@@ -108921,7 +108962,7 @@ function desenharCategorias(el2, dados, W4) {
   g5.selectAll("rect").data(linhas.filter((d3) => d3.p)).join("rect").attr("x", (d3) => Math.min(x5(0), x5(d3.p.pontos))).attr("width", (d3) => Math.abs(x5(d3.p.pontos) - x5(0))).attr("y", (d3) => y5(d3.cat) + yi2(d3.s.id)).attr("height", yi2.bandwidth()).attr("fill", (d3) => CORES_CIDADE[d3.i % CORES_CIDADE.length]);
   g5.selectAll("text.sem").data(linhas.filter((d3) => !d3.p)).join("text").attr("class", "sem").attr("x", x5(0) + 4).attr("y", (d3) => y5(d3.cat) + yi2(d3.s.id) + yi2.bandwidth() * 0.8).attr("font-size", 9).attr("fill", css9("--muted")).text((d3) => `${d3.s.cidade}: sem curva`);
   svg.append("g").selectAll("rect").data(dados.categorias).join("rect").attr("x", m4.l).attr("width", W4 - m4.l - m4.r).attr("y", (c3) => y5(c3)).attr("height", y5.bandwidth()).attr("fill", "transparent").call((sel) => ligarDica(sel, (c3) => htmlDica({
-    titulo: c3,
+    titulo: rotuloCategoria(dados, c3).inteiro,
     valor: dados.series.map((s4) => {
       const p4 = s4.pontos.find((q4) => q4.rotulo === c3);
       return `${s4.cidade}: ${p4 ? sinal(p4.pontos) : "sem curva"}`;
@@ -108948,7 +108989,7 @@ function desenharContinua(el2, dados, W4) {
   svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H4 - m4.b})`).call(axisBottom(x5).ticks(6).tickFormat((v4) => formatar(v4, Math.abs(x1 - x0) < 5 ? 2 : 0)));
   svg.append("g").attr("class", "axis").attr("transform", `translate(${m4.l},0)`).call(axisLeft(y5).ticks(5).tickFormat((v4) => sinal(v4)));
   svg.append("line").attr("x1", m4.l).attr("x2", W4 - m4.r).attr("y1", y5(0)).attr("y2", y5(0)).attr("stroke", css9("--ink"));
-  svg.append("text").attr("x", (m4.l + W4 - m4.r) / 2).attr("y", H4 - 4).attr("text-anchor", "middle").attr("font-size", 11).attr("fill", css9("--muted")).text(`${dados.rotulo} (m\xE9dia da \xE1rea de pondera\xE7\xE3o)`);
+  svg.append("text").attr("x", (m4.l + W4 - m4.r) / 2).attr("y", H4 - 4).attr("text-anchor", "middle").attr("font-size", 11).attr("fill", css9("--muted")).text(`${dados.rotulo} (m\xE9dia da \xE1rea de pondera\xE7\xE3o${dados.unidade ? `; ${dados.unidade}` : ""})`);
   dados.series.forEach((s4, i3) => {
     const cor = CORES_CIDADE[i3 % CORES_CIDADE.length];
     const segs = s4.pontos.map((p4) => ({ ...p4, xa: x5(Math.max(p4.a, x0)), xb: x5(Math.min(p4.b, x1)), cidade: s4.cidade }));
@@ -109447,8 +109488,12 @@ async function renderizarModeloCidades(el2, catalogo) {
     dominiosPublicos(catalogo).map(async (d3) => {
       const edicao = d3.edicoes.find((e70) => e70.padrao) ?? d3.edicoes[0];
       if (!edicao) return null;
-      const modelo = await carregarJSON(edicao.origem, "modelo.json").catch(() => null);
-      return modelo ? { id: d3.conjunto_id, nome: NOME_DOMINIO[d3.conjunto_id] ?? d3.nome, edicao: edicao.edicao, modelo } : null;
+      const [modelo, manifesto] = await Promise.all([
+        carregarJSON(edicao.origem, "modelo.json").catch(() => null),
+        carregarJSON(edicao.origem, "manifesto.json").catch(() => null)
+      ]);
+      const categorias = "categorias.json" in (manifesto?.arquivos ?? {}) ? await carregarJSON(edicao.origem, "categorias.json").catch(() => null) : null;
+      return modelo ? { id: d3.conjunto_id, nome: NOME_DOMINIO[d3.conjunto_id] ?? d3.nome, edicao: edicao.edicao, modelo, categorias } : null;
     })
   )).filter(Boolean);
   const resumo = resumoModeloCidades(cidades);
@@ -109470,13 +109515,18 @@ async function renderizarModeloCidades(el2, catalogo) {
   });
   el2.dataset.pronto = "true";
 }
+function dataVersao(v4) {
+  const m4 = String(v4).match(/^(\d{4})(\d{2})(\d{2})$/);
+  return m4 ? `${m4[3]}/${m4[2]}/${m4[1]}` : String(v4);
+}
 function abrirCurva(dados, origem) {
   const fundo = $7("met-curva-backdrop");
   if (!fundo) return;
   $7("met-curva-titulo").textContent = `${dados.rotulo}: ${CLAB9[dados.componente].toLowerCase()}`;
   const notas = [
     dados.continua ? "No territ\xF3rio, o valor \xE9 a m\xE9dia da \xE1rea de pondera\xE7\xE3o (AP); todos os hex\xE1gonos da AP recebem o mesmo ponto da curva." : 'Categoria com "sem curva" numa cidade: pouca amostra ali (escondida por sigilo) ou categoria que n\xE3o existe naquele modelo.',
-    "Por enquanto as categorias aparecem com o c\xF3digo do dicion\xE1rio do IBGE; os nomes entram na pr\xF3xima edi\xE7\xE3o do pacote."
+    ...dados.continua ? [] : dados.prefixo ? [`Todas as categorias come\xE7am por "${dados.prefixo}"; passe o mouse ou toque na linha para ler o nome inteiro.`] : [],
+    ...dados.continua ? [] : dados.versao ? [`Nomes do dicion\xE1rio do IBGE dos dados por setor (vers\xE3o de ${dataVersao(dados.versao)}); na caixa do nome inteiro, o c\xF3digo da categoria vem entre par\xEAnteses.`] : Object.values(dados.nomeCategoria ?? {}).some((n3) => n3.nome) ? [] : ["As categorias aparecem com o c\xF3digo do dicion\xE1rio do IBGE."]
   ];
   $7("met-curva-nota").innerHTML = notas.map((n3) => `<span>${n3}</span>`).join(" ");
   fundo.removeAttribute("hidden");
@@ -109513,7 +109563,7 @@ async function iniciarMetodologia() {
   ajustarQuadroQualidade(manifesto);
   await Promise.all([renderizarTextosAnalises(manifesto, edicao.origem), renderizarModeloCidades($7("met-modelo-cidades"), catalogo)]);
   if (["#medidas-de-qualidade", "#agrupamentos", "#cadastro-unico", "#modelo-em-cada-cidade"].includes(window.location.hash)) $7(window.location.hash.slice(1))?.scrollIntoView();
-  await renderizarRastreio($7("met-rastreio"), manifesto, edicao.origem, "6bb5155ae4d3b571d80dd71ff5721cebf1197c6b");
+  await renderizarRastreio($7("met-rastreio"), manifesto, edicao.origem, "96cd151d111b4295ba8933abd52f631c48c25d36");
   renderizarInterna($7("met-interna"), modelo);
 }
 
