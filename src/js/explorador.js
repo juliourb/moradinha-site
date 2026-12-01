@@ -20,6 +20,9 @@ import { ligarAmpliar } from "./ui/ampliar.js";
 import { urlDaPaginaIrma } from "./util/endereco.js";
 import { renderizarResposta } from "./ui/resposta.js";
 import { renderizarHexagono } from "./ui/hexagono.js";
+import { abrirFicha } from "./ui/ficha.js";
+import { temFicha } from "./dados/ficha.js";
+import { NOME_DOMINIO } from "./ui/diferenca.js";
 import { renderizarHistograma, renderizarRanking, renderizarSerie, renderizarCaixas, renderizarCorrelacao } from "./graficos/deficit.js";
 import { renderizarHistogramaQualidade, renderizarDispersao, renderizarComposicao, renderizarEstoque, quadranteAtivo } from "./graficos/qualidade.js";
 
@@ -47,6 +50,15 @@ export async function iniciarExplorador() {
   const modelo = await carregarJSON(edicao.origem, "modelo.json").catch(() => null);
   ap.componentesComModelo = lerComponentesComModelo(modelo);
   const comAjuste = temAjusteArea(ap);
+  // Ficha do hexágono (contrato 1.6): os arquivos só baixam no primeiro "Ver ficha".
+  const fichaDoHex = temFicha(manifesto)
+    ? (h3, botao) =>
+        abrirFicha({
+          h3, origem: edicao.origem, manifesto, modelo, botao,
+          cidade: { id: manifesto.conjunto_id, nome: NOME_DOMINIO[manifesto.conjunto_id] ?? manifesto.nome },
+          componente: loja.obter().componente, origemFoco: botao,
+        })
+    : null;
 
   const comAnalises = temAnalises(manifesto);
   let analises = null; // chegam depois do mapa principal
@@ -275,7 +287,7 @@ export async function iniciarExplorador() {
       });
     } else {
       renderizarResposta(elementosResposta, estado, manifesto, totais, mudarComponente);
-      renderizarHexagono(elDetail, estado, linhas, ap, manifesto, totais, { comunidades, analises, enderecoComparacao });
+      renderizarHexagono(elDetail, estado, linhas, ap, manifesto, totais, { comunidades, analises, enderecoComparacao, abrirFicha: fichaDoHex });
     }
     renderizarGraficos(estado);
     salvarLocalStorage(estado);

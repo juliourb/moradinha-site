@@ -22,6 +22,7 @@ antes da F5).
 | V2 | ajuste da área no painel do hexágono, pacote 1.4; relatório em `relatorios/V2.md`; aguarda juntar e publicar os pacotes 1.4 | 2026-11-30 | branch `ajuste-da-area` |
 | M1 | modelo no site, fase A: tema "Ajuste da área" e Metodologia "O modelo em cada cidade" (treino e pesos); relatório em `relatorios/M1.md` | 2026-11-30 | branch `modelo-no-site-a` |
 | M2 | modelo no site, fase B (site): contrato `v1.5` (`categorias.json`, máscara por domicílios, ponto de partida), regras V17–V19 e nomes das categorias no pop-up da curva; relatório em `relatorios/M2.md` | 2026-11-30 | branch `modelo-no-site-b` |
+| M3 | ficha do hexágono (fase C): contrato `v1.6` com quatro arquivos, regras V20–V23, botão "Ver ficha" com a conta de 2022, as contribuições, o perfil com a curva e os setores, e a ocultação das categorias com pouca amostra; relatório em `relatorios/M3.md` | 2026-12-01 | branch `ficha-hexagono` |
 
 ## Notas
 

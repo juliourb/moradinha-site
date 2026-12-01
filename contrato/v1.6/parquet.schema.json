@@ -1,0 +1,722 @@
+{
+  "$id": "https://moradinha/contrato/v1/parquet.schema.json",
+  "descricao": "Colunas e tipos exigidos dos arquivos Parquet do pacote (contrato v1). Tipos no vocabulário do DuckDB. nulavel=true permite NULL na coluna (campo com '?' na SPEC_00 §5.1); nulavel=false não permite.",
+  "arquivos": {
+    "hex.parquet": {
+      "grao": "hexágono × período × componente",
+      "colunas": [
+        {
+          "nome": "h3",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "periodo",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "componente",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "absoluto",
+          "tipo": "DOUBLE",
+          "nulavel": true
+        },
+        {
+          "nome": "minimo",
+          "tipo": "DOUBLE",
+          "nulavel": true
+        },
+        {
+          "nome": "maximo",
+          "tipo": "DOUBLE",
+          "nulavel": true
+        },
+        {
+          "nome": "relativo",
+          "tipo": "DOUBLE",
+          "nulavel": true
+        },
+        {
+          "nome": "marcas",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        }
+      ]
+    },
+    "hex_base.parquet": {
+      "grao": "hexágono × período",
+      "colunas": [
+        {
+          "nome": "h3",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "periodo",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "domicilios",
+          "tipo": "DOUBLE",
+          "nulavel": true
+        },
+        {
+          "nome": "qualidade",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        }
+      ]
+    },
+    "hex_qualidade.parquet": {
+      "grao": "hexágono × período",
+      "colunas": [
+        {
+          "nome": "h3",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "periodo",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "fracao_imputada",
+          "tipo": "DOUBLE",
+          "nulavel": true,
+          "descricao": "média, nos 6 blocos da ponte, da fração dos domicílios 2022 do hexágono cujo bloco foi reconstruído além da AP (residuo_municipio, residuo_conjunto ou residuo_uniforme); reconstrução dentro da AP não conta"
+        },
+        {
+          "nome": "fracao_sigilo",
+          "tipo": "DOUBLE",
+          "nulavel": true,
+          "descricao": "fração do peso da grade estatística (peso_construtor) do hexágono em setores com sigilo total"
+        },
+        {
+          "nome": "n_setores",
+          "tipo": "INTEGER",
+          "nulavel": false
+        },
+        {
+          "nome": "fonte_estoque",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "g_estoque",
+          "tipo": "DOUBLE",
+          "nulavel": true
+        },
+        {
+          "nome": "hex_novo",
+          "tipo": "BOOLEAN",
+          "nulavel": false
+        },
+        {
+          "nome": "enderecos_cnefe",
+          "tipo": "DOUBLE",
+          "nulavel": true
+        }
+      ]
+    },
+    "hex_atributos.parquet": {
+      "grao": "hexágono",
+      "colunas": [
+        {
+          "nome": "h3",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "municipio_cod",
+          "tipo": "VARCHAR",
+          "nulavel": false,
+          "descricao": "município dominante por domicílios 2022"
+        },
+        {
+          "nome": "municipio_nome",
+          "tipo": "VARCHAR",
+          "nulavel": false,
+          "descricao": "município dominante por domicílios 2022"
+        },
+        {
+          "nome": "n_municipios",
+          "tipo": "INTEGER",
+          "nulavel": false
+        },
+        {
+          "nome": "ap_cod",
+          "tipo": "VARCHAR",
+          "nulavel": false,
+          "descricao": "AP dominante por domicílios 2022"
+        },
+        {
+          "nome": "n_aps",
+          "tipo": "INTEGER",
+          "nulavel": false
+        },
+        {
+          "nome": "fcu_fracao",
+          "tipo": "DOUBLE",
+          "nulavel": false
+        },
+        {
+          "nome": "recortes",
+          "tipo": "VARCHAR",
+          "nulavel": false,
+          "descricao": "ids de manifesto.recortes separados por ';', vazio se nenhum"
+        }
+      ]
+    },
+    "contexto.parquet": {
+      "grao": "hexágono × variável × período",
+      "opcional": true,
+      "colunas": [
+        {
+          "nome": "h3",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "variavel",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "periodo",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "valor",
+          "tipo": "DOUBLE",
+          "nulavel": true
+        },
+        {
+          "nome": "unidade",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        }
+      ]
+    },
+    "ap.parquet": {
+      "grao": "AP × componente",
+      "colunas": [
+        {
+          "nome": "ap_cod",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "ap_nome",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "municipio_cod",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "tipo",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "componente",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "direta",
+          "tipo": "DOUBLE",
+          "nulavel": true
+        },
+        {
+          "nome": "direta_cv",
+          "tipo": "DOUBLE",
+          "nulavel": true
+        },
+        {
+          "nome": "direta_ic_inf",
+          "tipo": "DOUBLE",
+          "nulavel": true
+        },
+        {
+          "nome": "direta_ic_sup",
+          "tipo": "DOUBLE",
+          "nulavel": true
+        },
+        {
+          "nome": "motor_2022",
+          "tipo": "DOUBLE",
+          "nulavel": true
+        },
+        {
+          "nome": "ressalva",
+          "tipo": "BOOLEAN",
+          "nulavel": false
+        },
+        {
+          "nome": "sem_direta",
+          "tipo": "BOOLEAN",
+          "nulavel": false
+        },
+        {
+          "nome": "modelo_2022",
+          "tipo": "DOUBLE",
+          "nulavel": true,
+          "descricao": "domicílios que o modelo previu na área em 2022, antes de qualquer ajuste (no ônus, domicílios que podem ter ônus)"
+        },
+        {
+          "nome": "fator_ap",
+          "tipo": "DOUBLE",
+          "nulavel": true,
+          "descricao": "ajuste da área = direta ÷ modelo_2022; nulo onde a direta é nula"
+        },
+        {
+          "nome": "taxa_onus",
+          "tipo": "DOUBLE",
+          "nulavel": true,
+          "descricao": "só no ônus: parcela dos domicílios que podem ter ônus que de fato têm, segundo a PNADc de 2022 (0 a 1)"
+        },
+        {
+          "nome": "fator_total",
+          "tipo": "DOUBLE",
+          "nulavel": true,
+          "descricao": "ajuste ao total de 2022 do componente, igual em todas as áreas (1 na precariedade)"
+        }
+      ]
+    },
+    "lisa_hex.parquet": {
+      "grao": "hexágono × período × componente × medida",
+      "colunas": [
+        {
+          "nome": "h3",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "periodo",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "componente",
+          "tipo": "VARCHAR",
+          "nulavel": false,
+          "descricao": "total, coabitacao, onus ou precariedade"
+        },
+        {
+          "nome": "medida",
+          "tipo": "VARCHAR",
+          "nulavel": false,
+          "descricao": "absoluto ou relativo"
+        },
+        {
+          "nome": "classe",
+          "tipo": "VARCHAR",
+          "nulavel": false,
+          "descricao": "alto_alto, baixo_baixo, alto_baixo, baixo_alto, sem_marca ou fora"
+        },
+        {
+          "nome": "grupo",
+          "tipo": "INTEGER",
+          "nulavel": false,
+          "descricao": "número do grupo; 0 = nenhum"
+        },
+        {
+          "nome": "valor",
+          "tipo": "DOUBLE",
+          "nulavel": true,
+          "descricao": "valor do hexágono na medida; nulo se fora"
+        },
+        {
+          "nome": "valor_vizinhos",
+          "tipo": "DOUBLE",
+          "nulavel": true,
+          "descricao": "média dos vizinhos encostados"
+        },
+        {
+          "nome": "n_vizinhos",
+          "tipo": "INTEGER",
+          "nulavel": false
+        },
+        {
+          "nome": "p",
+          "tipo": "DOUBLE",
+          "nulavel": true,
+          "descricao": "chance de padrão igual ou mais forte por sorteio"
+        }
+      ]
+    },
+    "lisa_grupos.parquet": {
+      "grao": "grupo de um mapa × período × componente (área fixa do grupo)",
+      "colunas": [
+        {
+          "nome": "componente",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "medida",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "periodo",
+          "tipo": "VARCHAR",
+          "nulavel": false,
+          "descricao": "período do mapa que definiu o grupo"
+        },
+        {
+          "nome": "classe",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "grupo",
+          "tipo": "INTEGER",
+          "nulavel": false
+        },
+        {
+          "nome": "periodo_serie",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "componente_serie",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "n_hex",
+          "tipo": "INTEGER",
+          "nulavel": false
+        },
+        {
+          "nome": "n_com_valor",
+          "tipo": "INTEGER",
+          "nulavel": false
+        },
+        {
+          "nome": "domicilios",
+          "tipo": "DOUBLE",
+          "nulavel": true
+        },
+        {
+          "nome": "absoluto",
+          "tipo": "DOUBLE",
+          "nulavel": true
+        }
+      ]
+    },
+    "cadunico_hex.parquet": {
+      "grao": "hexágono × indicador",
+      "colunas": [
+        {
+          "nome": "h3",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "indicador",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "familias_base",
+          "tipo": "DOUBLE",
+          "nulavel": false,
+          "descricao": "famílias consideradas no denominador"
+        },
+        {
+          "nome": "familias",
+          "tipo": "DOUBLE",
+          "nulavel": true
+        },
+        {
+          "nome": "fracao",
+          "tipo": "DOUBLE",
+          "nulavel": true,
+          "descricao": "nula abaixo do mínimo de famílias"
+        },
+        {
+          "nome": "domicilios_ibge",
+          "tipo": "DOUBLE",
+          "nulavel": false,
+          "descricao": "domicílios ocupados (Censo 2022) dos setores, repartidos no hexágono"
+        },
+        {
+          "nome": "familias_taxa",
+          "tipo": "DOUBLE",
+          "nulavel": true,
+          "descricao": "famílias na situação nos setores com domicílios informados"
+        },
+        {
+          "nome": "taxa",
+          "tipo": "DOUBLE",
+          "nulavel": true,
+          "descricao": "100 × familias_taxa ÷ domicilios_ibge; nula abaixo do mínimo de famílias"
+        }
+      ]
+    },
+    "cadunico_grupos.parquet": {
+      "grao": "grupo de um mapa × indicador",
+      "colunas": [
+        {
+          "nome": "componente",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "medida",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "periodo",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "classe",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "grupo",
+          "tipo": "INTEGER",
+          "nulavel": false
+        },
+        {
+          "nome": "indicador",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "domicilios",
+          "tipo": "DOUBLE",
+          "nulavel": false
+        },
+        {
+          "nome": "familias_base",
+          "tipo": "DOUBLE",
+          "nulavel": false
+        },
+        {
+          "nome": "familias",
+          "tipo": "DOUBLE",
+          "nulavel": true
+        },
+        {
+          "nome": "fracao",
+          "tipo": "DOUBLE",
+          "nulavel": true
+        }
+      ]
+    },
+    "cadunico_areas.parquet": {
+      "grao": "área de ponderação ou domínio × indicador",
+      "colunas": [
+        {
+          "nome": "nivel",
+          "tipo": "VARCHAR",
+          "nulavel": false,
+          "descricao": "ap ou dominio"
+        },
+        {
+          "nome": "cod",
+          "tipo": "VARCHAR",
+          "nulavel": false,
+          "descricao": "ap_cod, ou dominio"
+        },
+        {
+          "nome": "indicador",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "domicilios_ibge",
+          "tipo": "DOUBLE",
+          "nulavel": false
+        },
+        {
+          "nome": "familias_base",
+          "tipo": "DOUBLE",
+          "nulavel": false
+        },
+        {
+          "nome": "familias_taxa",
+          "tipo": "DOUBLE",
+          "nulavel": true
+        },
+        {
+          "nome": "taxa",
+          "tipo": "DOUBLE",
+          "nulavel": true
+        }
+      ]
+    },
+    "ficha_conta.parquet": {
+      "grao": "hexágono × componente",
+      "colunas": [
+        {
+          "nome": "h3",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "componente",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "domicilios",
+          "tipo": "DOUBLE",
+          "nulavel": true,
+          "descricao": "domicílios 2022 do hexágono medidos (Σ dos pedaços fora de sigilo — D32); NULO quando o hexágono inteiro é sigiloso"
+        },
+        {
+          "nome": "modelo",
+          "tipo": "DOUBLE",
+          "nulavel": true,
+          "descricao": "o que o modelo põe no hexágono ANTES de qualquer ajuste (Σ taxa × domicílios dos pedaços fora de sigilo); nulo onde o hexágono não tem medição"
+        },
+        {
+          "nome": "corte",
+          "tipo": "DOUBLE",
+          "nulavel": true,
+          "descricao": "domicílios retirados pelo corte do clip [0, 1] da taxa do pedaço (Σ (taxa − taxa sem corte) × domicílios); 0 na precariedade"
+        },
+        {
+          "nome": "apos_ajuste_area",
+          "tipo": "DOUBLE",
+          "nulavel": true,
+          "descricao": "o modelo depois do fator de calibração da área de ponderação (Σ taxa × domicílios × fator da AP)"
+        },
+        {
+          "nome": "apos_parte_onus",
+          "tipo": "DOUBLE",
+          "nulavel": true,
+          "descricao": "o anterior multiplicado pela taxa de ônus de 2022 — SÓ no ônus (demais componentes = apos_ajuste_area)"
+        },
+        {
+          "nome": "teto",
+          "tipo": "DOUBLE",
+          "nulavel": true,
+          "descricao": "o repasse do teto de domicílios por pedaço (E73) visto do hexágono: estimativa pré-calibração − apos_parte_onus; 0 quando o teto não mexeu; a soma por componente no domínio é 0"
+        },
+        {
+          "nome": "fator_total",
+          "tipo": "DOUBLE",
+          "nulavel": false,
+          "descricao": "o fator de calibração do total de 2022 do componente, igual em todo o domínio (1 na precariedade)"
+        },
+        {
+          "nome": "mapa",
+          "tipo": "DOUBLE",
+          "nulavel": true,
+          "descricao": "a estimativa publicada do hexágono no ano-âncora (o absoluto 2022 do hex.parquet); = (apos_parte_onus + teto) × fator_total"
+        },
+        {
+          "nome": "oculto",
+          "tipo": "BOOLEAN",
+          "nulavel": false,
+          "descricao": "true quando o hexágono tem categoria escondida com fração nos seus pedaços (a que ficou fora das curvas por ter menos de 30 domicílios da amostra): o perfil do bloco correspondente sai e os domicílios da ficha_setores ficam NULOS"
+        }
+      ]
+    },
+    "ficha_setores.parquet": {
+      "grao": "setor censitário × hexágono (o pedaço)",
+      "colunas": [
+        {
+          "nome": "h3",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "cd_setor",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "cd_ap",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "sigilo",
+          "tipo": "BOOLEAN",
+          "nulavel": false,
+          "descricao": "o setor é sigiloso (D32) na publicação"
+        },
+        {
+          "nome": "domicilios",
+          "tipo": "DOUBLE",
+          "nulavel": true,
+          "descricao": "domicílios 2022 do pedaço (0 quando medido como zero); NULO quando o setor é sigiloso ou o hexágono é oculto"
+        }
+      ]
+    },
+    "ficha_perfil.parquet": {
+      "grao": "hexágono × par (variavel, rotulo)",
+      "colunas": [
+        {
+          "nome": "h3",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "variavel",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "rotulo",
+          "tipo": "VARCHAR",
+          "nulavel": false,
+          "descricao": "o rótulo da categoria do Censo (V0001) ou o bin publicado da contínua — só pares que existem no categorias.json"
+        },
+        {
+          "nome": "valor",
+          "tipo": "DOUBLE",
+          "nulavel": false,
+          "descricao": "categórica: a fração do bloco no hexágono (Σ domicílios do pedaço × fração do setor ÷ Σ domicílios; as frações do bloco somam 1; o par ausente entra com 0); contínua: a média da AP ponderada pelos domicílios dos pedaços com valor"
+        }
+      ]
+    },
+    "ficha_contrib.parquet": {
+      "grao": "hexágono × componente × variável",
+      "colunas": [
+        {
+          "nome": "h3",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "componente",
+          "tipo": "VARCHAR",
+          "nulavel": false
+        },
+        {
+          "nome": "variavel",
+          "tipo": "VARCHAR",
+          "nulavel": false,
+          "descricao": "uma linha por variável do ensaio do componente (INCLUSIVE as de categoria escondida — o escore agregado por variável não expõe nenhuma) e mais uma com o nome ponto_de_partida"
+        },
+        {
+          "nome": "pontos",
+          "tipo": "DOUBLE",
+          "nulavel": true,
+          "descricao": "a média ponderada pelos domicílios dos pedaços: pontos por 100 domicílios que a variável empurra na taxa sem corte (ponto_de_partida = 100 × o intercepto do ensaio, o campo ponto_de_partida do modelo.json); ponto_de_partida + Σ variáveis = 100 × (modelo − corte) ÷ domicílios; NULO onde não houve medição"
+        }
+      ]
+    }
+  }
+}

@@ -67,13 +67,22 @@ function desenharCategorias(el, dados, W) {
   g.selectAll("text.sem").data(linhas.filter((d) => !d.p)).join("text").attr("class", "sem")
     .attr("x", x(0) + 4).attr("y", (d) => y(d.cat) + yi(d.s.id) + yi.bandwidth() * 0.8).attr("font-size", 9).attr("fill", css("--muted"))
     .text((d) => `${d.s.cidade}: sem curva`);
+  // Ficha do hexágono: a parte dos domicílios do hexágono em cada categoria, na margem direita.
+  const fr = dados.posicao?.fracoes;
+  if (fr) {
+    svg.append("g").attr("class", "posicao-hex").selectAll("text").data(dados.categorias.filter((c) => fr.has(c))).join("text")
+      .attr("x", W - 4).attr("y", (c) => y(c) + y.bandwidth() / 2 + 4).attr("text-anchor", "end").attr("font-size", 11)
+      .attr("font-weight", (c) => (fr.get(c) > 0 ? 700 : 400)).attr("fill", (c) => (fr.get(c) > 0 ? css("--ink") : css("--muted")))
+      .text((c) => `${formatar(100 * fr.get(c), 0)}%`);
+    svg.append("text").attr("x", W - 4).attr("y", m.t - 1).attr("text-anchor", "end").attr("font-size", 10).attr("fill", css("--muted")).text("aqui");
+  }
   // alvo da caixa de valor: a linha inteira da categoria
   svg.append("g").selectAll("rect").data(dados.categorias).join("rect")
     .attr("x", m.l).attr("width", W - m.l - m.r).attr("y", (c) => y(c)).attr("height", y.bandwidth()).attr("fill", "transparent")
     .call((sel) => ligarDica(sel, (c) => htmlDica({
       titulo: rotuloCategoria(dados, c).inteiro,
       valor: dados.series.map((s) => { const p = s.pontos.find((q) => q.rotulo === c); return `${s.cidade}: ${p ? sinal(p.pontos) : "sem curva"}`; }).join(" · "),
-      base: "pontos por 100 domicílios",
+      base: fr?.has(c) ? `pontos por 100 domicílios · neste hexágono: ${formatar(100 * fr.get(c), 1)}% dos domicílios` : "pontos por 100 domicílios",
     })));
   marcarGrafico(svg.node(), "curva-modelo");
   el.appendChild(svg.node());
@@ -99,6 +108,14 @@ function desenharContinua(el, dados, W) {
   svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", css("--ink"));
   svg.append("text").attr("x", (m.l + W - m.r) / 2).attr("y", H - 4).attr("text-anchor", "middle").attr("font-size", 11).attr("fill", css("--muted"))
     .text(`${dados.rotulo} (média da área de ponderação${dados.unidade ? `; ${dados.unidade}` : ""})`);
+  const vx = dados.posicao?.valor;
+  if (Number.isFinite(vx)) {
+    const px = x(Math.min(Math.max(vx, x0), x1));
+    svg.append("line").attr("class", "posicao-hex").attr("x1", px).attr("x2", px).attr("y1", m.t).attr("y2", H - m.b)
+      .attr("stroke", css("--ink")).attr("stroke-dasharray", "4 3");
+    svg.append("text").attr("x", px + 4).attr("y", m.t + 10).attr("font-size", 11).attr("fill", css("--ink"))
+      .text(`este hexágono: ${formatar(vx, Math.abs(vx) < 10 ? 2 : 0)}`);
+  }
   dados.series.forEach((s, i) => {
     const cor = CORES_CIDADE[i % CORES_CIDADE.length];
     const segs = s.pontos.map((p) => ({ ...p, xa: x(Math.max(p.a, x0)), xb: x(Math.min(p.b, x1)), cidade: s.cidade }));

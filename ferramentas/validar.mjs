@@ -13,9 +13,9 @@ import { isValidCell, getResolution } from "h3-js";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const RAIZ_CONTRATOS = join(__dirname, "..", "contrato");
 
-/** Pasta do contrato pelo campo manifesto.contrato ("1.0" → v1; "1.1" → v1.1; "1.2" → v1.2; "1.3" → v1.3; "1.4" → v1.4; "1.5" → v1.5). */
+/** Pasta do contrato pelo campo manifesto.contrato ("1.0" → v1; "1.1" → v1.1; "1.2" → v1.2; "1.3" → v1.3; "1.4" → v1.4; "1.5" → v1.5; "1.6" → v1.6). */
 function pastaContrato(versaoContrato) {
-  const pasta = { "1.1": "v1.1", "1.2": "v1.2", "1.3": "v1.3", "1.4": "v1.4", "1.5": "v1.5" }[versaoContrato] ?? "v1";
+  const pasta = { "1.1": "v1.1", "1.2": "v1.2", "1.3": "v1.3", "1.4": "v1.4", "1.5": "v1.5", "1.6": "v1.6" }[versaoContrato] ?? "v1";
   return join(RAIZ_CONTRATOS, pasta);
 }
 
@@ -54,11 +54,13 @@ const JSON_SCHEMAS_1_2 = {
   "cadunico.json": "cadunico.schema.json",
 };
 
-const COM_ANALISES = new Set(["1.2", "1.3", "1.4", "1.5"]);
-const COM_TAXA = new Set(["1.3", "1.4", "1.5"]);
-const COM_AJUSTE = new Set(["1.4", "1.5"]);
+const COM_ANALISES = new Set(["1.2", "1.3", "1.4", "1.5", "1.6"]);
+const COM_TAXA = new Set(["1.3", "1.4", "1.5", "1.6"]);
+const COM_AJUSTE = new Set(["1.4", "1.5", "1.6"]);
 // Contrato 1.5: nome de cada categoria das curvas do modelo.
-const COM_CATEGORIAS = new Set(["1.5"]);
+const COM_CATEGORIAS = new Set(["1.5", "1.6"]);
+// Contrato 1.6: ficha do hexágono (quatro Parquet).
+const COM_FICHA = new Set(["1.6"]);
 const JSON_SCHEMAS_1_5 = { "categorias.json": "categorias.schema.json" };
 
 const CLASSES_LISA = ["alto_alto", "baixo_baixo", "alto_baixo", "baixo_alto", "sem_marca", "fora"];
@@ -730,6 +732,115 @@ export function validarV19(modelo, rel) {
   }
 }
 
+// Contrato 1.6: ficha do hexágono. Os quatro arquivos já passaram pela V1
+// (colunas e tipos); aqui só as contas e a ocultação.
+const FICHA = ["ficha_conta.parquet", "ficha_setores.parquet", "ficha_perfil.parquet", "ficha_contrib.parquet"];
+const temFicha = (pasta) => FICHA.every((f) => existsSync(join(pasta, f)));
+const rp = (pasta, f) => `read_parquet('${caminhoSql(pasta, f)}')`;
+
+// V20: ponto de partida + Σ pontos das variáveis = 100 × (modelo − corte) ÷ domicílios.
+export async function validarV20(conn, pasta, modelo, rel) {
+  if (!temFicha(pasta) || !modelo) return;
+  const conta = rp(pasta, "ficha_conta.parquet");
+  const contrib = rp(pasta, "ficha_contrib.parquet");
+  const falha = (m, ex) => rel.falha("V20", "ficha_contrib.parquet", m, ex);
+  const [rep] = await consultar(
+    conn,
+    `SELECT (SELECT COUNT(*) - COUNT(DISTINCT (h3, componente)) FROM ${conta})::BIGINT AS conta,
+            (SELECT COUNT(*) - COUNT(DISTINCT (h3, componente, variavel)) FROM ${contrib})::BIGINT AS contrib`
+  );
+  if (Number(rep.conta)) falha("chave hexágono × componente repetida na ficha_conta");
+  if (Number(rep.contrib)) falha("chave hexágono × componente × variável repetida");
+  for (const [comp, m] of Object.entries(modelo)) {
+    if (m?.usado !== true) continue;
+    const c = comp.replaceAll("'", "''");
+    const [grade] = await consultar(
+      conn,
+      `SELECT COUNT(DISTINCT n)::BIGINT AS tamanhos FROM
+         (SELECT h3, COUNT(*) AS n FROM ${contrib} WHERE componente = '${c}' GROUP BY h3)`
+    );
+    if (Number(grade.tamanhos) > 1) falha(`${comp}: lista de variáveis diferente entre hexágonos`);
+    const ruins = await consultar(
+      conn,
+      `WITH s AS (
+         SELECT h3, SUM(pontos) FILTER (WHERE variavel <> 'ponto_de_partida') AS soma,
+                MAX(pontos) FILTER (WHERE variavel = 'ponto_de_partida') AS partida
+         FROM ${contrib} WHERE componente = '${c}' GROUP BY h3)
+       SELECT k.h3, s.partida, s.soma, 100 * (k.modelo - k.corte) / k.domicilios AS esperado
+       FROM ${conta} k LEFT JOIN s USING (h3)
+       WHERE k.componente = '${c}' AND k.modelo IS NOT NULL AND k.corte IS NOT NULL AND k.domicilios > 0
+         AND (s.partida IS NULL OR abs(s.partida + coalesce(s.soma, 0) - 100 * (k.modelo - k.corte) / k.domicilios) > 1e-9)
+       LIMIT 5`
+    );
+    if (ruins.length) falha(`${comp}: ponto de partida + Σ variáveis difere de 100 × (modelo − corte) ÷ domicílios`, ruins);
+  }
+}
+
+// V21: mapa da ficha = absoluto 2022 do hex.parquet = (apos_parte_onus + teto) × fator_total.
+export async function validarV21(conn, pasta, manifesto, rel) {
+  if (!temFicha(pasta)) return;
+  const ancora = manifesto.periodos.find((p) => p.tipo === "ano" && (p.anos ?? []).includes(2022));
+  if (!ancora) return; // já relatado pela V4
+  const falha = (m, ex) => rel.falha("V21", "ficha_conta.parquet", m, ex);
+  const difere = (a, b) => `abs((${a}) - (${b})) > 1e-6 * greatest(abs(${b}), 1)`;
+  const [r] = await consultar(
+    conn,
+    `SELECT
+       COUNT(*) FILTER (WHERE k.mapa IS NOT NULL AND x.absoluto IS NOT NULL AND ${difere("k.mapa", "x.absoluto")})::BIGINT AS mapa,
+       COUNT(*) FILTER (WHERE (k.mapa IS NULL) <> (x.absoluto IS NULL))::BIGINT AS nulos,
+       COUNT(*) FILTER (WHERE k.mapa IS NOT NULL AND k.apos_parte_onus IS NOT NULL AND k.teto IS NOT NULL
+         AND ${difere("(k.apos_parte_onus + k.teto) * k.fator_total", "k.mapa")})::BIGINT AS cadeia
+     FROM ${rp(pasta, "ficha_conta.parquet")} k
+     LEFT JOIN (SELECT h3, componente, absoluto FROM ${rp(pasta, "hex.parquet")} WHERE periodo = '${String(ancora.id).replaceAll("'", "''")}') x
+       USING (h3, componente)`
+  );
+  if (Number(r.mapa)) falha(`mapa difere do absoluto de 2022 do hex.parquet em ${r.mapa} linha(s)`);
+  if (Number(r.nulos)) falha(`mapa nulo onde o hex.parquet tem valor (ou o contrário) em ${r.nulos} linha(s)`);
+  if (Number(r.cadeia)) falha(`mapa ≠ (apos_parte_onus + teto) × fator_total em ${r.cadeia} linha(s)`);
+}
+
+// V22: Σ teto por componente = 0 (o teto só move domicílios entre pedaços).
+export async function validarV22(conn, pasta, rel) {
+  if (!temFicha(pasta)) return;
+  const linhas = await consultar(
+    conn,
+    `SELECT componente, SUM(teto) AS teto, SUM(mapa) AS total FROM ${rp(pasta, "ficha_conta.parquet")} GROUP BY componente`
+  );
+  for (const l of linhas) {
+    if (l.teto !== null && Math.abs(Number(l.teto)) > 1e-6 * Math.max(1, Math.abs(Number(l.total)))) {
+      rel.falha("V22", "ficha_conta.parquet", `${l.componente}: Σ teto ≠ 0`, [{ teto: Number(l.teto), total: Number(l.total) }]);
+    }
+  }
+}
+
+// V23: ocultação coerente e perfil só com categorias publicadas.
+export async function validarV23(conn, pasta, categorias, rel) {
+  if (!temFicha(pasta) || !Array.isArray(categorias)) return;
+  const perfil = rp(pasta, "ficha_perfil.parquet");
+  const falha = (arq, m, ex) => rel.falha("V23", arq, m, ex);
+  const [o] = await consultar(
+    conn,
+    `SELECT COUNT(*)::BIGINT AS n FROM ${rp(pasta, "ficha_setores.parquet")}
+     WHERE domicilios IS NOT NULL AND h3 IN (SELECT h3 FROM ${rp(pasta, "ficha_conta.parquet")} WHERE oculto)`
+  );
+  if (Number(o.n)) falha("ficha_setores.parquet", `${o.n} setor(es) com domicílios em hexágono oculto`);
+  const somas = await consultar(
+    conn,
+    `SELECT h3, variavel, SUM(valor) AS soma FROM ${perfil}
+     WHERE regexp_full_match(variavel, 'd[0-9]{4}') GROUP BY h3, variavel HAVING abs(SUM(valor) - 1) > 1e-9 LIMIT 5`
+  );
+  if (somas.length) falha("ficha_perfil.parquet", "frações de uma variável do Censo não somam 1 no hexágono", somas);
+  const [d] = await consultar(
+    conn,
+    `SELECT (COUNT(*) - COUNT(DISTINCT (h3, variavel)))::BIGINT AS n FROM ${perfil} WHERE NOT regexp_full_match(variavel, 'd[0-9]{4}')`
+  );
+  if (Number(d.n)) falha("ficha_perfil.parquet", "variável de território com mais de uma linha no hexágono");
+  const pares = new Set(categorias.map((l) => JSON.stringify([l.variavel, l.rotulo])));
+  const usados = await consultar(conn, `SELECT DISTINCT variavel, rotulo FROM ${perfil}`);
+  const fora = usados.filter((u) => !pares.has(JSON.stringify([u.variavel, u.rotulo])));
+  if (fora.length) falha("ficha_perfil.parquet", "par (variavel, rotulo) fora do categorias.json", fora.slice(0, 5));
+}
+
 function somaTamanhoPasta(pasta) {
   let total = 0;
   function andar(p) {
@@ -796,6 +907,12 @@ export async function validarPacote(pasta) {
       await passo("V17", () => validarV17(dados["modelo.json"], rel));
       await passo("V18", () => validarV18(dados["modelo.json"], dados["categorias.json"], rel));
       await passo("V19", () => validarV19(dados["modelo.json"], rel));
+    }
+    if (COM_FICHA.has(manifesto.contrato)) {
+      await passo("V20", () => validarV20(conn, pasta, dados["modelo.json"], rel));
+      await passo("V21", () => validarV21(conn, pasta, manifesto, rel));
+      await passo("V22", () => validarV22(conn, pasta, rel));
+      await passo("V23", () => validarV23(conn, pasta, dados["categorias.json"], rel));
     }
   } finally {
     conn.closeSync?.();

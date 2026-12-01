@@ -759,3 +759,28 @@ table.ponte.tabela-pesos button.link-curva:hover, table.ponte.tabela-pesos butto
 .dlg.dlg-curva { width: min(920px, 100%); }
 .curva-legenda { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; margin: 6px 0; }
 .curva-legenda .sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+
+/* Ficha do hexágono (contrato 1.6) */
+.acao-ficha { margin: 6px 0 8px; }
+.botao-ficha { border: 1px solid var(--accent); background: var(--accent); color: var(--surface); border-radius: 8px; padding: 4px 10px; font-weight: 600; cursor: pointer; }
+.botao-ficha:hover, .botao-ficha:focus-visible { filter: brightness(1.08); }
+.dlg.dlg-ficha { width: min(980px, 100%); }
+.dlg-ficha h3 { margin: 16px 0 4px; }
+.dlg-ficha #f1-ficha-comp { margin: 8px 0 2px; }
+.aviso-oculto { border-left: 3px solid var(--warn, #b26b00); background: var(--warn-soft); padding: 6px 10px; font-size: 13px; line-height: 1.4; margin: 8px 0; }
+table.ficha-conta { width: 100%; border-collapse: collapse; font-size: 13px; margin: 4px 0 6px; }
+table.ficha-conta th, table.ficha-conta td { padding: 5px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.ficha-conta thead th { font-size: 11px; color: var(--muted); font-weight: 600; text-align: right; }
+table.ficha-conta thead th:first-child, table.ficha-conta tbody th { text-align: left; font-weight: 400; }
+table.ficha-conta tr.resultado th, table.ficha-conta tr.resultado td { font-weight: 700; border-top: 2px solid var(--ink); }
+table.ficha-conta td.num, table.ficha-contrib td.num, table.ficha-perfil td.num, table.ficha-setores td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.ficha-contrib { width: 100%; }
+table.ficha-contrib td.barra { width: 40%; }
+.barra-contrib { display: inline-block; height: 10px; width: var(--w); border-radius: 2px; vertical-align: middle; }
+.barra-contrib.pos { background: #e66101; }
+.barra-contrib.neg { background: #5e3c99; }
+table.ficha-contrib tr.partida th, table.ficha-contrib tr.partida td { color: var(--muted); }
+table.ficha-contrib tr.resultado th, table.ficha-contrib tr.resultado td { font-weight: 700; border-top: 2px solid var(--ink); }
+table.ficha-contrib button.link-curva { border: 0; background: none; padding: 0; font: inherit; color: var(--accent); text-decoration: underline dotted; cursor: pointer; text-align: left; }
+table.ficha-contrib tr.detalhe-variavel > td { background: var(--surface-2, rgba(0,0,0,.03)); padding: 8px 10px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
