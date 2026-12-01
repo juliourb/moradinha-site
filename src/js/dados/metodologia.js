@@ -306,9 +306,13 @@ export function resumoModeloCidades(cidades, componentes = COMPONENTES_MODELO) {
   return { treino, colunas, variaveis: ordenadas, curvasLiberadas };
 }
 
-/** O modelo.json declara a máscara D17 por número de domicílios (contrato 1.5)? */
+/**
+ * Cada componente com modelo declara a máscara D17 por número de domicílios
+ * (campo `mascara_d17` dentro do componente, contrato 1.5)?
+ */
 export function curvasComMascaraPorDomicilios(modelo) {
-  return modelo?.mascara_d17 === "domicilios";
+  const usados = Object.values(modelo ?? {}).filter((m) => m?.usado === true);
+  return usados.length > 0 && usados.every((m) => m.mascara_d17 === "domicilios");
 }
 
 /** Limites de uma faixa contínua "(a, b)" / "[a, b)" do EBM; ±inf viram ±Infinity. */

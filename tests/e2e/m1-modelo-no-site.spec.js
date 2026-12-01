@@ -135,7 +135,8 @@ test.describe("Metodologia: O modelo em cada cidade", () => {
     await page.route("**/modelo.json", async (rota) => {
       const r = await rota.fetch();
       const m = await r.json();
-      await rota.fulfill({ response: r, json: { ...m, mascara_d17: "domicilios" } });
+      const marcado = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, { ...v, mascara_d17: "domicilios" }]));
+      await rota.fulfill({ response: r, json: marcado });
     });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/metodologia.html?dominio=al_rm_maceio&edicao=a416a54");
