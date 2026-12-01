@@ -5,6 +5,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { edicaoPadrao } from "./catalogo.js";
 
 const PASTA = join(process.cwd(), "relatorios", "M1");
 mkdirSync(PASTA, { recursive: true });
@@ -97,7 +98,7 @@ test.describe("Tema Ajuste da área", () => {
 });
 
 test.describe("Metodologia: O modelo em cada cidade", () => {
-  test("treino e pesos das duas cidades, avisos e quadro com oito medidas", async ({ page }) => {
+  test("treino e pesos das duas cidades, avisos e quadro com oito medidas", async ({ page, request }) => {
     const erros = observarErros(page);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/metodologia.html?dominio=al_rm_maceio&edicao=a416a54");
@@ -121,9 +122,22 @@ test.describe("Metodologia: O modelo em cada cidade", () => {
     await expect(page.locator("#met-modelo-pesos thead th")).toHaveCount(3);
     await page.locator("#met-modelo-cidades").screenshot({ path: join(PASTA, "metodologia-pesos-onus.png") });
 
-    // a416a54 ainda tem a máscara D17 por peso: sem curva (E86)
-    await expect(page.locator("button.link-curva")).toHaveCount(0);
-    await expect(page.locator("#met-curvas-aviso")).toBeVisible();
+    // As curvas só aparecem quando o modelo.json da edição padrão de TODAS as cidades
+    // declara a máscara por domicílios (pacote 1.5 ou mais novo); senão, o aviso (E86).
+    const comMascara = [];
+    for (const id of ["al_rm_maceio", "sp_capital"]) {
+      const { origem } = await edicaoPadrao(request, id);
+      const modelo = await (await request.get(`/${origem}/modelo.json`)).json();
+      const usados = Object.values(modelo).filter((m) => m?.usado === true);
+      comMascara.push(usados.length > 0 && usados.every((m) => m.mascara_d17 === "domicilios"));
+    }
+    if (comMascara.every(Boolean)) {
+      await expect(page.locator("button.link-curva").first()).toBeVisible();
+      await expect(page.locator("#met-curvas-aviso")).toHaveCount(0);
+    } else {
+      await expect(page.locator("button.link-curva")).toHaveCount(0);
+      await expect(page.locator("#met-curvas-aviso")).toBeVisible();
+    }
     await page.locator("#met-quadro-qualidade").screenshot({ path: join(PASTA, "metodologia-quadro-qualidade.png") });
     const r = await new AxeBuilder({ page }).include("#met-modelo-cidades").analyze();
     expect(r.violations.filter((v) => ["serious", "critical"].includes(v.impact))).toEqual([]);
