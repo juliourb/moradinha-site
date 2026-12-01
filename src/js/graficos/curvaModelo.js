@@ -30,10 +30,21 @@ export function desenharCurva(el, dados) {
   else desenharCategorias(el, dados, W);
 }
 
+/** Nome curto da categoria para o eixo (até 38 caracteres) e nome inteiro para a dica. */
+export function rotuloCategoria(dados, cat) {
+  const n = dados.nomeCategoria?.[cat];
+  const curto = n?.curto ?? cat;
+  return {
+    eixo: curto.length > 38 ? `${curto.slice(0, 37).trimEnd()}…` : curto,
+    inteiro: n?.nome ? `${n.nome} (${cat})` : cat,
+  };
+}
+
 function desenharCategorias(el, dados, W) {
   const n = dados.series.length;
   const alturaLinha = n * 12 + 10;
-  const m = { t: 8, r: 56, b: 28, l: 150 };
+  const maiorRotulo = d3.max(dados.categorias, (c) => rotuloCategoria(dados, c).eixo.length) ?? 8;
+  const m = { t: 8, r: 56, b: 28, l: Math.max(90, Math.min(240, 12 + 6.2 * maiorRotulo)) };
   const H = m.t + m.b + dados.categorias.length * alturaLinha;
   const todos = dados.series.flatMap((s) => s.pontos.map((p) => p.pontos));
   const lim = Math.max(0.01, d3.max(todos, (v) => Math.abs(v)));
@@ -43,7 +54,7 @@ function desenharCategorias(el, dados, W) {
   const svg = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("width", "100%").attr("role", "img")
     .attr("aria-label", `Curva de ${dados.rotulo}: pontos por 100 domicílios por categoria e cidade`);
   svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(6).tickFormat((v) => sinal(v)));
-  svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).tickSize(0)).call((g) => g.select(".domain").remove());
+  svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).tickSize(0).tickFormat((c) => rotuloCategoria(dados, c).eixo)).call((g) => g.select(".domain").remove());
   svg.append("line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", m.t).attr("y2", H - m.b).attr("stroke", css("--ink")).attr("stroke-width", 1);
   const linhas = dados.categorias.flatMap((cat) =>
     dados.series.map((s, i) => ({ cat, s, i, p: s.pontos.find((q) => q.rotulo === cat) ?? null }))
@@ -60,7 +71,7 @@ function desenharCategorias(el, dados, W) {
   svg.append("g").selectAll("rect").data(dados.categorias).join("rect")
     .attr("x", m.l).attr("width", W - m.l - m.r).attr("y", (c) => y(c)).attr("height", y.bandwidth()).attr("fill", "transparent")
     .call((sel) => ligarDica(sel, (c) => htmlDica({
-      titulo: c,
+      titulo: rotuloCategoria(dados, c).inteiro,
       valor: dados.series.map((s) => { const p = s.pontos.find((q) => q.rotulo === c); return `${s.cidade}: ${p ? sinal(p.pontos) : "sem curva"}`; }).join(" · "),
       base: "pontos por 100 domicílios",
     })));
@@ -87,7 +98,7 @@ function desenharContinua(el, dados, W) {
   svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat((v) => sinal(v)));
   svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", css("--ink"));
   svg.append("text").attr("x", (m.l + W - m.r) / 2).attr("y", H - 4).attr("text-anchor", "middle").attr("font-size", 11).attr("fill", css("--muted"))
-    .text(`${dados.rotulo} (média da área de ponderação)`);
+    .text(`${dados.rotulo} (média da área de ponderação${dados.unidade ? `; ${dados.unidade}` : ""})`);
   dados.series.forEach((s, i) => {
     const cor = CORES_CIDADE[i % CORES_CIDADE.length];
     const segs = s.pontos.map((p) => ({ ...p, xa: x(Math.max(p.a, x0)), xb: x(Math.min(p.b, x1)), cidade: s.cidade }));

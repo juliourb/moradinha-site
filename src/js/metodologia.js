@@ -474,8 +474,15 @@ async function renderizarModeloCidades(el, catalogo) {
       dominiosPublicos(catalogo).map(async (d) => {
         const edicao = d.edicoes.find((e) => e.padrao) ?? d.edicoes[0];
         if (!edicao) return null;
-        const modelo = await carregarJSON(edicao.origem, "modelo.json").catch(() => null);
-        return modelo ? { id: d.conjunto_id, nome: NOME_DOMINIO[d.conjunto_id] ?? d.nome, edicao: edicao.edicao, modelo } : null;
+        const [modelo, manifesto] = await Promise.all([
+          carregarJSON(edicao.origem, "modelo.json").catch(() => null),
+          carregarJSON(edicao.origem, "manifesto.json").catch(() => null),
+        ]);
+        // categorias.json (contrato 1.5): só pede se o manifesto o declarar.
+        const categorias = "categorias.json" in (manifesto?.arquivos ?? {})
+          ? await carregarJSON(edicao.origem, "categorias.json").catch(() => null)
+          : null;
+        return modelo ? { id: d.conjunto_id, nome: NOME_DOMINIO[d.conjunto_id] ?? d.nome, edicao: edicao.edicao, modelo, categorias } : null;
       })
     )
   ).filter(Boolean);
@@ -499,6 +506,12 @@ async function renderizarModeloCidades(el, catalogo) {
   el.dataset.pronto = "true";
 }
 
+/** "20261113" → "13/11/2026". */
+function dataVersao(v) {
+  const m = String(v).match(/^(\d{4})(\d{2})(\d{2})$/);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : String(v);
+}
+
 /** Pop-up da curva de uma variável (Metodologia). */
 function abrirCurva(dados, origem) {
   const fundo = $("met-curva-backdrop");
@@ -508,7 +521,18 @@ function abrirCurva(dados, origem) {
     dados.continua
       ? "No território, o valor é a média da área de ponderação (AP); todos os hexágonos da AP recebem o mesmo ponto da curva."
       : 'Categoria com "sem curva" numa cidade: pouca amostra ali (escondida por sigilo) ou categoria que não existe naquele modelo.',
-    "Por enquanto as categorias aparecem com o código do dicionário do IBGE; os nomes entram na próxima edição do pacote.",
+    ...(dados.continua
+      ? []
+      : dados.prefixo
+        ? [`Todas as categorias começam por "${dados.prefixo}"; passe o mouse ou toque na linha para ler o nome inteiro.`]
+        : []),
+    ...(dados.continua
+      ? []
+      : dados.versao
+        ? [`Nomes do dicionário do IBGE dos dados por setor (versão de ${dataVersao(dados.versao)}); na caixa do nome inteiro, o código da categoria vem entre parênteses.`]
+        : Object.values(dados.nomeCategoria ?? {}).some((n) => n.nome)
+          ? []
+          : ["As categorias aparecem com o código do dicionário do IBGE."]),
   ];
   $("met-curva-nota").innerHTML = notas.map((n) => `<span>${n}</span>`).join(" ");
   fundo.removeAttribute("hidden");

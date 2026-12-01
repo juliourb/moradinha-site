@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "categorias.json",
+  "description": "Contrato 1.5 (30/11): uma linha por par (variavel, rotulo) publicado nas curvas do modelo.json, com o nome legível da categoria. Categórica: nome do dicionário oficial dos agregados por setores (origem ibge, dicionario_versao = AAAAMMDD do arquivo) ou texto do projeto (origem projeto, dicionario_versao nulo). Contínua: origem projeto, unidade declarada em configuração (nula quando não declarada) e presente SÓ nas contínuas. A contagem de domicílios que filtra os bins fica em memória e NÃO aparece aqui nem em arquivo nenhum do pacote.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "variavel",
+      "rotulo",
+      "nome",
+      "origem",
+      "dicionario_versao"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "variavel": {
+        "type": "string"
+      },
+      "rotulo": {
+        "type": "string"
+      },
+      "nome": {
+        "type": "string",
+        "minLength": 1
+      },
+      "origem": {
+        "enum": ["ibge", "projeto"]
+      },
+      "dicionario_versao": {
+        "type": ["string", "null"]
+      },
+      "unidade": {
+        "type": ["string", "null"]
+      }
+    }
+  }
+}

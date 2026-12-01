@@ -13,9 +13,9 @@ import { isValidCell, getResolution } from "h3-js";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const RAIZ_CONTRATOS = join(__dirname, "..", "contrato");
 
-/** Pasta do contrato pelo campo manifesto.contrato ("1.0" → v1; "1.1" → v1.1; "1.2" → v1.2; "1.3" → v1.3; "1.4" → v1.4). */
+/** Pasta do contrato pelo campo manifesto.contrato ("1.0" → v1; "1.1" → v1.1; "1.2" → v1.2; "1.3" → v1.3; "1.4" → v1.4; "1.5" → v1.5). */
 function pastaContrato(versaoContrato) {
-  const pasta = { "1.1": "v1.1", "1.2": "v1.2", "1.3": "v1.3", "1.4": "v1.4" }[versaoContrato] ?? "v1";
+  const pasta = { "1.1": "v1.1", "1.2": "v1.2", "1.3": "v1.3", "1.4": "v1.4", "1.5": "v1.5" }[versaoContrato] ?? "v1";
   return join(RAIZ_CONTRATOS, pasta);
 }
 
@@ -54,8 +54,12 @@ const JSON_SCHEMAS_1_2 = {
   "cadunico.json": "cadunico.schema.json",
 };
 
-const COM_ANALISES = new Set(["1.2", "1.3", "1.4"]);
-const COM_TAXA = new Set(["1.3", "1.4"]);
+const COM_ANALISES = new Set(["1.2", "1.3", "1.4", "1.5"]);
+const COM_TAXA = new Set(["1.3", "1.4", "1.5"]);
+const COM_AJUSTE = new Set(["1.4", "1.5"]);
+// Contrato 1.5: nome de cada categoria das curvas do modelo.
+const COM_CATEGORIAS = new Set(["1.5"]);
+const JSON_SCHEMAS_1_5 = { "categorias.json": "categorias.schema.json" };
 
 const CLASSES_LISA = ["alto_alto", "baixo_baixo", "alto_baixo", "baixo_alto", "sem_marca", "fora"];
 const CLASSES_DE_GRUPO = ["alto_alto", "baixo_baixo"];
@@ -122,7 +126,11 @@ async function validarEsquemasJSON(pasta, rel) {
   }
   const dirContrato = pastaContrato(versaoContrato);
 
-  const esquemas = COM_ANALISES.has(versaoContrato) ? { ...JSON_SCHEMAS, ...JSON_SCHEMAS_1_2 } : JSON_SCHEMAS;
+  const esquemas = {
+    ...JSON_SCHEMAS,
+    ...(COM_ANALISES.has(versaoContrato) ? JSON_SCHEMAS_1_2 : {}),
+    ...(COM_CATEGORIAS.has(versaoContrato) ? JSON_SCHEMAS_1_5 : {}),
+  };
   for (const [arquivo, esquema] of Object.entries(esquemas)) {
     const caminho = join(pasta, arquivo);
     if (!existsSync(caminho)) {
@@ -686,6 +694,42 @@ async function validarV12(pasta, rel) {
   if (total > 20 * 1024 * 1024) rel.falha("V12", pasta, `pacote inteiro ${total} bytes > 20 MB`);
 }
 
+// Contrato 1.5. V17: componente com modelo declara a máscara D17 por número de
+// domicílios; componente sem modelo não traz o campo.
+export function validarV17(modelo, rel) {
+  if (!modelo) return;
+  for (const [comp, m] of Object.entries(modelo)) {
+    if (m?.usado === true && m.mascara_d17 !== "domicilios") rel.falha("V17", "modelo.json", `${comp}: tem modelo e não declara mascara_d17 = "domicilios"`);
+    if (m?.usado !== true && "mascara_d17" in (m ?? {})) rel.falha("V17", "modelo.json", `${comp}: sem modelo e com mascara_d17`);
+  }
+}
+
+// V18: categorias.json tem uma linha por par (variavel, rotulo) das curvas.
+export function validarV18(modelo, categorias, rel) {
+  if (!modelo || !Array.isArray(categorias)) return;
+  const chave = (v, r) => JSON.stringify([v, r]);
+  const curvas = new Set(Object.values(modelo).flatMap((m) => (m?.curvas ?? []).map((c) => chave(c.variavel, c.rotulo))));
+  const linhas = categorias.map((l) => chave(l.variavel, l.rotulo));
+  const vistas = new Set();
+  const repetidas = linhas.filter((k) => vistas.size === vistas.add(k).size);
+  if (repetidas.length) rel.falha("V18", "categorias.json", "par (variavel, rotulo) repetido", repetidas);
+  const semNome = categorias.filter((l) => !String(l.nome ?? "").trim()).map((l) => chave(l.variavel, l.rotulo));
+  if (semNome.length) rel.falha("V18", "categorias.json", "linha sem nome", semNome);
+  const semCurva = [...vistas].filter((k) => !curvas.has(k));
+  if (semCurva.length) rel.falha("V18", "categorias.json", "linha sem curva publicada", semCurva);
+  const semLinha = [...curvas].filter((k) => !vistas.has(k));
+  if (semLinha.length) rel.falha("V18", "categorias.json", "curva sem linha no categorias.json", semLinha);
+}
+
+// V19: componente com modelo traz ponto_de_partida numérico; sem modelo, não.
+export function validarV19(modelo, rel) {
+  if (!modelo) return;
+  for (const [comp, m] of Object.entries(modelo)) {
+    if (m?.usado === true && !(typeof m.ponto_de_partida === "number" && Number.isFinite(m.ponto_de_partida))) rel.falha("V19", "modelo.json", `${comp}: tem modelo e não traz ponto_de_partida numérico`);
+    if (m?.usado !== true && "ponto_de_partida" in (m ?? {})) rel.falha("V19", "modelo.json", `${comp}: sem modelo e com ponto_de_partida`);
+  }
+}
+
 function somaTamanhoPasta(pasta) {
   let total = 0;
   function andar(p) {
@@ -745,8 +789,13 @@ export async function validarPacote(pasta) {
     if (COM_TAXA.has(manifesto.contrato)) {
       await passo("V15", () => validarV15(conn, pasta, dados["cadunico.json"], rel));
     }
-    if (manifesto.contrato === "1.4") {
+    if (COM_AJUSTE.has(manifesto.contrato)) {
       await passo("V16", () => validarV16(conn, pasta, manifesto, dados["totais.json"], rel));
+    }
+    if (COM_CATEGORIAS.has(manifesto.contrato)) {
+      await passo("V17", () => validarV17(dados["modelo.json"], rel));
+      await passo("V18", () => validarV18(dados["modelo.json"], dados["categorias.json"], rel));
+      await passo("V19", () => validarV19(dados["modelo.json"], rel));
     }
   } finally {
     conn.closeSync?.();

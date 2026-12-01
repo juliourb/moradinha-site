@@ -138,6 +138,18 @@ test.describe("Metodologia: O modelo em cada cidade", () => {
       const marcado = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, { ...v, mascara_d17: "domicilios" }]));
       await rota.fulfill({ response: r, json: marcado });
     });
+    // contrato 1.5 simulado: o manifesto declara o categorias.json, com nomes de teste
+    await page.route("**/manifesto.json", async (rota) => {
+      const r = await rota.fetch();
+      const m = await r.json();
+      await rota.fulfill({ response: r, json: { ...m, arquivos: { ...m.arquivos, "categorias.json": "0".repeat(64) } } });
+    });
+    const especie = (rotulo, fim) => ({ variavel: "d0200", rotulo, nome: `Domicílios de teste, Tipo de espécie é ${fim}`, origem: "ibge", dicionario_versao: "20261113" });
+    const categorias = [
+      especie("V00047", "casa"), especie("V00048", "casa de vila ou em condomínio"), especie("V00049", "apartamento"),
+      { variavel: "luz_allangle", rotulo: "(-inf, 9.6883099172113027)", nome: "Luz noturna", origem: "projeto", dicionario_versao: null, unidade: "nW/(cm²·sr)" },
+    ];
+    await page.route("**/categorias.json", (rota) => rota.fulfill({ json: categorias }));
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/metodologia.html?dominio=al_rm_maceio&edicao=a416a54");
     await page.waitForSelector('#met-modelo-cidades[data-pronto="true"]', { timeout: 40000 });
@@ -147,11 +159,18 @@ test.describe("Metodologia: O modelo em cada cidade", () => {
     await expect(page.locator("#met-curva-backdrop")).toBeVisible();
     await expect(page.locator('#met-curva-grafico svg[data-grafico="curva-modelo"] rect')).not.toHaveCount(0);
     await expect(page.locator("#met-curva-dialog .ajuda")).toHaveCount(1);
+    // nomes das categorias: o começo comum sai do eixo e vai para a nota
+    const eixo = page.locator('#met-curva-grafico svg[data-grafico="curva-modelo"] .axis text');
+    await expect(eixo.filter({ hasText: /^casa$/ })).toHaveCount(1);
+    await expect(eixo.filter({ hasText: /^apartamento$/ })).toHaveCount(1);
+    await expect(page.locator("#met-curva-nota")).toContainText('começam por "Domicílios de teste, Tipo de espécie é"');
+    await expect(page.locator("#met-curva-nota")).toContainText("13/11/2026");
     await page.locator("#met-curva-dialog").screenshot({ path: join(PASTA, "metodologia-curva-especie-onus.png") });
     await page.keyboard.press("Escape");
     await expect(page.locator("#met-curva-backdrop")).toBeHidden();
     await page.click('button.link-curva[data-variavel="luz_allangle"]');
     await expect(page.locator("#met-curva-grafico .curva-legenda span")).toHaveCount(2); // 1 cidade (span + amostra de cor)
+    await expect(page.locator("#met-curva-grafico svg")).toContainText("nW/(cm²·sr)");
     await page.locator("#met-curva-dialog").screenshot({ path: join(PASTA, "metodologia-curva-luz-onus.png") });
     await page.click("#met-curva-fechar");
     const r = await new AxeBuilder({ page }).include("#met-modelo-cidades").analyze();
